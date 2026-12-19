@@ -1,0 +1,84 @@
+[
+  {
+    "id": "account",
+    "provider": "p2",
+    "subject": "owner",
+    "required": true,
+    "zh": "用氣地址及接駁狀況",
+    "en": "Premises and connection",
+    "hint": "確認住宅用氣地址、單位及是否已接駁煤氣，石油氣不適用。",
+    "request": "單位地址及現時是否已接駁煤氣"
+  },
+  {
+    "id": "date",
+    "provider": "p1",
+    "subject": "applicant",
+    "required": true,
+    "zh": "預計開戶日期",
+    "en": "Requested opening date",
+    "hint": "確認預計開戶日期，實際接駁時間以煤氣公司確認為準。",
+    "request": "希望開立煤氣賬戶的日期"
+  },
+  {
+    "id": "name",
+    "provider": "p1",
+    "subject": "applicant",
+    "required": true,
+    "zh": "申請人姓名及證明",
+    "en": "Applicant identity",
+    "hint": "按身份證明文件逐字核對姓名。證明文件由客戶透過官方渠道遞交。",
+    "request": "申請人姓名拼寫及身份證明是否已備妥"
+  },
+  {
+    "id": "lease",
+    "provider": "p1",
+    "subject": "applicant",
+    "required": true,
+    "zh": "完整租約或臨時買賣合約",
+    "en": "Lease or sale agreement",
+    "hint": "核對完整物業租約或臨時買賣合約副本的姓名、地址及頁數。",
+    "request": "完整租約或臨時買賣合約副本是否備妥"
+  },
+  {
+    "id": "connected",
+    "provider": "p1",
+    "subject": "applicant",
+    "required": true,
+    "zh": "最新煤氣錶度數照片",
+    "en": "Current meter photo",
+    "hint": "確認已備妥最新煤氣錶度數照片，讀數清晰，申請時交煤氣公司作開戶度數。",
+    "request": "最新煤氣錶度數照片是否清晰及已備妥",
+    "path": "connected"
+  },
+  {
+    "id": "connect",
+    "provider": "p1",
+    "subject": "applicant",
+    "required": true,
+    "zh": "技術員上門安排",
+    "en": "Connection appointment",
+    "hint": "向煤氣公司確認是否需要接駁工程，安排到訪時段及入屋聯絡人。",
+    "request": "方便安排技術員上門接駁的時段及聯絡人",
+    "path": "connect"
+  },
+  {
+    "id": "contact",
+    "provider": "p1",
+    "subject": "applicant",
+    "required": true,
+    "zh": "聯絡及通訊資料",
+    "en": "Contact details",
+    "hint": "確認申請人的聯絡電話、電郵及通訊地址，毋須在此輸入實際資料。",
+    "request": "聯絡方式及通訊地址"
+  },
+  {
+    "id": "billing",
+    "provider": "p1",
+    "subject": "applicant",
+    "required": true,
+    "zh": "住宅類別及按金",
+    "en": "Housing and deposit",
+    "hint": "確認公屋或私人住宅類別及相應按金，實際金額以煤氣公司通知為準。",
+    "request": "住宅類別及按金安排是否清楚"
+  }
+]

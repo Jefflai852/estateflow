@@ -1,7 +1,9 @@
-import { messages, parties } from '@/modules/hke/transfer'
+import { services } from '@/modules/services'
+import { parties } from '@/modules/hke/transfer'
 import { evaluate } from '@/core/rules/evaluate'
 
 export function compose(work, mode, recipient, scope = []) {
+  const { messages, paths } = services[work.service]
   const { rows, ready, scheduled } = evaluate(work)
   if (!Object.hasOwn(parties, recipient) || !Object.hasOwn(messages, mode)) return ''
   const intro = messages[mode].intro
@@ -10,17 +12,21 @@ export function compose(work, mode, recipient, scope = []) {
     return [
       intro,
       '申請人：' + parties[work.applicant].zh,
-      '轉名生效日期：' + work.date,
+      rows.find((row) => row.id === 'date').zh + '：' + work.date,
       '已核對：' +
         rows
           .filter((row) => row.status === 'checked')
           .map((row) => row.zh)
           .join('、') +
         '。',
-      scheduled
-        ? '電郵待驗證，已安排' + parties[work.controller].zh + '配合，請於辦理時通知對方查收。'
-        : '電郵驗證已完成。',
-      '請按已確認的設定辦理，任何自動轉賬授權須另行處理。',
+      paths
+        ? paths[work.path].hint
+        : scheduled
+          ? '電郵待驗證，已安排' + parties[work.controller].zh + '配合，請於辦理時通知對方查收。'
+          : '電郵驗證已完成。',
+      paths
+        ? '請按官方要求辦理，並確認按金安排。'
+        : '請按已確認的設定辦理，任何自動轉賬授權須另行處理。',
     ].join('\n')
   }
   if (mode === 'verification') {

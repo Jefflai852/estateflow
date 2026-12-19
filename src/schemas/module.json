@@ -5,23 +5,54 @@
   "properties": {
     "checklist": {
       "type": "array",
-      "minItems": 7,
-      "maxItems": 7,
+      "minItems": 1,
       "items": {
         "type": "object",
         "additionalProperties": false,
         "required": ["id", "zh", "en", "provider", "subject", "hint", "request", "required"],
         "properties": {
           "id": {
-            "enum": ["account", "date", "name", "contact", "verification", "address", "billing"]
+            "enum": [
+              "account",
+              "date",
+              "name",
+              "contact",
+              "verification",
+              "address",
+              "billing",
+              "joint",
+              "closed",
+              "removed",
+              "lease",
+              "connected",
+              "connect",
+              "online"
+            ]
           },
-          "zh": { "$ref": "#/$defs/text" },
-          "en": { "$ref": "#/$defs/text" },
-          "provider": { "enum": ["p1", "p2", "p3", "p4"] },
-          "subject": { "enum": ["owner", "applicant"] },
-          "required": { "type": "boolean" },
-          "hint": { "$ref": "#/$defs/text" },
-          "request": { "$ref": "#/$defs/text" }
+          "zh": {
+            "$ref": "#/$defs/text"
+          },
+          "en": {
+            "$ref": "#/$defs/text"
+          },
+          "provider": {
+            "enum": ["p1", "p2", "p3", "p4"]
+          },
+          "subject": {
+            "enum": ["owner", "applicant"]
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "hint": {
+            "$ref": "#/$defs/text"
+          },
+          "request": {
+            "$ref": "#/$defs/text"
+          },
+          "path": {
+            "$ref": "#/$defs/text"
+          }
         }
       }
     },
@@ -29,30 +60,48 @@
       "type": "object",
       "required": ["p1", "p2", "p3", "p4"],
       "maxProperties": 4,
-      "additionalProperties": { "$ref": "#/$defs/label" }
+      "additionalProperties": {
+        "$ref": "#/$defs/label"
+      }
     },
     "messages": {
       "type": "object",
-      "required": ["request", "verification", "relay", "handoff"],
+      "required": ["request", "relay", "handoff"],
       "maxProperties": 4,
       "additionalProperties": {
         "allOf": [
-          { "$ref": "#/$defs/label" },
+          {
+            "$ref": "#/$defs/label"
+          },
           {
             "type": "object",
             "required": ["intro"],
-            "properties": { "intro": { "$ref": "#/$defs/text" } }
+            "properties": {
+              "intro": {
+                "$ref": "#/$defs/text"
+              }
+            }
           }
         ]
       }
     }
   },
   "$defs": {
-    "text": { "type": "string", "minLength": 1 },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
     "label": {
       "type": "object",
       "required": ["zh", "en"],
-      "properties": { "zh": { "$ref": "#/$defs/text" }, "en": { "$ref": "#/$defs/text" } }
+      "properties": {
+        "zh": {
+          "$ref": "#/$defs/text"
+        },
+        "en": {
+          "$ref": "#/$defs/text"
+        }
+      }
     }
   }
 }

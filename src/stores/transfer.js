@@ -1,24 +1,26 @@
-import { computed, ref, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
-import { checklist } from '@/modules/hke/transfer'
+import { services } from '@/modules/services'
 import { evaluate } from '@/core/rules/evaluate'
 import { compose } from '@/core/messaging/compose'
 
-function createWork() {
+function createWork(service) {
   return {
+    service,
+    path: '',
     applicant: '',
     controller: '',
     arranged: false,
     verification: 'pending',
     date: '',
     items: Object.fromEntries(
-      checklist.map(({ id, provider }) => [id, { provider, status: 'missing' }]),
+      services[service].checklist.map(({ id, provider }) => [id, { provider, status: 'missing' }]),
     ),
   }
 }
 
-export const useTransfer = defineStore('transfer', () => {
-  const work = ref(createWork())
+function createSession(service) {
+  const work = ref(createWork(service))
   const result = computed(() => evaluate(work.value))
   const mode = ref('request')
   const recipient = ref('p2')
@@ -47,7 +49,7 @@ export const useTransfer = defineStore('transfer', () => {
     if (id === data.applicant) return
     const previous = data.applicant
     data.applicant = id
-    for (const config of checklist) {
+    for (const config of services[service].checklist) {
       if (config.subject !== 'applicant') continue
       const item = data.items[config.id]
       if (item.provider === (previous || config.provider)) item.provider = id || config.provider
@@ -85,7 +87,7 @@ export const useTransfer = defineStore('transfer', () => {
   }
 
   function reset() {
-    work.value = createWork()
+    work.value = createWork(service)
     mode.value = 'request'
     recipient.value = 'p2'
     scope.value = []
@@ -112,5 +114,62 @@ export const useTransfer = defineStore('transfer', () => {
     generate,
     edit,
     reset,
+  }
+}
+export const useTransfer = defineStore('transfer', () => {
+  const selected = ref('hke')
+  const sessions = reactive(
+    Object.fromEntries(Object.keys(services).map((id) => [id, createSession(id)])),
+  )
+  const active = computed(() => sessions[selected.value])
+  const config = computed(() => services[selected.value])
+  const pathInfo = computed(() => config.value.paths?.[active.value.work.path])
+  function select(id) {
+    if (!Object.hasOwn(services, id) || id === selected.value) return
+    active.value.reviewed = false
+    selected.value = id
+  }
+  function choose(id) {
+    const session = active.value
+    if (session.work.path === id || (id && !Object.hasOwn(config.value.paths, id))) return
+    session.work.path = id
+    session.scope = []
+    for (const row of config.value.checklist) {
+      if (row.path || row.id === 'account') session.work.items[row.id].status = 'missing'
+    }
+  }
+  function reset() {
+    for (const session of Object.values(sessions)) session.reset()
+  }
+  function field(key) {
+    return computed({
+      get: () => active.value[key],
+      set: (value) => {
+        active.value[key] = value
+      },
+    })
+  }
+  return {
+    config,
+    pathInfo,
+    select,
+    choose,
+    reset,
+    started: computed(() => Object.values(sessions).some((s) => s.started)),
+    work: computed(() => active.value.work),
+    result: computed(() => active.value.result),
+    draft: computed(() => active.value.draft),
+    stale: computed(() => active.value.stale),
+    proposed: computed(() => active.value.proposed),
+    canShare: computed(() => active.value.canShare),
+    mode: field('mode'),
+    recipient: field('recipient'),
+    scope: field('scope'),
+    reviewed: field('reviewed'),
+    changeApplicant: (id) => active.value.changeApplicant(id),
+    changeController: (id) => active.value.changeController(id),
+    resetVerification: () => active.value.resetVerification(),
+    generate: (overwrite) => active.value.generate(overwrite),
+    edit: (text) => active.value.edit(text),
   }
 })
