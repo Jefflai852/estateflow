@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 208" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0.1" y2="1">
+      <stop stop-color="#e0f6f2"/><stop offset="1" stop-color="#f3fcf1"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0.25" y2="1">
+      <stop stop-color="#9fddda"/><stop offset="1" stop-color="#60bfbd"/>
+    </linearGradient>
+    <linearGradient id="fade">
+      <stop offset="0" stop-color="white" stop-opacity="0"/><stop offset=".29" stop-color="white"/>
+    </linearGradient>
+    <mask id="left"><path fill="url(#fade)" d="M0 0h820v208H0z"/></mask>
+    <pattern id="windows" width="6" height="6" patternUnits="userSpaceOnUse">
+      <path fill="#e4f8eb" opacity=".55" d="M0 0h3v3H0z"/>
+    </pattern>
+    <pattern id="stripe" width="5" height="5" patternUnits="userSpaceOnUse">
+      <path stroke="#ecfff6" opacity=".56" d="M0 0v5"/>
+    </pattern>
+    <g id="block">
+      <path fill="currentColor" d="M0 0h21v80H0z"/>
+      <path fill="url(#windows)" d="M2 2h18v78H2z"/>
+      <path fill="#166665" opacity=".3" d="M21 0h7v80h-7z"/>
+    </g>
+    <path id="cloud" d="M0 0q4-6 18-5c3-8 15-12 23-8 9-27 46-19 45 1 10-7 25-3 25 6q18-1 22 6z" fill="#f6fffa"/>
+    <path id="bird" d="M0 0q6-2 10 3 1-6 8-8" stroke="#308283" stroke-width="1.7" stroke-linecap="round"/>
+    <g id="spoke" stroke="#f2ffef" stroke-width="1.2">
+      <path d="M0 0V-32M0 0l8-30"/>
+      <rect x="-2.6" y="-34" width="5.2" height="4" rx="1.5" fill="#377f80" stroke-width=".6"/>
+    </g>
+    <g id="quarter">
+      <use href="#spoke"/><use href="#spoke" transform="rotate(30)"/><use href="#spoke" transform="rotate(60)"/>
+    </g>
+    <clipPath id="shore"><path d="M0 0h820v165H0z"/></clipPath>
+  </defs>
+  <g mask="url(#left)">
+    <path fill="url(#sky)" d="M0 0h820v208H0z"/>
+    <circle cx="318" cy="81" r="42" fill="#ffdb85"/>
+    <g opacity=".83">
+      <use href="#cloud" transform="translate(121 85) scale(1.15 .9)"/>
+      <use href="#cloud" transform="translate(254 56) scale(.64 .48)"/>
+      <use href="#cloud" transform="translate(378 75) scale(.92 .75)"/>
+      <use href="#cloud" transform="translate(642 48) scale(.83 .68)"/>
+      <use href="#cloud" transform="translate(726 69) scale(1.22)"/>
+    </g>
+    <g clip-path="url(#shore)">
+      <path fill="#b7e5d8" d="M0 129Q39 104 72 115l68-23q15-6 35 7l29 7 43-16q24-5 45 14l22 6 46-13 43 5 78-19 75-9 56-14 47 27 42-10q23-5 41 6l39 7 39-14v96H0"/>
+      <path fill="#8fd2c6" d="m0 159 94-35 35 1 43-11 73 17 111-23 34 4 63-17 31 5 49-14 61 6 17-8 72 20 55-20 82 24v67H0"/>
+      <g color="#83c9c1">
+        <use href="#block" x="108" y="135"/><use href="#block" x="144" y="116"/>
+        <use href="#block" x="188" y="128"/><use href="#block" x="229" y="113"/>
+        <use href="#block" x="277" y="118"/><use href="#block" x="332" y="127"/>
+        <use href="#block" x="377" y="110"/><use href="#block" x="449" y="94"/>
+        <use href="#block" x="544" y="90"/><use href="#block" x="630" y="101"/>
+        <use href="#block" x="669" y="94"/><use href="#block" x="757" y="105"/>
+      </g>
+      <g color="#53adaa">
+        <use href="#block" x="169" y="133"/><use href="#block" x="204" y="108"/>
+        <use href="#block" x="245" y="134"/><use href="#block" x="300" y="128"/>
+        <use href="#block" x="408" y="121"/><use href="#block" x="478" y="114"/>
+        <use href="#block" x="563" y="116"/><use href="#block" x="642" y="124"/>
+        <use href="#block" x="705" y="90"/><use href="#block" x="802" y="83"/>
+      </g>
+      <!-- Central Plaza and the stepped crown of Two IFC -->
+      <path fill="#409e9d" d="M254 162v-57l12-21 13 21v57z"/>
+      <path fill="#277e81" d="m266 84 13 21v57h-13z"/><path stroke="#409e9d" d="M266 87V64"/>
+      <path fill="url(#stripe)" d="M254 105h25v60h-25z"/>
+      <path fill="#348c8c" d="M496 165V71l3-27h4V34h4v-7h3v7h11v-7h3v7h4v10h4l3 27v94z"/>
+      <path fill="#6ebfba" d="M496 165V71l3-27h4V34h4v-7h3v7h6v131z"/>
+      <path fill="url(#stripe)" d="M498 157V63l4-18h25l6 18v94z"/>
+      <path stroke="#b7e4d9" stroke-width="1.5" d="M500 60h31m-34 18h37m-37 26h37m-37 26h37M504 44h22"/>
+      <!-- Bank of China -->
+      <path stroke="#267879" stroke-width="2" d="M593 54V17m10 39V24"/>
+      <path fill="#277879" d="M574 165V91l16-17V37l33 35v20l15 17v56z"/>
+      <path fill="#489e9f" d="m590 37 17 18v72l-33 36V91l16-17z"/>
+      <path fill="#7fc8c1" d="m590 74 17 17-17 18-16-18zm17 17 16-19v20l-16 17z"/>
+      <path stroke="#d5f7e8" stroke-width="2" d="M590 37v37l48 53-31 34-33-34 33-36V55m-33 36 33 36 31-18m-31-18 16-19m-49 89 33-34 31 34m-31-34v34"/>
+      <path fill="#338c8b" d="M744 165V86h6v-9h22v9h5v79z"/>
+      <path fill="url(#stripe)" d="M745 87h31v78h-31z"/>
+      <path stroke="#afe2ce" stroke-width="2" d="M744 95h33m-33 7h33m-33 7h33m-33 7h33m-33 7h33"/>
+      <g color="#338783">
+        <use href="#block" x="381" y="137"/><use href="#block" x="433" y="131"/><use href="#block" x="526" y="124"/>
+        <use href="#block" x="555" y="138"/><use href="#block" x="610" y="144"/>
+        <use href="#block" x="721" y="130"/><use href="#block" x="785" y="105"/>
+      </g>
+      <path fill="#257971" d="M0 164q18-3 35-2l17-6 35 4 55-2 28-9 46 8 44-5 34 5 26 1 68-7 34 2 28-6 33 6 53-4 50 4 55-9 33 7 94-1 42 5v10H0"/>
+      <path fill="#e6f7df" d="M433 156q22-23 64-21 23 1 49 18l-20 5z"/>
+      <path fill="#5fb6ad" d="m436 156 67-15 38 13z"/>
+      <g transform="translate(678 128)">
+        <circle r="31" stroke="#fffde5" stroke-width="3"/>
+        <use href="#quarter"/><use href="#quarter" transform="rotate(90)"/><use href="#quarter" transform="rotate(180)"/><use href="#quarter" transform="rotate(270)"/>
+        <circle r="4" fill="#fffde5"/>
+        <path stroke="#fffde5" stroke-width="3.4" d="M-13 37 0 0l13 37"/>
+      </g>
+    </g>
+    <path fill="url(#sea)" d="M0 165h820v43H0z"/>
+    <g stroke-linecap="round">
+      <path stroke="#d8f6e5" stroke-width="2" d="M3 175h223m34-5h27m-140 19h142m-40 10h80m85-27h123m15 0h66m28 1h58m-205 18h91m27 7h56m34-20h95m-66 22h42"/>
+      <path stroke="#328e91" opacity=".38" stroke-width="2" d="M370 192h97m-89 4h53m-117 7h85m74-26h47m-33 4h69m7 20h45m9-21h38m6 10h43m-16-3h108"/>
+      <path stroke="#fff5c4" stroke-width="2" d="M297 175h58m-83 7h38m4 12h36m-21 5h22"/>
+    </g>
+    <!-- A red-sailed junk -->
+    <g transform="translate(300 54)">
+      <path stroke="#17505a" stroke-width="2.4" d="M42 120V40m47 79V3m36 117V49"/>
+      <path fill="#ea694b" d="M90 10q-13 37-65 41 31 24 14 52 35-1 51 6z"/>
+      <path fill="#fa8b56" d="M86 17Q70 49 25 51q20 14 19 38 32 1 42 12z"/>
+      <path fill="#dd5742" d="M91 29q17 23 48 26-26 21-18 50-13-8-30 0z"/>
+      <path fill="#f47a4d" d="M42 53Q26 71 0 72q19 11 14 31l28 4zm52-19q9 17 44 21-22 17-19 41l-25-6z"/>
+      <path stroke="#a84437" stroke-width="1.3" d="M89 14Q67 50 25 51m64-20Q69 60 35 61m54-16Q70 67 41 73m48-14Q71 78 45 84m44-10Q70 90 44 94m45-4-48 13M92 46l38 16M92 60l32 11m-32 3 28 9M92 89l27 6M41 69 10 80m31 1L14 90m27 3-26 6"/>
+      <path stroke="#17505a" stroke-width="1.6" d="M145 117 126 57M42 51 5 111m85-97 59 101"/>
+      <path fill="#e25840" d="m90 2 18 5-18 3z"/>
+      <path fill="#194b53" d="M36 108h83v13H36z"/>
+      <path fill="#ffd482" d="M42 111h8v6h-8zm12 0h8v6h-8zm12 0h8v6h-8zm12 0h8v6h-8zm12 0h8v6h-8zm12 0h8v6h-8z"/>
+      <path fill="#193f4b" d="M0 109q61 17 154 1l-18 20H25z"/>
+      <path stroke="#cb523a" stroke-width="4" d="M8 114q65 16 139 1"/>
+      <path stroke="#e4ffec" stroke-width="2" d="M10 131h138"/>
+    </g>
+    <g transform="translate(570 159)">
+      <path d="M1 10h71l-9 11H10z" fill="#176759"/><rect x="10" y="2" width="53" height="11" fill="#fffbdf"/>
+      <path stroke="#155b5b" stroke-width="4" stroke-dasharray="4 2" d="M14 6h47m-47 5h47"/>
+      <path fill="#216967" d="M8 0h57v2H8zm20-5h9v6h-9z"/>
+      <path stroke="#e9fff1" stroke-width="2" d="M-12 21h93"/>
+    </g>
+    <use href="#bird" transform="translate(354 36) scale(.8)"/><use href="#bird" x="387" y="23"/>
+    <use href="#bird" transform="translate(405 42) scale(.6)"/><use href="#bird" x="714" y="57"/>
+  </g>
+</svg>

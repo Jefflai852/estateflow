@@ -1,0 +1,22 @@
+{
+  "request": {
+    "zh": "追問欠項",
+    "en": "Request details",
+    "intro": "你好，想幫單位辦理港燈轉名，麻煩你確認以下資料後覆我，唔該晒。"
+  },
+  "verification": {
+    "zh": "預約電郵驗證",
+    "en": "Arrange verification",
+    "intro": "你好，辦理港燈轉名期間需要配合電郵驗證。請問你邊個時段方便查收電郵？到時我會再通知你。"
+  },
+  "relay": {
+    "zh": "經業主轉達",
+    "en": "Relay via landlord",
+    "intro": "你好，麻煩你代為向租客確認以下港燈轉名事項，唔該晒。"
+  },
+  "handoff": {
+    "zh": "交給行政人員",
+    "en": "Hand over to admin",
+    "intro": "你好，港燈轉名資料已準備好，請協助到港燈辦理申請。"
+  }
+}
