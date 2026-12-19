@@ -1,0 +1,48 @@
+import { messages, parties } from '@/modules/hke/transfer'
+import { evaluate } from '@/core/rules/evaluate'
+
+export function compose(work, mode, recipient, scope = []) {
+  const { rows, ready, scheduled } = evaluate(work)
+  if (!Object.hasOwn(parties, recipient) || !Object.hasOwn(messages, mode)) return ''
+  const intro = messages[mode].intro
+  if (mode === 'handoff') {
+    if (!ready || recipient !== 'p4') return ''
+    return [
+      intro,
+      '申請人：' + parties[work.applicant].zh,
+      '轉名生效日期：' + work.date,
+      '已核對：' +
+        rows
+          .filter((row) => row.status === 'checked')
+          .map((row) => row.zh)
+          .join('、') +
+        '。',
+      scheduled
+        ? '電郵待驗證，已安排' + parties[work.controller].zh + '配合，請於辦理時通知對方查收。'
+        : '電郵驗證已完成。',
+      '請按已確認的設定辦理，任何自動轉賬授權須另行處理。',
+    ].join('\n')
+  }
+  if (mode === 'verification') {
+    return work.verification !== 'verified' && (!work.controller || work.controller === recipient)
+      ? intro
+      : ''
+  }
+  // Asking the landlord about a tenant always requires an explicit scope.
+  const relay = mode === 'relay'
+  if (relay && (recipient !== 'p2' || work.applicant !== 'p1')) return ''
+  const selected = rows.filter((row) => {
+    if (relay) return row.subject === 'p1' && scope.includes(row.id)
+    if (row.complete || row.provider !== recipient) return false
+    if (row.id === 'verification') return false
+    return recipient === row.subject || (recipient === 'p1' && !row.subject)
+  })
+  if (!selected.length) return ''
+  return [
+    intro,
+    ...selected.map((row) => {
+      const description = row.status === 'received' ? '已收到，請再核實' + row.request : row.request
+      return '• ' + description
+    }),
+  ].join('\n')
+}

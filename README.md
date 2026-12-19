@@ -1,69 +1,32 @@
-# .
+# EstateFlow 香港地產行政助手
 
-This template should help get you started developing with Vue 3 in Vite.
+港燈電力賬戶轉名交接清單，按 PRD V1.1 開發。使用者為香港地產經紀。
 
-## Recommended IDE Setup
+## 使用方式
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+1. 在「相關人士」選擇申請人及能查閱電郵的人。每項可另選資料提供者。
+2. 點擊清單列展開說明。證明文件收到後仍須核對姓名。延後驗證需要確認控制者及配合安排。
+3. 選擇訊息用途及收件人。經業主轉達租客資料須明確選擇範圍。重新產生過時草稿後，先覆核再自行分享。
+4. 「準備完成」只代表可以交接。申請由經紀或行政人員在港燈辦理。
+5. 完成後按「結束工作」。動態資料只在記憶體內保留，重新載入或分頁被回收會清空。WhatsApp 及剪貼簿中的內容須另外管理。
 
-## Recommended Browser Setup
+## 開發及驗收
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
+使用 Node.js 24.12 或以上。執行 npm ci 後以 npm run dev 啟動。建置時以 Ajv 編譯 JSON Schema 並驗證 src/modules/hke/transfer 的設定。PWA 只快取靜態資源，有更新時須先完成工作。
 
 ```sh
-npm install
-```
-
-### Compile and Hot-Reload for Development
-
-```sh
-npm run dev
-```
-
-### Compile and Minify for Production
-
-```sh
+npm ci
+npm run test:unit -- --run
 npm run build
+npx playwright install chromium
+CI=1 npm run test:e2e -- --project=chromium
+npm run preview
 ```
 
-### Run Unit Tests with [Vitest](https://vitest.dev/)
+靜態部署使用 dist 目錄及 HTTPS 網站根路徑。GitHub Actions 執行 lint、Vitest、建置及 Chromium 驗收。Playwright 攔截 WhatsApp 網址，沒有發送真實訊息。
 
-```sh
-npm run test:unit
-```
+## 正式發布前
 
-### Run End-to-End Tests with [Playwright](https://playwright.dev)
-
-```sh
-# Install browsers for the first run
-npx playwright install
-
-# When testing on CI, must build the project first
-npm run build
-
-# Runs the end-to-end tests
-npm run test:e2e
-# Runs the tests only on Chromium
-npm run test:e2e -- --project=chromium
-# Runs the tests of a specific file
-npm run test:e2e -- tests/example.spec.ts
-# Runs the tests in debug mode
-npm run test:e2e -- --debug
-```
-
-### Lint with [ESLint](https://eslint.org/)
-
-```sh
-npm run lint
-```
+- 參照[港燈遷入指引](https://www.hkelectric.com/zh/customer-services/electricity-account-management/move-in)及[紙本表格](https://www.hkelectric.com/documents/en/CustomerServices/Documents/Application%20for%20Supply%20Transfer%20Form.pdf)。紙本現有賬戶號碼如可提供才填寫，本清單按交接要求仍列作核對項目。
+- 仍須核實實際網上申請的條件式欄位、欠缺號碼時的處理方式和電郵驗證步驟。請用虛構資料試用。
+- 覆核各收件人訊息及轉達範圍，確認賬單及自動轉賬安排。系統不預設客戶授權。

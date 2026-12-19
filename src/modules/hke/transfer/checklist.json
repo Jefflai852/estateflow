@@ -1,0 +1,72 @@
+[
+  {
+    "id": "account",
+    "provider": "p2",
+    "subject": "owner",
+    "required": true,
+    "zh": "物業及現有電力賬戶",
+    "en": "Property and electricity account",
+    "hint": "對照電費單，確認供電地址、座數、單位及現有賬戶號碼相符。這是交接核對要求，港燈紙本表格註明現有號碼如可提供才填寫。",
+    "request": "單位的現有電力賬戶號碼及供電地址"
+  },
+  {
+    "id": "date",
+    "provider": "p1",
+    "subject": "applicant",
+    "required": true,
+    "zh": "轉名生效日期",
+    "en": "Effective date",
+    "hint": "請向客戶確認指定日期，勿直接套用交樓日。一般轉名須預早最少一個工作天辦理。",
+    "request": "希望轉名生效的日期"
+  },
+  {
+    "id": "name",
+    "provider": "p1",
+    "subject": "applicant",
+    "required": true,
+    "zh": "申請人姓名",
+    "en": "Applicant name",
+    "hint": "先收取證明，再逐字核對姓名及英文拼寫。如有差異，請保留「待核對」並追問。",
+    "request": "按證明文件核對的中英文姓名及拼寫"
+  },
+  {
+    "id": "contact",
+    "provider": "p1",
+    "subject": "applicant",
+    "required": true,
+    "zh": "聯絡資料及電郵",
+    "en": "Contact details and email",
+    "hint": "核對客戶電話及辦理轉名使用的電郵地址。若另有聯絡人，請確認與申請人的關係。",
+    "request": "聯絡電話及辦理轉名使用的電郵"
+  },
+  {
+    "id": "verification",
+    "provider": "p1",
+    "subject": "applicant",
+    "required": true,
+    "zh": "電郵驗證",
+    "en": "Email verification",
+    "hint": "可確認已完成驗證，或先確認誰能查閱電郵並安排對方配合。切勿索取驗證碼或密碼。",
+    "request": "方便查收電郵及配合驗證的時段"
+  },
+  {
+    "id": "address",
+    "provider": "p1",
+    "subject": "applicant",
+    "required": true,
+    "zh": "通訊地址",
+    "en": "Correspondence address",
+    "hint": "確認客戶指定的通訊地址及是否用作郵寄賬單。通訊地址可以與供電地址不同。",
+    "request": "收取通訊的地址"
+  },
+  {
+    "id": "billing",
+    "provider": "p1",
+    "subject": "applicant",
+    "required": true,
+    "zh": "賬單及自動轉賬",
+    "en": "Billing and autopay",
+    "hint": "逐項確認賬單語文、收取方式及自動轉賬意向。請勿預設客戶已授權。任何銀行授權須另循正式途徑辦理。",
+    "request": "賬單語文、收取方式及有否自動轉賬需要"
+  }
+]

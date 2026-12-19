@@ -1,19 +1,191 @@
+<script setup>
+import { computed, nextTick, ref, watch } from 'vue'
+import {
+  BookOpen,
+  LogOut,
+  Zap,
+  ArrowRight,
+  ChevronRight,
+  UsersRound,
+  MessageSquareText,
+  TriangleAlert,
+  CircleCheck,
+  ExternalLink,
+  X,
+} from '@lucide/vue'
+import { useTransfer } from '@/stores/transfer'
+import { parties } from '@/modules/hke/transfer'
+import ChecklistPanel from '@/components/checklist/ChecklistPanel.vue'
+import MessagePanel from '@/components/messaging/MessagePanel.vue'
+import PeopleFields from '@/components/session/PeopleFields.vue'
+import ResourcesPanel from '@/components/resources/ResourcesPanel.vue'
+import UserGuide from '@/components/resources/UserGuide.vue'
+import UpdatePrompt from '@/components/feedback/UpdatePrompt.vue'
+
+const store = useTransfer()
+const result = computed(() => store.result)
+const sheet = ref('')
+const dialog = ref()
+const panel = ref()
+const titles = {
+  people: '相關人士',
+  guide: '使用指南',
+  message: 'WhatsApp 訊息',
+  resources: '港燈官方資源',
+  end: '結束工作',
+  blockers: '交接前須處理',
+}
+async function show(name) {
+  sheet.value = name
+  await nextTick()
+  dialog.value.showModal()
+  dialog.value.scrollTop = 0
+}
+function close() {
+  dialog.value.close()
+  sheet.value = ''
+}
+function end() {
+  close()
+  panel.value.reset()
+  store.reset()
+  window.scrollTo(0, 0)
+}
+function jump(target) {
+  close()
+  if (target === 'people') show('people')
+  else panel.value.expand(target)
+}
+function closeAndNext() {
+  close()
+  next()
+}
+function next() {
+  if (!store.work.applicant) return show('people')
+  if (result.value.ready) return message()
+  panel.value.expand(result.value.rows.find((row) => row.required && !row.complete).id)
+}
+function message(mode) {
+  if (mode) {
+    store.mode = mode
+    store.recipient = store.work.controller || store.work.applicant || 'p1'
+  } else if (result.value.ready && (!store.draft || store.stale)) {
+    store.mode = 'handoff'
+    store.recipient = 'p4'
+  }
+  if (store.mode === 'verification' && store.work.controller)
+    store.recipient = store.work.controller
+  if (!store.draft && store.mode === 'request' && !store.proposed) {
+    store.recipient = store.recipient === 'p2' ? 'p1' : 'p2'
+  }
+  if (!store.draft && store.proposed) store.generate()
+  show('message')
+}
+watch(sheet, (value) => {
+  document.body.classList.toggle('locked', Boolean(value))
+})
+</script>
+
 <template>
-  <main class="min-h-screen bg-background p-6">
-    <section class="mx-auto max-w-md rounded-xl border border-border bg-surface p-6">
-      <h1 class="text-5xl font-bold text-primary">EstateFlow</h1>
-
-      <p class="mt-2 text-text-secondary">香港地產行政助手</p>
-
-      <div class="mt-6 rounded-lg bg-primary-subtle p-4">
-        <p class="font-medium text-success">Tailwind CSS 已成功載入</p>
+  <header class="site-header">
+    <div class="shell topbar">
+      <div class="brand"><img src="/estateflow.svg" alt="" width="36" height="36" />EstateFlow</div>
+      <span class="brand-sub">香港地產行政助手</span>
+      <button class="plain ml-auto" @click="show('guide')"><BookOpen :size="18" />使用指南</button>
+      <button class="btn secondary end" @click="show('end')"><LogOut :size="17" />結束工作</button>
+    </div>
+  </header>
+  <main class="shell">
+    <UpdatePrompt />
+    <section class="hero">
+      <h1>
+        <span class="bolt"><Zap :size="23" /></span>港燈電力賬戶轉名
+      </h1>
+      <div class="progress-copy" aria-live="polite">
+        <span>{{ result.ready ? '準備完成' : '核對進度' }}</span>
+        <strong
+          >{{ result.count }} <span>/ {{ result.total }} 項</span></strong
+        >
       </div>
-
-      <button
-        class="mt-6 min-h-12 w-full rounded-lg bg-primary font-medium text-white hover:opacity-90"
-      >
-        開始使用
+      <progress aria-label="核對進度" :max="result.total" :value="result.count"></progress>
+      <button class="next" @click="next">
+        <span>下一步</span>{{ result.next }}<ArrowRight :size="16" />
       </button>
     </section>
+    <button class="panel people" @click="show('people')">
+      <UsersRound :size="21" class="text-primary" />
+      <strong>相關人士</strong>
+      <span class="roles"
+        >申請人<span>{{ parties[store.work.applicant]?.zh || '未確認' }}</span>
+        <span class="controller"
+          >電郵控制者<span>{{ parties[store.work.controller]?.zh || '未確認' }}</span></span
+        >
+      </span>
+      <span class="action ml-auto">設定 <ChevronRight :size="17" /></span>
+    </button>
+    <ChecklistPanel ref="panel" @message="message" @people="show('people')" />
+    <p class="privacy">
+      只在本次工作保留資料，重新載入或結束工作即清除。請勿輸入證件、銀行資料或驗證碼。
+    </p>
   </main>
+  <footer class="action-bar">
+    <div class="shell">
+      <button class="status" v-if="!result.ready" @click="show('blockers')">
+        <TriangleAlert :size="18" />
+        <span v-if="result.blockers.length" class="reasons">
+          <span class="long">{{ result.blockers.map((b) => b.text).join('、') }}</span>
+          <span class="short" v-for="b in result.blockers" :key="b.target">{{ b.short }}</span>
+        </span>
+        <span v-else>尚欠 {{ result.total - result.count }} 項</span>
+        <ChevronRight :size="16" />
+      </button>
+      <span v-else class="status success"
+        ><CircleCheck :size="19" />準備完成<span class="long">，可交接給行政人員</span></span
+      >
+      <button class="btn secondary ml-auto" @click="show('resources')">
+        <ExternalLink :size="18" />港燈資源
+      </button>
+      <button class="btn message" @click="message()">
+        <MessageSquareText :size="19" />{{ result.ready ? '交接訊息' : '產生訊息'
+        }}<span v-if="store.stale" aria-label="草稿已過時" class="dot"></span>
+      </button>
+    </div>
+  </footer>
+  <dialog ref="dialog" @cancel.prevent="close" aria-labelledby="sheet-title">
+    <div class="sheet-top">
+      <h2 id="sheet-title">{{ titles[sheet] }}</h2>
+      <button class="icon-btn" aria-label="關閉" @click="close"><X :size="21" /></button>
+    </div>
+    <div class="sheet-body">
+      <PeopleFields v-if="sheet === 'people'" @close="close" />
+      <ResourcesPanel v-if="sheet === 'resources'" />
+      <UserGuide v-if="sheet === 'guide'" />
+      <MessagePanel v-if="sheet === 'message'" />
+      <template v-if="sheet === 'end'">
+        <p>
+          本次核對狀態、相關人士和訊息草稿將全部清除，無法復原。已分享至 WhatsApp 的內容不受影響。
+        </p>
+        <div class="actions">
+          <button class="btn secondary" @click="close">取消</button
+          ><button class="btn danger" @click="end">確認結束工作</button>
+        </div>
+      </template>
+      <template v-if="sheet === 'blockers'">
+        <button
+          class="jump"
+          v-for="blocker in result.blockers"
+          :key="blocker.target"
+          @click="jump(blocker.target)"
+        >
+          {{ blocker.text }}<ChevronRight :size="18" />
+        </button>
+        <p class="muted my-3">
+          還有 {{ result.total - result.count }} 項未完成。所有適用項目已核對且沒有阻擋，才可交接。
+        </p>
+        <button class="btn w-full" @click="closeAndNext">
+          處理下一步<ArrowRight :size="18" />
+        </button>
+      </template>
+    </div>
+  </dialog>
 </template>
