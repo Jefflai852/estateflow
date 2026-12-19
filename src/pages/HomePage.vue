@@ -4,6 +4,7 @@ import {
   BookOpen,
   LogOut,
   Zap,
+  PlugZap,
   Droplets,
   Flame,
   ArrowRight,
@@ -32,7 +33,7 @@ import { useDialogViewport } from '@/composables/useDialogViewport'
 const { prompt, installed, install } = useInstall()
 const store = useTransfer()
 const result = computed(() => store.result)
-const icons = { hke: Zap, water: Droplets, gas: Flame }
+const icons = { hke: Zap, clp: PlugZap, water: Droplets, gas: Flame }
 const situation = ref()
 function switchService(id) {
   if (id === store.work.service) return
@@ -231,7 +232,7 @@ useDialogViewport(dialog, sheet)
       <MessagePanel v-if="sheet === 'message'" />
       <template v-if="sheet === 'end'">
         <p>
-          港燈、水務及煤氣的核對狀態、相關人士和訊息草稿將全部清除，無法復原。已分享至 WhatsApp
+          所有服務的核對狀態、相關人士和訊息草稿將全部清除，無法復原。已分享至 WhatsApp
           的內容不受影響。
         </p>
         <div class="actions">

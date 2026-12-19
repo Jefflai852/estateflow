@@ -58,3 +58,16 @@
     font-size: 13px;
   }
 }
+@media (max-width: 420px) {
+  .services {
+    gap: 2px;
+  }
+  .services button {
+    gap: 4px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .services svg {
+    width: 16px;
+  }
+}

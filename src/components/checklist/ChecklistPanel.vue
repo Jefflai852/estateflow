@@ -29,6 +29,8 @@ defineEmits(['message', 'people'])
 const store = useTransfer()
 const icons = {
   account: Building2,
+  self: FileText,
+  agent: Handshake,
   online: FileText,
   lease: FileText,
   connected: Camera,
@@ -111,7 +113,7 @@ function change(row, status) {
 function quick(row) {
   if (
     row.id === 'verification' ||
-    (!row.complete && ['date', 'name', 'billing'].includes(row.id))
+    (!row.complete && ['date', 'name', 'billing', 'agent', 'self'].includes(row.id))
   ) {
     expand(row.id)
     return

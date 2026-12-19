@@ -87,3 +87,26 @@ it('excludes completed and unrelated rows from tenant relay and clears stale con
   expect(compose(store.work, 'relay', 'p2', ['account', 'contact'])).toBe('')
   expect(compose(store.work, 'relay', 'p2', ['name'])).toContain('姓名')
 })
+
+it.each([
+  ['self', 'agent', '自行'],
+  ['agent', 'self', '驗證電郵'],
+])('CLP %s gates handover and resets when channel changes', (path, other, expected) => {
+  store.select('clp')
+  store.changeApplicant('p1')
+  store.choose(path)
+  expect(store.result.rows.map((r) => r.id)).not.toContain(other)
+  store.changeDate('2027-05-01')
+  for (const row of store.result.rows) store.setStatus(row.id, 'checked')
+  expect(store.result.ready).toBe(true)
+  store.mode = 'handoff'
+  store.recipient = 'p4'
+  store.generate()
+  expect(store.draft.text).toContain(expected)
+  expect(store.draft.text).not.toMatch(/港燈|電郵驗證已完成/)
+  store.reviewed = true
+  store.choose(other)
+  expect(store.canShare).toBe(false)
+  expect(store.result.ready).toBe(false)
+  expect(store.work.items[path].status).toBe('missing')
+})

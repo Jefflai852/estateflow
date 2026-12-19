@@ -1,5 +1,7 @@
 import { messagesFor } from './shared/index.js'
 import * as electric from './hke/transfer/index.js'
+import clp from './clp/checklist.json' with { type: 'json' }
+import clpMessages from './clp/messages.json' with { type: 'json' }
 import water from './water/checklist.json' with { type: 'json' }
 import waterMessages from './water/messages.json' with { type: 'json' }
 import gas from './gas/checklist.json' with { type: 'json' }
@@ -13,7 +15,35 @@ export const services = {
     checklist: electric.checklist,
     messages: messagesFor(electric.messages),
   },
+  clp: {
+    label: '中電',
+    title: '中電住宅電力轉名',
+    company: '中電',
+    checklist: clp,
+    messages: messagesFor(clpMessages),
+    question: '中電轉名辦理方式',
+    guide:
+      'https://www.clp.com.hk/zh/residential/open-electricity-account-residential/apply-electricity-name-transfer',
+    description:
+      '適用於已有電錶的個人住宅轉名。中電建議客戶自行申請。新裝電錶、重新接駁或更改負荷請先向中電查詢。',
+    paths: {
+      self: {
+        label: '客戶自行申請',
+        hint: '客戶自行登入中電 One，完成身份驗證及申請。請勿代收密碼或驗證碼。',
+      },
+      agent: {
+        label: '地產代理代交',
+        hint: '代理獲同意後以自己的中電 One 代交。客戶仍須查收驗證電郵、登入並完成身份驗證及餘下申請。',
+        guide:
+          'https://www.clp.com.hk/zh/help-support/open-close-electricity-account/agents-move-in.html',
+      },
+    },
+  },
   water: {
+    description:
+      '適用於一般住宅承接帳戶。獨立水錶分間單位、公司或非住宅申請請先參閱水務署指引。如未能聯絡前戶，請直接向水務署查詢。',
+    applyLabel: '水務署網上承接帳戶',
+    applyPaths: ['online', 'closed'],
     label: '水務',
     title: '水務署承接帳戶',
     company: '水務署',
@@ -46,6 +76,9 @@ export const services = {
     },
   },
   gas: {
+    description:
+      '住宅開戶須備妥身份證明及完整租約或臨時買賣合約副本。由客戶直接向煤氣公司提供文件。',
+    applyLabel: '煤氣公司網上客戶中心',
     label: '煤氣',
     title: '住宅煤氣開戶',
     company: '煤氣公司',
