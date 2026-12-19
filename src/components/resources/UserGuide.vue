@@ -1,8 +1,25 @@
+<script setup>
+defineProps({ installed: Boolean, canInstall: Boolean })
+defineEmits(['install'])
+</script>
+
 <template>
   <div class="stack">
     <p>
       每宗物業可分別處理港燈、水務及煤氣。切換服務保留各自的進度及草稿，結束工作會清空三份清單。
     </p>
+    <section v-if="!installed" class="stack rounded-xl bg-teal-50 p-4">
+      <h3 class="font-semibold">加入主畫面</h3>
+      <p>
+        <strong>iPhone／iPad</strong>　用 Safari 開啟，點「分享」→「加入主畫面」。如有「以網頁 App
+        開啟」，請開啟後點「加入」。
+      </p>
+      <p>
+        <strong>Android</strong>　用 Chrome 開啟，點右上角 ⋮ →「加到主畫面」或「安裝應用程式」。
+      </p>
+      <p class="muted">請先完成手上的工作。從主畫面開啟會開始新工作，現有草稿不會轉移。</p>
+      <button v-if="canInstall" class="btn" @click="$emit('install')">安裝 EstateFlow</button>
+    </section>
     <ol class="list-decimal pl-5 space-y-3">
       <li>水務及煤氣請先選擇申請情況。在「相關人士」指定申請人。請按實況更改各項的提供者。</li>
       <li>

@@ -25,6 +25,10 @@ import ResourcesPanel from '@/components/resources/ResourcesPanel.vue'
 import UserGuide from '@/components/resources/UserGuide.vue'
 import UpdatePrompt from '@/components/feedback/UpdatePrompt.vue'
 
+import { useInstall } from '@/composables/useInstall'
+import { useDialogViewport } from '@/composables/useDialogViewport'
+
+const { prompt, installed, install } = useInstall()
 const store = useTransfer()
 const result = computed(() => store.result)
 const icons = { hke: Zap, water: Droplets, gas: Flame }
@@ -102,9 +106,7 @@ function message(mode) {
   if (!store.draft && store.proposed) store.generate()
   show('message')
 }
-watch(sheet, (value) => {
-  document.body.classList.toggle('locked', Boolean(value))
-})
+useDialogViewport(dialog, sheet)
 </script>
 
 <template>
@@ -214,7 +216,12 @@ watch(sheet, (value) => {
     <div class="sheet-body">
       <PeopleFields v-if="sheet === 'people'" @close="close" />
       <ResourcesPanel v-if="sheet === 'resources'" />
-      <UserGuide v-if="sheet === 'guide'" />
+      <UserGuide
+        v-if="sheet === 'guide'"
+        :installed="installed"
+        :can-install="!!prompt"
+        @install="install"
+      />
       <MessagePanel v-if="sheet === 'message'" />
       <template v-if="sheet === 'end'">
         <p>

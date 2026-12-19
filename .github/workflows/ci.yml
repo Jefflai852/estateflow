@@ -16,5 +16,5 @@ jobs:
       - run: npx eslint .
       - run: npm run test:unit -- --run
       - run: npm run build
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e -- --project=chromium
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm run test:e2e -- --project=chromium --project=android --project=iphone --project=ipad

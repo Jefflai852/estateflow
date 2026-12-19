@@ -1,0 +1,106 @@
+import { test, expect } from '@playwright/test'
+
+const button = (page, name) => page.getByRole('button', { name, exact: true })
+
+async function fits(page) {
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const dialog = document.querySelector('dialog[open]')
+        const root = dialog || document.documentElement
+        const bar = document.querySelector('footer')
+        return root.scrollWidth <= root.clientWidth + 1 && bar.scrollWidth <= bar.clientWidth + 1
+      }),
+    )
+    .toBe(true)
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/')
+  await expect(button(page, '港燈')).toBeVisible()
+})
+
+test('touch checklist keeps each service selection through rotation', async ({ page }) => {
+  const { width, height } = page.viewportSize()
+  await fits(page)
+  const quick = button(page, '核對物業及現有電力賬戶')
+  expect((await quick.boundingBox()).width).toBeGreaterThanOrEqual(44)
+  await quick.tap()
+  await button(page, '水務').tap()
+  const path = page.locator('.situation select')
+  await path.selectOption('joint')
+  await page.setViewportSize({ width: height, height: width })
+  await fits(page)
+  await button(page, '煤氣').tap()
+  await path.selectOption('connected')
+  await button(page, '煤氣資源').tap()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await fits(page)
+  await button(page, '關閉').tap()
+  await page.setViewportSize({ width: 320, height: 568 })
+  await fits(page)
+  await button(page, '水務').tap()
+  await expect(path).toHaveValue('joint')
+  await fits(page)
+  await button(page, '港燈').tap()
+  await expect(page.getByRole('progressbar')).toHaveAttribute('value', '1')
+  await page.locator('#row-date').tap()
+  await page.locator('input[type=date]').fill('2027-06-01')
+  await fits(page)
+})
+
+test('draft remains editable above a simulated keyboard and requires review', async ({ page }) => {
+  await page.getByRole('button', { name: /相關人士/ }).tap()
+  await page.getByRole('dialog').getByLabel('申請人').selectOption('p1')
+  await button(page, '返回清單').tap()
+  await button(page, '產生訊息').tap()
+  const draft = page.locator('textarea')
+  await draft.fill('手機草稿')
+  await page.evaluate(() => {
+    Object.defineProperties(window.visualViewport, {
+      height: { configurable: true, value: 300 },
+      offsetTop: { configurable: true, value: 42 },
+    })
+    window.visualViewport.dispatchEvent(new Event('resize'))
+  })
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const field = document.querySelector('textarea').getBoundingClientRect()
+        const header = document.querySelector('.sheet-top').getBoundingClientRect()
+        return header.top >= 41 && field.top >= header.bottom - 1 && field.bottom <= 343
+      }),
+    )
+    .toBe(true)
+  await page.evaluate(() => {
+    delete window.visualViewport.height
+    delete window.visualViewport.offsetTop
+    window.visualViewport.dispatchEvent(new Event('resize'))
+  })
+  await page.setViewportSize({ width: 320, height: 568 })
+  await fits(page)
+  await expect(draft).toHaveValue('手機草稿')
+  await expect(button(page, '開啟 WhatsApp')).toBeDisabled()
+  await page.getByRole('dialog').getByRole('checkbox').tap()
+  await expect(page.getByRole('link', { name: '開啟 WhatsApp' })).toHaveAttribute(
+    'href',
+    'https://wa.me/?text=' + encodeURIComponent('手機草稿'),
+  )
+  await button(page, '關閉').tap()
+  await expect(page.locator('body')).not.toHaveClass(/locked/)
+})
+
+test('installation is optional and requires an explicit tap', async ({ page }) => {
+  await page.evaluate(() => {
+    const event = new Event('beforeinstallprompt', { cancelable: true })
+    event.prompt = () => window.dispatchEvent(new Event('appinstalled'))
+    window.dispatchEvent(event)
+  })
+  await button(page, '使用指南').tap()
+  const guide = page.getByRole('dialog')
+  await expect(guide).toContainText('Safari')
+  await expect(guide).toContainText('Android')
+  await fits(page)
+  await button(page, '安裝 EstateFlow').tap()
+  await expect(guide).not.toContainText('加入主畫面')
+})
