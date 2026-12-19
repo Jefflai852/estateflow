@@ -1,6 +1,6 @@
 {
   "name": "estateflow",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,9 +12,16 @@
     "lint": "run-s \"lint:*\"",
     "lint:oxlint": "oxlint . --fix",
     "lint:eslint": "eslint . --fix --cache",
-    "format": "prettier --write --experimental-cli src/"
+    "format": "prettier --write --experimental-cli src/",
+    "build:native": "vite build --mode native",
+    "android:sync": "npm run build:native && cap sync android",
+    "android:open": "npm run android:sync && cap open android"
   },
   "dependencies": {
+    "@capacitor/android": "^8.7.1",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.7.1",
+    "@capacitor/share": "^8.0.3",
     "@lucide/vue": "^1.94.0",
     "@tailwindcss/vite": "^4.3.5",
     "pinia": "^4.1.0",
@@ -23,6 +30,7 @@
     "vue-router": "^5.6.1"
   },
   "devDependencies": {
+    "@capacitor/cli": "^8.7.1",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.2",
     "@vitejs/plugin-vue": "^6.1.1",

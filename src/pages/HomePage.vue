@@ -27,6 +27,7 @@ import ThemeSwitch from '@/components/common/ThemeSwitch.vue'
 import UserGuide from '@/components/resources/UserGuide.vue'
 import UpdatePrompt from '@/components/feedback/UpdatePrompt.vue'
 
+import { native, useAndroidBack } from '@/composables/useNative'
 import { useInstall } from '@/composables/useInstall'
 import { useDialogViewport } from '@/composables/useDialogViewport'
 
@@ -109,6 +110,7 @@ function message(mode) {
   show('message')
 }
 useDialogViewport(dialog, sheet)
+useAndroidBack(sheet, close)
 </script>
 
 <template>
@@ -122,7 +124,7 @@ useDialogViewport(dialog, sheet)
     </div>
   </header>
   <main class="shell">
-    <UpdatePrompt />
+    <UpdatePrompt v-if="!native" />
     <nav aria-label="公用服務" class="services">
       <button
         v-for="(service, id) in services"
@@ -225,7 +227,7 @@ useDialogViewport(dialog, sheet)
       <ResourcesPanel v-if="sheet === 'resources'" />
       <UserGuide
         v-if="sheet === 'guide'"
-        :installed="installed"
+        :installed="installed || native"
         :can-install="!!prompt"
         @install="install"
       />

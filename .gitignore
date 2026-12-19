@@ -58,3 +58,11 @@ playwright-report/
 playwright/.cache/
 playwright/.auth/
 blob-report/
+# Native build outputs and signing material
+dist-native/
+*.keystore
+*.jks
+*.p12
+*.apk
+*.aab
+*.mobileprovision

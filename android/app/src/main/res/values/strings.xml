@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">EstateFlow</string>
+    <string name="title_activity_main">EstateFlow</string>
+    <string name="package_name">com.estateflow.app</string>
+    <string name="custom_url_scheme">com.estateflow.app</string>
+</resources>

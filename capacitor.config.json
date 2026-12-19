@@ -1,0 +1,8 @@
+{
+  "appId": "com.estateflow.app",
+  "appName": "EstateFlow",
+  "webDir": "dist-native",
+  "loggingBehavior": "none",
+  "plugins": { "SystemBars": { "insetsHandling": "native" } },
+  "android": { "webContentsDebuggingEnabled": false, "allowMixedContent": false }
+}

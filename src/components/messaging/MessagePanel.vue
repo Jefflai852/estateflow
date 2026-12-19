@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
-import { Copy, MessageCircle, RefreshCw } from '@lucide/vue'
+import { native, shareDraft } from '@/composables/useNative'
+import { Share2, Copy, MessageCircle, RefreshCw } from '@lucide/vue'
 import { canRelay } from '@/core/messaging/compose'
 import { parties } from '@/modules/shared'
 import { useTransfer } from '@/stores/transfer'
@@ -41,6 +42,9 @@ watch(
     feedback.value = ''
   },
 )
+async function share() {
+  feedback.value = await shareDraft(store)
+}
 async function copy() {
   if (!store.canShare) return
   try {
@@ -104,7 +108,11 @@ async function copy() {
         ></textarea>
       </label>
       <p class="muted">
-        毋須加入證件、銀行資料或驗證碼。開啟 WhatsApp 後請自行選擇正確對話及傳送。
+        毋須加入證件、銀行資料或驗證碼。{{
+          native
+            ? '請在系統分享選單選擇 WhatsApp，再核對對話及傳送。'
+            : '開啟 WhatsApp 後請自行選擇正確對話及傳送。'
+        }}
       </p>
       <label class="check"
         ><input
@@ -117,8 +125,11 @@ async function copy() {
         <button class="btn secondary flex-1" :disabled="!store.canShare" @click="copy">
           <Copy :size="17" />複製
         </button>
+        <button v-if="native" class="btn flex-auto" :disabled="!store.canShare" @click="share">
+          <Share2 :size="17" />系統分享
+        </button>
         <a
-          v-if="store.canShare"
+          v-else-if="store.canShare"
           class="btn flex-auto"
           :href="'https://wa.me/?text=' + encodeURIComponent(store.draft.text)"
           rel="noreferrer noopener"
