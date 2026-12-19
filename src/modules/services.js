@@ -1,8 +1,9 @@
-import * as electric from './hke/transfer'
-import water from './water/checklist.json'
-import waterMessages from './water/messages.json'
-import gas from './gas/checklist.json'
-import gasMessages from './gas/messages.json'
+import { messagesFor } from './shared/index.js'
+import * as electric from './hke/transfer/index.js'
+import water from './water/checklist.json' with { type: 'json' }
+import waterMessages from './water/messages.json' with { type: 'json' }
+import gas from './gas/checklist.json' with { type: 'json' }
+import gasMessages from './gas/messages.json' with { type: 'json' }
 
 export const services = {
   hke: {
@@ -10,14 +11,14 @@ export const services = {
     title: '港燈電力賬戶轉名',
     company: '港燈',
     checklist: electric.checklist,
-    messages: electric.messages,
+    messages: messagesFor(electric.messages),
   },
   water: {
     label: '水務',
     title: '水務署承接帳戶',
     company: '水務署',
     checklist: water,
-    messages: waterMessages,
+    messages: messagesFor(waterMessages),
     question: '供水及前戶狀況',
     guide:
       'https://www.wsd.gov.hk/tc/customer-services/manage-account-and-water-bills/taking-up-or-closure-of-accounts/change-of-consumership/index.html',
@@ -49,7 +50,7 @@ export const services = {
     title: '住宅煤氣開戶',
     company: '煤氣公司',
     checklist: gas,
-    messages: gasMessages,
+    messages: messagesFor(gasMessages),
     question: '煤氣接駁狀況',
     guide: 'https://www.towngas.com/tc/household/customer-services/open-close-account/',
     apply: 'https://eservice.towngas.com/zh-HK/Home/Index',

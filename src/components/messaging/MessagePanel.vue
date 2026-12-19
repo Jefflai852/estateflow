@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { Copy, MessageCircle, RefreshCw } from '@lucide/vue'
-import { parties } from '@/modules/hke/transfer'
+import { parties } from '@/modules/shared'
 import { useTransfer } from '@/stores/transfer'
 
 const store = useTransfer()

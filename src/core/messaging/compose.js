@@ -1,10 +1,10 @@
 import { services } from '@/modules/services'
-import { parties } from '@/modules/hke/transfer'
+import { parties } from '@/modules/shared'
 import { evaluate } from '@/core/rules/evaluate'
 
-export function compose(work, mode, recipient, scope = []) {
+export function compose(work, mode, recipient, scope = [], result = evaluate(work)) {
   const { messages, paths } = services[work.service]
-  const { rows, ready, scheduled } = evaluate(work)
+  const { rows, ready, scheduled } = result
   if (!Object.hasOwn(parties, recipient) || !Object.hasOwn(messages, mode)) return ''
   const intro = messages[mode].intro
   if (mode === 'handoff') {

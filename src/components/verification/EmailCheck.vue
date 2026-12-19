@@ -1,5 +1,5 @@
 <script setup>
-import { parties } from '@/modules/hke/transfer'
+import { parties } from '@/modules/shared'
 import { useTransfer } from '@/stores/transfer'
 import { MessageCircle } from '@lucide/vue'
 const store = useTransfer()

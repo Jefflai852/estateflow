@@ -17,7 +17,7 @@ import {
 } from '@lucide/vue'
 import { useTransfer } from '@/stores/transfer'
 import { services } from '@/modules/services'
-import { parties } from '@/modules/hke/transfer'
+import { parties } from '@/modules/shared'
 import ChecklistPanel from '@/components/checklist/ChecklistPanel.vue'
 import MessagePanel from '@/components/messaging/MessagePanel.vue'
 import PeopleFields from '@/components/session/PeopleFields.vue'

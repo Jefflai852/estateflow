@@ -16,7 +16,7 @@ import {
   Check,
   ListChecks,
 } from '@lucide/vue'
-import { parties } from '@/modules/hke/transfer'
+import { parties } from '@/modules/shared'
 import { validDate } from '@/core/rules/evaluate'
 import { useTransfer } from '@/stores/transfer'
 import EmailCheck from '@/components/verification/EmailCheck.vue'
@@ -68,11 +68,7 @@ async function expand(id) {
   button?.scrollIntoView({ block: 'start' })
 }
 function change(row, status) {
-  const item = store.work.items[row.id]
-  if (row.id === 'contact' && item.status !== status && status !== 'checked')
-    store.resetVerification()
-  item.status = status
-  if (row.id === 'date' && status === 'missing') store.work.date = ''
+  store.setStatus(row.id,status)
   if (status === 'checked' && opened.value === row.id) opened.value = ''
 }
 function quick(row) {
@@ -84,15 +80,6 @@ function quick(row) {
     return
   }
   change(row, row.complete ? 'received' : 'checked')
-}
-function updateProvider(row, event) {
-  store.work.items[row.id].provider = event.target.value
-  if (row.complete) change(row, 'received')
-  else if (row.id === 'contact') store.resetVerification()
-}
-function updateDate(value) {
-  store.work.date = value
-  store.work.items.date.status = value ? 'received' : 'missing'
 }
 defineExpose({ reset, expand })
 </script>
@@ -161,7 +148,7 @@ defineExpose({ reset, expand })
           <div class="detail-fields">
             <label
               >資料提供者
-              <select :value="row.provider" @change="updateProvider(row, $event)">
+              <select :value="row.provider" @change="store.changeProvider(row, $event.target.value)">
                 <option v-for="(party, id) in parties" :key="id" :value="id">{{ party.zh }}</option>
               </select>
             </label>
@@ -171,7 +158,7 @@ defineExpose({ reset, expand })
                 type="date"
                 autocomplete="off"
                 :value="store.work.date"
-                @input="updateDate($event.target.value)"
+                @input="store.changeDate($event.target.value)"
               />
             </label>
             <button v-else class="text-link" @click="$emit('people')">

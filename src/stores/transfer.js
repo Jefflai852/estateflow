@@ -29,7 +29,9 @@ function createSession(service) {
   const reviewed = ref(false)
   const stale = ref(false)
   const started = ref(false)
-  const proposed = computed(() => compose(work.value, mode.value, recipient.value, scope.value))
+  const proposed = computed(() =>
+    compose(work.value, mode.value, recipient.value, scope.value, result.value),
+  )
   const canShare = computed(() =>
     Boolean(draft.value?.text.trim() && proposed.value && !stale.value && reviewed.value),
   )
@@ -86,6 +88,24 @@ function createSession(service) {
     reviewed.value = false
   }
 
+  function setStatus(id, status) {
+    const item = work.value.items[id]
+    if (id === 'contact' && item.status !== status && status !== 'checked') resetVerification()
+    if (id === 'date' && status === 'missing') work.value.date = ''
+    item.status = status
+  }
+
+  function changeProvider(row, provider) {
+    work.value.items[row.id].provider = provider
+    if (row.complete) setStatus(row.id, 'received')
+    else if (row.id === 'contact') resetVerification()
+  }
+
+  function changeDate(value) {
+    work.value.date = value
+    setStatus('date', value ? 'received' : 'missing')
+  }
+
   function reset() {
     work.value = createWork(service)
     mode.value = 'request'
@@ -100,6 +120,9 @@ function createSession(service) {
     work,
     result,
     started,
+    setStatus,
+    changeProvider,
+    changeDate,
     changeApplicant,
     changeController,
     resetVerification,
@@ -166,6 +189,9 @@ export const useTransfer = defineStore('transfer', () => {
     recipient: field('recipient'),
     scope: field('scope'),
     reviewed: field('reviewed'),
+    setStatus: (id, status) => active.value.setStatus(id, status),
+    changeProvider: (row, provider) => active.value.changeProvider(row, provider),
+    changeDate: (value) => active.value.changeDate(value),
     changeApplicant: (id) => active.value.changeApplicant(id),
     changeController: (id) => active.value.changeController(id),
     resetVerification: () => active.value.resetVerification(),

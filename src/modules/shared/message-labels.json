@@ -1,0 +1,18 @@
+{
+  "request": {
+    "zh": "追問欠項",
+    "en": "Request details"
+  },
+  "verification": {
+    "zh": "預約電郵驗證",
+    "en": "Arrange verification"
+  },
+  "relay": {
+    "zh": "經業主轉達",
+    "en": "Relay via landlord"
+  },
+  "handoff": {
+    "zh": "交給行政人員",
+    "en": "Hand over to admin"
+  }
+}

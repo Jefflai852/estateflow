@@ -1,5 +1,5 @@
 import { services } from '@/modules/services'
-import { parties } from '@/modules/hke/transfer'
+import { parties } from '@/modules/shared'
 
 export function validDate(value) {
   if (!/^\d{4}-\d\d-\d\d$/.test(value)) return false

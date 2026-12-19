@@ -1,23 +1,26 @@
-import { readFileSync } from 'node:fs'
 import Ajv from 'ajv'
-const read = (path) =>
-  JSON.parse(readFileSync(new URL('../src/' + path + '.json', import.meta.url), 'utf8'))
+import { services } from '../src/modules/services.js'
+import { parties } from '../src/modules/shared/index.js'
+import schema from '../src/schemas/module.json' with { type: 'json' }
+
 const ajv = new Ajv({ allErrors: true })
-const validate = ajv.compile(read('schemas/module'))
-export function validateModule() {
-  for (const path of ['hke/transfer', 'water', 'gas']) {
-    const config = {
-      parties: read('modules/hke/transfer/parties'),
-      checklist: read('modules/' + path + '/checklist'),
-      messages: read('modules/' + path + '/messages'),
-    }
-    if (!validate(config)) throw new Error(path + ': ' + ajv.errorsText(validate.errors))
-    const ids = config.checklist.map((row) => row.id)
+const validate = ajv.compile(schema)
+
+export function validateModule(registry = services) {
+  for (const [service, { checklist, messages, paths }] of Object.entries(registry)) {
+    if (!validate({ parties, checklist, messages }))
+      throw new Error(service + ': ' + ajv.errorsText(validate.errors))
+    const ids = new Set(checklist.map((row) => row.id))
     if (
-      new Set(ids).size !== ids.length ||
-      !ids.includes('date') ||
-      ids.includes('verification') !== Boolean(config.messages.verification)
+      ids.size !== checklist.length ||
+      !checklist.some((row) => row.id === 'date' && row.required && !row.path) ||
+      ids.has('verification') !== Boolean(messages.verification)
     )
-      throw new Error('Inconsistent checklist: ' + path)
+      throw new Error('Inconsistent checklist: ' + service)
+    const used = new Set(checklist.map((row) => row.path).filter(Boolean))
+    for (const path of new Set([...used, ...Object.keys(paths ?? {})])) {
+      if (!used.has(path) || !paths?.[path]?.label || !paths[path].hint)
+        throw new Error('Invalid service path: ' + service + '/' + path)
+    }
   }
 }
