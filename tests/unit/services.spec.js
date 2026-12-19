@@ -57,3 +57,33 @@ it.each([
   expect(store.canShare).toBe(false)
   expect(store.stale).toBe(true)
 })
+
+it('only batch checks ordinary visible items and undo never restores sharing', () => {
+  store.changeApplicant('p1')
+  store.generate()
+  store.reviewed = true
+  store.checkMany(['date', 'account', 'contact', 'name', 'billing', 'verification', 'unknown'])
+  expect(store.result.count).toBe(2)
+  expect(store.canShare).toBe(false)
+  store.undo()
+  expect(store.result.count).toBe(0)
+  expect(store.canShare).toBe(false)
+  store.checkMany(['address'])
+  store.changeApplicant('p2')
+  expect(store.canUndo).toBe(false)
+  store.undo()
+  expect(store.work.applicant).toBe('p2')
+  store.checkMany(['address'])
+  store.reset()
+  expect(store.canUndo).toBe(false)
+})
+
+it('excludes completed and unrelated rows from tenant relay and clears stale consent', () => {
+  store.changeApplicant('p1')
+  store.mode = 'relay'
+  store.scope = ['name', 'contact', 'account']
+  store.setStatus('contact', 'checked')
+  expect(store.scope).toEqual([])
+  expect(compose(store.work, 'relay', 'p2', ['account', 'contact'])).toBe('')
+  expect(compose(store.work, 'relay', 'p2', ['name'])).toContain('姓名')
+})

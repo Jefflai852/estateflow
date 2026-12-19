@@ -2,6 +2,10 @@ import { services } from '@/modules/services'
 import { parties } from '@/modules/shared'
 import { evaluate } from '@/core/rules/evaluate'
 
+export function canRelay(row) {
+  return row.subject === 'p1' && !row.complete
+}
+
 export function compose(work, mode, recipient, scope = [], result = evaluate(work)) {
   const { messages, paths } = services[work.service]
   const { rows, ready, scheduled } = result
@@ -38,7 +42,7 @@ export function compose(work, mode, recipient, scope = [], result = evaluate(wor
   const relay = mode === 'relay'
   if (relay && (recipient !== 'p2' || work.applicant !== 'p1')) return ''
   const selected = rows.filter((row) => {
-    if (relay) return row.subject === 'p1' && scope.includes(row.id)
+    if (relay) return canRelay(row) && scope.includes(row.id)
     if (row.complete || row.provider !== recipient) return false
     if (row.id === 'verification') return false
     return recipient === row.subject || (recipient === 'p1' && !row.subject)

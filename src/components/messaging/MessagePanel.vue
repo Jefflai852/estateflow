@@ -1,10 +1,12 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { Copy, MessageCircle, RefreshCw } from '@lucide/vue'
+import { canRelay } from '@/core/messaging/compose'
 import { parties } from '@/modules/shared'
 import { useTransfer } from '@/stores/transfer'
 
 const store = useTransfer()
+const relayRows = computed(() => store.result.rows.filter(canRelay))
 const feedback = ref('')
 const recipients = computed(() => {
   if (store.mode === 'relay') return ['p2']
@@ -22,7 +24,9 @@ const reason = computed(() => {
   if (store.mode === 'relay')
     return store.work.applicant !== 'p1'
       ? '只有申請人為租客時，才可經業主轉達。'
-      : '請先確認此次可交接的範圍。'
+      : !relayRows.value.length
+        ? '租客沒有待確認事項。'
+        : '請先確認此次可交接的範圍。'
   if (store.mode === 'handoff') return '尚未準備完成。' + store.result.next
   if (store.mode === 'verification') return '請核對電郵控制者及驗證狀態。'
   return '此收件人沒有可直接追問的欠項。如要請業主代為聯絡租客，請選擇「經業主轉達」。'
@@ -69,13 +73,14 @@ async function copy() {
         </select>
       </label>
     </div>
+    <p class="muted" aria-live="polite">
+      {{ store.config.label }} · 收件人為{{ parties[store.recipient]?.zh }}。{{
+        store.mode === 'relay' ? '只列出已獲同意的租客待辦事項。' : '請在 WhatsApp 選擇相符的對話。'
+      }}
+    </p>
     <fieldset class="stack" v-if="store.mode === 'relay' && store.work.applicant === 'p1'">
       <legend class="mb-2">資料當事人為租客，請勾選已獲同意經業主轉達的事項。</legend>
-      <label
-        v-for="item in store.result.rows.filter((row) => row.subject === 'p1')"
-        :key="item.id"
-        class="check"
-      >
+      <label v-for="item in relayRows" :key="item.id" class="check">
         <input type="checkbox" v-model="store.scope" :value="item.id" />{{ item.zh }}
       </label>
     </fieldset>

@@ -1,6 +1,7 @@
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, reactive, ref, watch, shallowRef, toRaw } from 'vue'
 import { defineStore } from 'pinia'
 import { services } from '@/modules/services'
+import { canBatch } from '@/core/rules/batch'
 import { evaluate } from '@/core/rules/evaluate'
 import { compose } from '@/core/messaging/compose'
 
@@ -45,6 +46,29 @@ function createSession(service) {
     },
     { deep: true, flush: 'sync' },
   )
+
+  const previousWork = shallowRef(null)
+  watch(
+    work,
+    () => {
+      previousWork.value = null
+      if (scope.value.length) scope.value = []
+    },
+    { deep: true, flush: 'sync' },
+  )
+
+  function record(change) {
+    const snapshot = structuredClone(toRaw(work.value))
+    change()
+    previousWork.value = snapshot
+  }
+  function undo() {
+    if (previousWork.value) work.value = previousWork.value
+  }
+  function checkMany(ids) {
+    const rows = result.value.rows.filter((row) => ids.includes(row.id) && canBatch(row))
+    if (rows.length) record(() => rows.forEach((row) => setStatus(row.id, 'checked')))
+  }
 
   function changeApplicant(id) {
     const data = work.value
@@ -120,9 +144,21 @@ function createSession(service) {
     work,
     result,
     started,
-    setStatus,
-    changeProvider,
-    changeDate,
+    canUndo: computed(() => Boolean(previousWork.value)),
+    undo,
+    checkMany,
+    setStatus: (id, status) => record(() => setStatus(id, status)),
+    changeProvider: (row, provider) => record(() => changeProvider(row, provider)),
+    changeDate: (value) => record(() => changeDate(value)),
+    arrange: (value) =>
+      record(() => {
+        work.value.arranged = value
+        if (!value && work.value.verification === 'later') work.value.verification = 'pending'
+      }),
+    verify: (id) =>
+      record(() => {
+        work.value.verification = id
+      }),
     changeApplicant,
     changeController,
     resetVerification,
@@ -189,6 +225,11 @@ export const useTransfer = defineStore('transfer', () => {
     recipient: field('recipient'),
     scope: field('scope'),
     reviewed: field('reviewed'),
+    canUndo: computed(() => active.value.canUndo),
+    undo: () => active.value.undo(),
+    checkMany: (ids) => active.value.checkMany(ids),
+    arrange: (value) => active.value.arrange(value),
+    verify: (id) => active.value.verify(id),
     setStatus: (id, status) => active.value.setStatus(id, status),
     changeProvider: (row, provider) => active.value.changeProvider(row, provider),
     changeDate: (value) => active.value.changeDate(value),
