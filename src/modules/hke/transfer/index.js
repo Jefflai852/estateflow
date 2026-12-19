@@ -1,6 +1,5 @@
-export { default as checklist } from './checklist.json'
-export { default as parties } from './parties.json'
-export { default as messages } from './messages.json'
+export { default as checklist } from './checklist.json' with { type: 'json' }
+export { default as messages } from './messages.json' with { type: 'json' }
 
 export const official = {
   guide: 'https://www.hkelectric.com/zh/customer-services/electricity-account-management/move-in',

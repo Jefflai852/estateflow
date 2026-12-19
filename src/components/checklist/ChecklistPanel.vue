@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import {
   Building2,
   FileText,
@@ -15,8 +15,12 @@ import {
   ChevronDown,
   Check,
   ListChecks,
+  Search,
+  Undo2,
+  X,
 } from '@lucide/vue'
-import { parties } from '@/modules/hke/transfer'
+import { parties } from '@/modules/shared'
+import { canBatch } from '@/core/rules/batch'
 import { validDate } from '@/core/rules/evaluate'
 import { useTransfer } from '@/stores/transfer'
 import EmailCheck from '@/components/verification/EmailCheck.vue'
@@ -25,6 +29,8 @@ defineEmits(['message', 'people'])
 const store = useTransfer()
 const icons = {
   account: Building2,
+  self: FileText,
+  agent: Handshake,
   online: FileText,
   lease: FileText,
   connected: Camera,
@@ -48,19 +54,52 @@ const labels = {
 }
 const opened = ref('')
 const filter = ref('all')
-const filtered = computed(() =>
-  store.result.rows.filter((row) => filter.value === 'all' || !row.complete),
-)
+const query = ref('')
+const batching = ref(false)
+const selected = ref([])
+watch(() => store.work.applicant, stopBatch)
+const filtered = computed(() => {
+  const term = query.value.trim().toLowerCase()
+  return store.result.rows.filter(
+    (row) =>
+      (filter.value === 'all' || !row.complete) &&
+      [row.zh, row.en, parties[row.provider]?.zh].some((value) =>
+        value?.toLowerCase().includes(term),
+      ),
+  )
+})
+function stopBatch() {
+  batching.value = false
+  selected.value = []
+}
 function selectFilter(id) {
+  stopBatch()
   filter.value = id
   opened.value = ''
 }
+function search(text) {
+  query.value = text
+  selectFilter(filter.value)
+}
 function reset() {
+  query.value = ''
+  selectFilter('all')
+}
+function startBatch() {
   opened.value = ''
-  filter.value = 'all'
+  batching.value = true
+}
+function toggle(id) {
+  selected.value = selected.value.includes(id)
+    ? selected.value.filter((key) => key !== id)
+    : [...selected.value, id]
+}
+function confirmBatch() {
+  store.checkMany(selected.value)
+  stopBatch()
 }
 async function expand(id) {
-  filter.value = 'all'
+  reset()
   opened.value = id
   await nextTick()
   const button = document.getElementById('row-' + id)
@@ -68,31 +107,18 @@ async function expand(id) {
   button?.scrollIntoView({ block: 'start' })
 }
 function change(row, status) {
-  const item = store.work.items[row.id]
-  if (row.id === 'contact' && item.status !== status && status !== 'checked')
-    store.resetVerification()
-  item.status = status
-  if (row.id === 'date' && status === 'missing') store.work.date = ''
+  store.setStatus(row.id, status)
   if (status === 'checked' && opened.value === row.id) opened.value = ''
 }
 function quick(row) {
   if (
     row.id === 'verification' ||
-    (!row.complete && ['date', 'name', 'billing'].includes(row.id))
+    (!row.complete && ['date', 'name', 'billing', 'agent', 'self'].includes(row.id))
   ) {
     expand(row.id)
     return
   }
   change(row, row.complete ? 'received' : 'checked')
-}
-function updateProvider(row, event) {
-  store.work.items[row.id].provider = event.target.value
-  if (row.complete) change(row, 'received')
-  else if (row.id === 'contact') store.resetVerification()
-}
-function updateDate(value) {
-  store.work.date = value
-  store.work.items.date.status = value ? 'received' : 'missing'
 }
 defineExpose({ reset, expand })
 </script>
@@ -111,10 +137,71 @@ defineExpose({ reset, expand })
         </button>
       </div>
     </div>
-    <p v-if="!filtered.length" class="p-6 text-center muted">
+    <div class="tools">
+      <div class="search">
+        <Search :size="17" />
+        <input
+          type="search"
+          aria-label="搜尋清單"
+          placeholder="搜尋項目或提供者"
+          autocomplete="off"
+          :value="query"
+          @input="search($event.target.value)"
+        />
+        <button v-if="query" class="icon-btn" aria-label="清除搜尋" @click="search('')">
+          <X :size="16" />
+        </button>
+      </div>
+      <button
+        v-if="!batching"
+        class="text-link"
+        :disabled="!filtered.some(canBatch)"
+        @click="startBatch"
+      >
+        批量核對
+      </button>
+      <button v-else class="text-link" @click="stopBatch">取消</button>
+      <button
+        v-if="!batching"
+        class="icon-btn"
+        aria-label="撤銷上次核對操作"
+        title="撤銷上次核對操作"
+        :disabled="!store.canUndo"
+        @click="store.undo"
+      >
+        <Undo2 :size="19" />
+      </button>
+    </div>
+    <div v-if="batching" class="batch">
+      <p class="muted">只選已收齊並核實的一般項目，其他項目須逐項確認。</p>
+      <button class="btn" :disabled="!selected.length" @click="confirmBatch">
+        確認核對 {{ selected.length }} 項
+      </button>
+    </div>
+    <p v-if="!filtered.length && query" class="p-6 text-center muted">找不到相符項目</p>
+    <p v-else-if="!filtered.length" class="p-6 text-center muted">
       {{ store.result.ready ? '清單已核對，可準備交接。' : store.result.next }}
     </p>
+    <template v-if="batching">
+      <button
+        class="batch-row"
+        v-for="row in filtered.filter(canBatch)"
+        :key="row.id"
+        :aria-label="'選取' + row.zh"
+        :aria-pressed="selected.includes(row.id)"
+        @click="toggle(row.id)"
+      >
+        <span
+          >{{ row.zh
+          }}<small class="provider block"
+            >{{ parties[row.provider]?.zh }} · {{ labels[row.status] }}</small
+          ></span
+        >
+        <Check v-if="selected.includes(row.id)" :size="20" />
+      </button>
+    </template>
     <article
+      v-else
       v-for="row in filtered"
       :key="row.id"
       class="item"
@@ -161,7 +248,10 @@ defineExpose({ reset, expand })
           <div class="detail-fields">
             <label
               >資料提供者
-              <select :value="row.provider" @change="updateProvider(row, $event)">
+              <select
+                :value="row.provider"
+                @change="store.changeProvider(row, $event.target.value)"
+              >
                 <option v-for="(party, id) in parties" :key="id" :value="id">{{ party.zh }}</option>
               </select>
             </label>
@@ -171,7 +261,7 @@ defineExpose({ reset, expand })
                 type="date"
                 autocomplete="off"
                 :value="store.work.date"
-                @input="updateDate($event.target.value)"
+                @input="store.changeDate($event.target.value)"
               />
             </label>
             <button v-else class="text-link" @click="$emit('people')">

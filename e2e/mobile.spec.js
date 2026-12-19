@@ -104,3 +104,33 @@ test('installation is optional and requires an explicit tap', async ({ page }) =
   await button(page, '安裝 EstateFlow').tap()
   await expect(guide).not.toContainText('加入主畫面')
 })
+
+test('CLP agent guidance and customer follow-up remain separate from HK Electric', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await button(page, '中電').tap()
+  await page.locator('.situation select').selectOption('agent')
+  await fits(page)
+  await expect(page.locator('#row-agent')).toBeVisible()
+  await expect(page.locator('#row-verification')).toHaveCount(0)
+  await button(page, '中電資源').tap()
+  await expect(page.getByRole('link', { name: /地產代理/ })).toHaveAttribute(
+    'href',
+    /^https:\/\/www\.clp\.com\.hk\/zh\/help-support\//,
+  )
+  await button(page, '關閉').tap()
+  await page.getByRole('button', { name: /相關人士/ }).tap()
+  await page.getByRole('dialog').getByLabel('申請人').selectOption('p1')
+  await button(page, '返回清單').tap()
+  await button(page, '產生訊息').tap()
+  await page.getByLabel('本次收件人').selectOption('p1')
+  await button(page, '重新產生草稿').tap()
+  await expect(page.locator('textarea')).toHaveValue(/中電.*驗證電郵/s)
+  await button(page, '關閉').tap()
+  await page.locator('.situation select').selectOption('self')
+  await expect(page.locator('#row-agent')).toHaveCount(0)
+  await expect(page.locator('#row-self')).toBeVisible()
+  await button(page, '港燈').tap()
+  await expect(page.locator('.roles')).toContainText('未確認')
+})

@@ -1,0 +1,84 @@
+[
+  {
+    "id": "account",
+    "zh": "供電地址及電錶狀況",
+    "en": "Service address and meter",
+    "provider": "p2",
+    "subject": "owner",
+    "required": true,
+    "hint": "確認屬中電供電範圍且已有電錶。未裝錶、重新接駁或更改負荷請另向中電查詢。",
+    "request": "完整供電地址、電錶及現時登記狀況"
+  },
+  {
+    "id": "date",
+    "zh": "預計轉名生效日期",
+    "en": "Requested transfer date",
+    "provider": "p1",
+    "subject": "applicant",
+    "required": true,
+    "hint": "與租約或買賣合約日期核對，實際生效日期以中電確認為準。",
+    "request": "預計生效日期"
+  },
+  {
+    "id": "name",
+    "zh": "英文姓名及身份證明",
+    "en": "English name and identification",
+    "provider": "p1",
+    "subject": "applicant",
+    "required": true,
+    "hint": "按身份證明逐字核實英文姓名，由申請人直接向中電提交文件。",
+    "request": "英文姓名與身份證明是否相符"
+  },
+  {
+    "id": "contact",
+    "zh": "聯絡電郵及手機",
+    "en": "Email and mobile",
+    "provider": "p1",
+    "subject": "applicant",
+    "required": true,
+    "hint": "確認客戶可收取電郵及短訊。請勿在此輸入實際聯絡資料。",
+    "request": "能否收取中電電郵及短訊"
+  },
+  {
+    "id": "lease",
+    "zh": "物業證明適用情況",
+    "en": "Property proof requirements",
+    "provider": "p1",
+    "subject": "applicant",
+    "required": true,
+    "hint": "地址仍有客戶登記或用電非活躍時，按中電要求備妥最近期租約、買賣合約或退租書。確認不適用後亦可核對。",
+    "request": "如適用，是否備妥中電要求的物業證明"
+  },
+  {
+    "id": "self",
+    "zh": "中電 One 自行申請安排",
+    "en": "Customer self-service",
+    "provider": "p1",
+    "subject": "applicant",
+    "required": true,
+    "hint": "確認客戶能登入中電 One 並自行完成身份驗證及申請。",
+    "request": "能否登入中電 One 自行申請並完成身份驗證",
+    "path": "self"
+  },
+  {
+    "id": "agent",
+    "zh": "代理授權及客戶驗證安排",
+    "en": "Agency consent and customer verification plan",
+    "provider": "p1",
+    "subject": "applicant",
+    "required": true,
+    "hint": "先確認客戶同意代交。代理使用自己的中電 One；代交後客戶仍須查收電郵、登入及完成身份驗證。",
+    "request": "是否同意由地產代理代交，並能查收驗證電郵、登入及完成身份驗證",
+    "path": "agent"
+  },
+  {
+    "id": "billing",
+    "zh": "按金及賬單安排",
+    "en": "Deposit and billing",
+    "provider": "p1",
+    "subject": "applicant",
+    "required": true,
+    "hint": "提醒客戶按中電通知處理按金及賬單，不代表同意自動轉賬。",
+    "request": "按金及賬單安排是否已確認"
+  }
+]

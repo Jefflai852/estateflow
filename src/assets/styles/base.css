@@ -1,0 +1,77 @@
+:root {
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang HK', 'Noto Sans CJK HK',
+    'Microsoft JhengHei', sans-serif;
+  color: #162b37;
+  background: #f5f8fa;
+  font-size: 15px;
+  --muted: #52687a;
+  --teal: var(--color-primary);
+  --line: #e1e8ec;
+  --round: 16px;
+  --safe-x: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  scroll-padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px));
+}
+body {
+  margin: 0;
+  padding-inline: var(--safe-x);
+}
+body.locked {
+  overflow: hidden;
+}
+button,
+a,
+input,
+textarea,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+button:not(:disabled),
+a,
+select,
+input[type='checkbox'] {
+  cursor: pointer;
+}
+button,
+a {
+  touch-action: manipulation;
+  transition:
+    color 0.16s,
+    background-color 0.16s,
+    border-color 0.16s;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+:focus-visible {
+  outline: 3px solid #096eb5;
+  outline-offset: 2px;
+}
+svg {
+  flex-shrink: 0;
+  stroke-width: 1.9;
+}
+strong,
+h1,
+h2 {
+  font-weight: 650;
+}
+h2 {
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+h2 svg,
+.action,
+.text-link,
+.jump {
+  color: var(--teal);
+}
+.muted,
+.privacy,
+.provider {
+  color: var(--muted);
+  font-size: 13px;
+}

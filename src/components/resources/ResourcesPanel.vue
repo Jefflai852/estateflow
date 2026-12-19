@@ -6,10 +6,15 @@ import { official } from '@/modules/hke/transfer'
 </script>
 <template>
   <div v-if="store.config.paths" class="stack">
-    <p v-if="store.work.service === 'water'">
-      適用於一般住宅承接帳戶。獨立水錶分間單位、公司或非住宅申請請先參閱水務署指引。如未能聯絡前戶，請直接向水務署查詢。
-    </p>
-    <p v-else>住宅開戶須備妥身份證明及完整租約或臨時買賣合約副本。由客戶直接向煤氣公司提供文件。</p>
+    <p>{{ store.config.description }}</p>
+    <a
+      v-if="store.pathInfo?.guide"
+      class="jump"
+      :href="store.pathInfo.guide"
+      target="_blank"
+      rel="noreferrer"
+      ><BookOpen :size="19" />地產代理代交指引<ArrowUpRight class="ml-auto" :size="18"
+    /></a>
     <p class="notice">
       {{ store.pathInfo?.hint || '請先在清單選擇申請情況，確認適用的辦理途徑。' }}
     </p>
@@ -27,13 +32,15 @@ import { official } from '@/modules/hke/transfer'
       ><FileText :size="19" />適用申請表格（PDF）<ArrowUpRight class="ml-auto" :size="18"
     /></a>
     <a
-      v-if="store.work.service === 'gas' || ['closed', 'online'].includes(store.work.path)"
+      v-if="
+        store.config.apply &&
+        (!store.config.applyPaths || store.config.applyPaths.includes(store.work.path))
+      "
       class="jump"
       :href="store.config.apply"
       target="_blank"
       rel="noreferrer"
-      ><SquarePen :size="19" />{{
-        store.work.service === 'gas' ? '煤氣公司網上客戶中心' : '水務署網上承接帳戶'
+      ><SquarePen :size="19" />{{ store.config.applyLabel
       }}<ArrowUpRight class="ml-auto" :size="18"
     /></a>
     <p class="muted">本清單只協助交接。申請條件、文件及收費以官方最新指引為準。</p>

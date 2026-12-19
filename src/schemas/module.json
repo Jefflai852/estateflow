@@ -26,6 +26,8 @@
               "lease",
               "connected",
               "connect",
+              "self",
+              "agent",
               "online"
             ]
           },

@@ -1,13 +1,9 @@
 <script setup>
-import { parties } from '@/modules/hke/transfer'
+import { parties } from '@/modules/shared'
 import { useTransfer } from '@/stores/transfer'
 import { MessageCircle } from '@lucide/vue'
 const store = useTransfer()
 defineEmits(['message'])
-function arrange(value) {
-  store.work.arranged = value
-  if (!value && store.work.verification === 'later') store.work.verification = 'pending'
-}
 </script>
 <template>
   <div class="stack">
@@ -23,7 +19,7 @@ function arrange(value) {
         type="checkbox"
         :checked="store.work.arranged"
         :disabled="!store.work.controller"
-        @change="arrange($event.target.checked)"
+        @change="store.arrange($event.target.checked)"
       />已安排對方配合驗證</label
     >
     <div class="choices" role="group" aria-label="驗證進度">
@@ -32,7 +28,7 @@ function arrange(value) {
         :key="id"
         :aria-pressed="store.work.verification === id"
         :disabled="id === 'later' && !(store.work.controller && store.work.arranged)"
-        @click="store.work.verification = id"
+        @click="store.verify(id)"
       >
         {{ label }}
       </button>

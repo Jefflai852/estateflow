@@ -7,7 +7,7 @@ import { validateModule } from './scripts/validate-module.js'
 
 export default defineConfig({
   plugins: [
-    { name: 'validate-estateflow-config', buildStart: validateModule },
+    { name: 'validate-estateflow-config', buildStart: () => validateModule() },
     vue(),
     tailwindcss(),
     VitePWA({
