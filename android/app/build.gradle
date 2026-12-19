@@ -7,7 +7,7 @@ android {
         applicationId "com.estateflow.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode (System.getenv('ESTATEFLOW_VERSION_CODE') ?: '1').toInteger()
+        versionCode = (System.getenv('ESTATEFLOW_VERSION_CODE') ?: '1').toInteger()
         versionName = new groovy.json.JsonSlurper().parse(rootProject.file('../package.json')).version
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {

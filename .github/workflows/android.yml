@@ -24,7 +24,7 @@ jobs:
       - run: npm ci
       - run: npm run test:unit -- --run
       - run: npm run android:sync
-      - run: ./gradlew --no-daemon :app:assembleDebug
+      - run: ./gradlew --no-daemon --stacktrace :app:assembleDebug
         working-directory: android
       - name: Verify APK signature, identity and bundled offline assets
         run: |
