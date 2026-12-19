@@ -1,0 +1,39 @@
+dialog textarea {
+  max-height: max(72px, var(--available-height) - 108px);
+}
+@media (pointer: coarse) {
+  .topbar .btn,
+  .filters button,
+  .check,
+  .next,
+  .update button {
+    min-height: 44px;
+  }
+  .quick {
+    min-width: 44px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .topbar,
+  .action-bar .shell {
+    min-height: 54px;
+  }
+  .sheet-top {
+    padding-block: 4px;
+  }
+  dialog {
+    scroll-padding-top: 54px;
+  }
+  .brand-sub,
+  .controller {
+    display: none;
+  }
+}
+@media (max-width: 375px) {
+  .sheet-body .btn {
+    padding-inline: 10px;
+  }
+  .sheet-body .detail-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

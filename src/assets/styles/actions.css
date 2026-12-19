@@ -1,0 +1,84 @@
+.action-bar {
+  padding-inline: var(--safe-x);
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: white;
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -4px 18px #0e334409;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.action-bar .shell {
+  min-height: 78px;
+  gap: 12px;
+}
+.action-bar .btn {
+  min-height: 46px;
+  min-width: 140px;
+}
+.action-bar .message {
+  min-width: 184px;
+}
+.status {
+  gap: 7px;
+  font-weight: 550;
+  color: #9c5006;
+  min-height: 44px;
+  font-size: 14px;
+}
+.status.success {
+  color: var(--teal);
+}
+dialog {
+  margin: auto;
+  border: none;
+  border-radius: 20px;
+  width: min(500px, 100% - 28px);
+  position: fixed;
+  top: var(--visible-top, 0px);
+  bottom: var(--covered-bottom, 0px);
+  max-height: min(88dvh, 900px, var(--available-height));
+  --available-height: calc(var(--visible-height, 100dvh) - env(safe-area-inset-top, 0px) - 8px);
+  scroll-padding-top: 70px;
+  color: inherit;
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  background: #0b202d66;
+}
+.sheet-top {
+  padding: 12px 16px 12px 24px;
+  position: sticky;
+  top: 0;
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+.sheet-body {
+  padding: 20px 24px 26px;
+}
+.actions {
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+}
+.jump {
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  font-weight: 550;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.notice {
+  color: #81430f !important;
+  background: #fff5e1;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+.update button {
+  min-height: 40px;
+  text-decoration: underline;
+  white-space: nowrap;
+}

@@ -22,6 +22,7 @@ import ChecklistPanel from '@/components/checklist/ChecklistPanel.vue'
 import MessagePanel from '@/components/messaging/MessagePanel.vue'
 import PeopleFields from '@/components/session/PeopleFields.vue'
 import ResourcesPanel from '@/components/resources/ResourcesPanel.vue'
+import ThemeSwitch from '@/components/common/ThemeSwitch.vue'
 import UserGuide from '@/components/resources/UserGuide.vue'
 import UpdatePrompt from '@/components/feedback/UpdatePrompt.vue'
 
@@ -114,7 +115,8 @@ useDialogViewport(dialog, sheet)
     <div class="shell topbar">
       <div class="brand"><img src="/estateflow.svg" alt="" width="36" height="36" />EstateFlow</div>
       <span class="brand-sub">香港地產行政助手</span>
-      <button class="plain ml-auto" @click="show('guide')"><BookOpen :size="18" />使用指南</button>
+      <ThemeSwitch />
+      <button class="plain" @click="show('guide')"><BookOpen :size="18" />使用指南</button>
       <button class="btn secondary end" @click="show('end')"><LogOut :size="17" />結束工作</button>
     </div>
   </header>
@@ -130,57 +132,61 @@ useDialogViewport(dialog, sheet)
         <component :is="icons[id]" :size="19" />{{ service.label }}
       </button>
     </nav>
-    <section class="hero">
-      <h1>
-        <span class="bolt"><component :is="icons[store.work.service]" :size="23" /></span
-        >{{ store.config.title }}
-      </h1>
-      <div class="progress-copy" aria-live="polite">
-        <span>{{ result.ready ? '準備完成' : '核對進度' }}</span>
-        <strong
-          >{{ result.count }} <span>/ {{ result.total }} 項</span></strong
-        >
-      </div>
-      <progress aria-label="核對進度" :max="result.total" :value="result.count"></progress>
-      <button class="next" @click="next">
-        <span>下一步</span>{{ result.next }}<ArrowRight :size="16" />
-      </button>
-    </section>
-    <section v-if="store.config.paths" class="panel situation">
-      <label
-        >{{ store.config.question }}
-        <select
-          ref="situation"
-          :value="store.work.path"
-          @change="store.choose($event.target.value)"
-        >
-          <option value="">請選擇申請情況</option>
-          <option v-for="(option, id) in store.config.paths" :key="id" :value="id">
-            {{ option.label }}
-          </option>
-        </select>
-      </label>
-      <p aria-live="polite">
-        {{ store.pathInfo?.hint || '選擇後會顯示適用的核對項目。如不確定，請先查閱官方資源。' }}
-      </p>
-    </section>
-    <button class="panel people" @click="show('people')">
-      <UsersRound :size="21" class="text-primary" />
-      <strong>相關人士</strong>
-      <span class="roles"
-        >申請人<span>{{ parties[store.work.applicant]?.zh || '未確認' }}</span>
-        <span v-if="store.config.messages.verification" class="controller"
-          >電郵控制者<span>{{ parties[store.work.controller]?.zh || '未確認' }}</span></span
-        >
-      </span>
-      <span class="action ml-auto">設定 <ChevronRight :size="17" /></span>
-    </button>
-    <ChecklistPanel
-      :key="store.work.service + store.work.path"
-      ref="panel"
-      @message="message"
-      @people="show('people')"
-    />
+    <div class="workspace">
+      <aside class="summary" aria-label="交接概覽">
+        <section class="hero">
+          <h1>
+            <span class="bolt"><component :is="icons[store.work.service]" :size="23" /></span
+            >{{ store.config.title }}
+          </h1>
+          <div class="progress-copy" aria-live="polite">
+            <span>{{ result.ready ? '準備完成' : '核對進度' }}</span>
+            <strong
+              >{{ result.count }} <span>/ {{ result.total }} 項</span></strong
+            >
+          </div>
+          <progress aria-label="核對進度" :max="result.total" :value="result.count"></progress>
+          <button class="next" @click="next">
+            <span>下一步</span>{{ result.next }}<ArrowRight :size="16" />
+          </button>
+        </section>
+        <section v-if="store.config.paths" class="panel situation">
+          <label
+            >{{ store.config.question }}
+            <select
+              ref="situation"
+              :value="store.work.path"
+              @change="store.choose($event.target.value)"
+            >
+              <option value="">請選擇申請情況</option>
+              <option v-for="(option, id) in store.config.paths" :key="id" :value="id">
+                {{ option.label }}
+              </option>
+            </select>
+          </label>
+          <p aria-live="polite">
+            {{ store.pathInfo?.hint || '選擇後會顯示適用的核對項目。如不確定，請先查閱官方資源。' }}
+          </p>
+        </section>
+        <button class="panel people" @click="show('people')">
+          <UsersRound :size="21" class="text-primary" />
+          <strong>相關人士</strong>
+          <span class="roles"
+            >申請人<span>{{ parties[store.work.applicant]?.zh || '未確認' }}</span>
+            <span v-if="store.config.messages.verification" class="controller"
+              >電郵控制者<span>{{ parties[store.work.controller]?.zh || '未確認' }}</span></span
+            >
+          </span>
+          <span class="action ml-auto">設定 <ChevronRight :size="17" /></span>
+        </button>
+      </aside>
+      <ChecklistPanel
+        :key="store.work.service + store.work.path"
+        ref="panel"
+        @message="message"
+        @people="show('people')"
+      />
+    </div>
     <p class="privacy">
       只在本次工作保留資料，重新載入或結束工作即清除。請勿輸入證件、銀行資料或驗證碼。
     </p>

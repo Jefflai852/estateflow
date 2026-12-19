@@ -1,0 +1,116 @@
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-primary: #69dfcb;
+  --muted: #b4c8d3;
+  --line: #334d57;
+  --teal: #69dfcb;
+  background: #0c1b22;
+  color: #eef7f9;
+  :focus-visible {
+    outline-color: #85ceff;
+  }
+  .site-header,
+  .action-bar,
+  .panel,
+  dialog,
+  .sheet-top,
+  .btn.secondary,
+  .choices button,
+  select,
+  input,
+  textarea {
+    background: #152b34;
+    color: inherit;
+    border-color: var(--line);
+  }
+  .btn.secondary,
+  select,
+  input,
+  textarea,
+  .choices button,
+  .quick span {
+    border-color: #67818a;
+  }
+  .filters,
+  .services,
+  .badge,
+  .tile,
+  .expanded,
+  .bg-teal-50 {
+    background: #203d46;
+  }
+  .item {
+    border-color: var(--line);
+  }
+  .stack p,
+  .sheet-body,
+  label,
+  legend,
+  .roles span,
+  .plain,
+  .services button,
+  .badge,
+  .chevron {
+    color: #d5e4eb;
+  }
+  .btn:not(.secondary, .danger),
+  .quick span.done,
+  .bolt {
+    background: #08766e;
+    color: white;
+  }
+  .services button[aria-pressed='true'],
+  .filters button[aria-pressed='true'],
+  .badge.checked,
+  .choices button[aria-pressed='true'],
+  .expanded .tile {
+    background: #185048;
+    color: #98f7df;
+  }
+  .hero {
+    color: #ebfffa;
+    background-color: #143e40;
+    background-image: linear-gradient(90deg, #143e40 57%, #143e4066), url('../harbour.svg');
+  }
+  .hero::after {
+    opacity: 0.5;
+  }
+  .progress-copy strong,
+  .progress-copy span,
+  .next span {
+    color: #a6f6e9;
+  }
+  progress,
+  progress::-webkit-progress-bar {
+    background: #385d62;
+  }
+  .status:not(.success) {
+    color: #ffcc83;
+  }
+  .badge.pending,
+  .badge.received,
+  .badge.later,
+  .notice {
+    background: #52381f;
+    color: #ffda99 !important;
+  }
+  @media (hover: hover) {
+    .btn.secondary:hover,
+    .icon-btn:hover,
+    .people:hover,
+    .row:hover {
+      background: #204149;
+    }
+  }
+}
+@media (max-width: 720px) {
+  :root[data-theme='dark'] .hero {
+    background-image: none;
+  }
+  :root[data-theme='dark'] .hero::after {
+    mask-image:
+      linear-gradient(90deg, transparent 48%, black 85%),
+      linear-gradient(transparent 20%, black 80%);
+    mask-composite: intersect;
+  }
+}

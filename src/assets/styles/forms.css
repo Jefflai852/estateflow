@@ -1,0 +1,78 @@
+.detail {
+  padding: 0 72px 24px;
+  font-size: 14px;
+}
+.detail-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 16px;
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.stack p,
+.sheet-body {
+  line-height: 1.7;
+  color: #394e5d;
+}
+.choices {
+  display: flex;
+  gap: 8px;
+}
+.choices button {
+  font-size: 14px;
+  background: white;
+  border: 1px solid #c4d3d7;
+  flex: 1;
+  min-height: 44px;
+  font-weight: 550;
+  border-radius: 9px;
+}
+.choices button[aria-pressed='true'] {
+  border-color: var(--teal);
+  color: #07665e;
+  background: #def6ee;
+}
+select,
+textarea,
+input[type='date'] {
+  display: block;
+  background: white;
+  border-radius: 9px;
+  padding: 9px 12px;
+  min-height: 44px;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #b3c5cd;
+  font-weight: 400;
+  font-size: 16px;
+  color: #223b4b;
+  margin-top: 5px;
+}
+label,
+legend {
+  color: #233c4b;
+  font-weight: 550;
+  font-size: 14px;
+}
+.check {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 32px;
+  cursor: pointer;
+}
+.check input {
+  accent-color: var(--teal);
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+.privacy {
+  margin: 16px auto 0;
+  text-align: center;
+  line-height: 1.6;
+}
