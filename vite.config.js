@@ -25,11 +25,17 @@ export default defineConfig({
         theme_color: '#0f766e',
         background_color: '#f5f8fa',
         display: 'standalone',
-        icons: [192, 512].map((size) => ({
-          src: 'icon-' + size + '.png',
-          sizes: size + 'x' + size,
-          type: 'image/png',
-        })),
+        id: '/',
+        scope: '/',
+        start_url: '/',
+        icons: [
+          ...[192, 512].map((size) => ({
+            src: 'icon-' + size + '.png',
+            sizes: size + 'x' + size,
+            type: 'image/png',
+          })),
+          { src: '/icon-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
       },
     }),
   ],

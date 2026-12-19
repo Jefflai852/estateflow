@@ -10,6 +10,9 @@ import { defineConfig, devices } from '@playwright/test'
 /**
  * See https://playwright.dev/docs/test-configuration.
  */
+const mobileTests = '**/mobile.spec.js'
+const chromiumLaunch = { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH }
+
 export default defineConfig({
   testDir: './e2e',
   /* Maximum time one test can run for. */
@@ -47,51 +50,42 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
+      testIgnore: mobileTests,
       use: {
         ...devices['Desktop Chrome'],
-        launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH },
+        launchOptions: chromiumLaunch,
       },
     },
     {
       name: 'firefox',
+      testIgnore: mobileTests,
       use: {
         ...devices['Desktop Firefox'],
       },
     },
     {
       name: 'webkit',
+      testIgnore: mobileTests,
       use: {
         ...devices['Desktop Safari'],
       },
     },
 
-    /* Test against mobile viewports. */
-    // {
-    //   name: 'Mobile Chrome',
-    //   use: {
-    //     ...devices['Pixel 5'],
-    //   },
-    // },
-    // {
-    //   name: 'Mobile Safari',
-    //   use: {
-    //     ...devices['iPhone 12'],
-    //   },
-    // },
-
-    /* Test against branded browsers. */
-    // {
-    //   name: 'Microsoft Edge',
-    //   use: {
-    //     channel: 'msedge',
-    //   },
-    // },
-    // {
-    //   name: 'Google Chrome',
-    //   use: {
-    //     channel: 'chrome',
-    //   },
-    // },
+    {
+      name: 'android',
+      testMatch: mobileTests,
+      use: { ...devices['Pixel 7'], launchOptions: chromiumLaunch },
+    },
+    {
+      name: 'iphone',
+      testMatch: mobileTests,
+      use: devices['iPhone 13'],
+    },
+    {
+      name: 'ipad',
+      testMatch: mobileTests,
+      use: devices['iPad Mini'],
+    },
   ],
 
   /* Folder for test artifacts such as screenshots, videos, traces, etc. */
@@ -104,7 +98,7 @@ export default defineConfig({
      * Use the preview server on CI for more realistic testing.
      * Playwright will re-use the local server if there is already a dev-server running.
      */
-    command: process.env.CI ? 'npm run preview' : 'npm run dev',
+    command: process.env.CI ? 'npm run preview -- --strictPort --bypass-lock' : 'npm run dev',
     port: process.env.CI ? 4173 : 5173,
     reuseExistingServer: !process.env.CI,
   },
