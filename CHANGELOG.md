@@ -1,5 +1,9 @@
 # EstateFlow 更改紀錄
 
+## 清理及套件更新
+
+移除 Vue 示例、未使用的開發插件及示例測試，更新 Vue、Pinia、Vite、Playwright 等。npm audit --omit=dev 未發現已知漏洞。建置及測試工具的 glob、minimatch 依賴鏈仍有 7 項中度警告，待上游支援修補版本後再更新，保留 PWA 2 的更新機制。
+
 ## Android、iPhone 及 iPad 適配
 
 - 在「使用指南」查看加入主畫面的方法。iPhone 和 iPad 可經 Safari 的分享選單加入，Android 可經 Chrome 選單加入。瀏覽器提供安裝提示時，可直接按「安裝 EstateFlow」。
