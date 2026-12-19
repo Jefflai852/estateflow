@@ -4,6 +4,8 @@ import {
   BookOpen,
   LogOut,
   Zap,
+  Droplets,
+  Flame,
   ArrowRight,
   ChevronRight,
   UsersRound,
@@ -14,6 +16,7 @@ import {
   X,
 } from '@lucide/vue'
 import { useTransfer } from '@/stores/transfer'
+import { services } from '@/modules/services'
 import { parties } from '@/modules/hke/transfer'
 import ChecklistPanel from '@/components/checklist/ChecklistPanel.vue'
 import MessagePanel from '@/components/messaging/MessagePanel.vue'
@@ -24,6 +27,20 @@ import UpdatePrompt from '@/components/feedback/UpdatePrompt.vue'
 
 const store = useTransfer()
 const result = computed(() => store.result)
+const icons = { hke: Zap, water: Droplets, gas: Flame }
+const situation = ref()
+function switchService(id) {
+  if (id === store.work.service) return
+  store.select(id)
+  panel.value.reset()
+}
+watch(
+  () => store.config.title,
+  (title) => {
+    document.title = title + ' · EstateFlow'
+  },
+  { immediate: true },
+)
 const sheet = ref('')
 const dialog = ref()
 const panel = ref()
@@ -31,7 +48,9 @@ const titles = {
   people: '相關人士',
   guide: '使用指南',
   message: 'WhatsApp 訊息',
-  resources: '港燈官方資源',
+  get resources() {
+    return store.config.company + '官方資源'
+  },
   end: '結束工作',
   blockers: '交接前須處理',
 }
@@ -53,7 +72,8 @@ function end() {
 }
 function jump(target) {
   close()
-  if (target === 'people') show('people')
+  if (target === 'path') situation.value.focus()
+  else if (target === 'people') show('people')
   else panel.value.expand(target)
 }
 function closeAndNext() {
@@ -61,6 +81,7 @@ function closeAndNext() {
   next()
 }
 function next() {
+  if (store.config.paths && !store.pathInfo) return situation.value.focus()
   if (!store.work.applicant) return show('people')
   if (result.value.ready) return message()
   panel.value.expand(result.value.rows.find((row) => row.required && !row.complete).id)
@@ -97,9 +118,20 @@ watch(sheet, (value) => {
   </header>
   <main class="shell">
     <UpdatePrompt />
+    <nav aria-label="公用服務" class="services">
+      <button
+        v-for="(service, id) in services"
+        :key="id"
+        :aria-pressed="id === store.work.service"
+        @click="switchService(id)"
+      >
+        <component :is="icons[id]" :size="19" />{{ service.label }}
+      </button>
+    </nav>
     <section class="hero">
       <h1>
-        <span class="bolt"><Zap :size="23" /></span>港燈電力賬戶轉名
+        <span class="bolt"><component :is="icons[store.work.service]" :size="23" /></span
+        >{{ store.config.title }}
       </h1>
       <div class="progress-copy" aria-live="polite">
         <span>{{ result.ready ? '準備完成' : '核對進度' }}</span>
@@ -112,18 +144,41 @@ watch(sheet, (value) => {
         <span>下一步</span>{{ result.next }}<ArrowRight :size="16" />
       </button>
     </section>
+    <section v-if="store.config.paths" class="panel situation">
+      <label
+        >{{ store.config.question }}
+        <select
+          ref="situation"
+          :value="store.work.path"
+          @change="store.choose($event.target.value)"
+        >
+          <option value="">請選擇申請情況</option>
+          <option v-for="(option, id) in store.config.paths" :key="id" :value="id">
+            {{ option.label }}
+          </option>
+        </select>
+      </label>
+      <p aria-live="polite">
+        {{ store.pathInfo?.hint || '選擇後會顯示適用的核對項目。如不確定，請先查閱官方資源。' }}
+      </p>
+    </section>
     <button class="panel people" @click="show('people')">
       <UsersRound :size="21" class="text-primary" />
       <strong>相關人士</strong>
       <span class="roles"
         >申請人<span>{{ parties[store.work.applicant]?.zh || '未確認' }}</span>
-        <span class="controller"
+        <span v-if="store.config.messages.verification" class="controller"
           >電郵控制者<span>{{ parties[store.work.controller]?.zh || '未確認' }}</span></span
         >
       </span>
       <span class="action ml-auto">設定 <ChevronRight :size="17" /></span>
     </button>
-    <ChecklistPanel ref="panel" @message="message" @people="show('people')" />
+    <ChecklistPanel
+      :key="store.work.service + store.work.path"
+      ref="panel"
+      @message="message"
+      @people="show('people')"
+    />
     <p class="privacy">
       只在本次工作保留資料，重新載入或結束工作即清除。請勿輸入證件、銀行資料或驗證碼。
     </p>
@@ -143,7 +198,7 @@ watch(sheet, (value) => {
         ><CircleCheck :size="19" />準備完成<span class="long">，可交接給行政人員</span></span
       >
       <button class="btn secondary ml-auto" @click="show('resources')">
-        <ExternalLink :size="18" />港燈資源
+        <ExternalLink :size="18" />{{ store.config.label }}資源
       </button>
       <button class="btn message" @click="message()">
         <MessageSquareText :size="19" />{{ result.ready ? '交接訊息' : '產生訊息'
@@ -163,7 +218,8 @@ watch(sheet, (value) => {
       <MessagePanel v-if="sheet === 'message'" />
       <template v-if="sheet === 'end'">
         <p>
-          本次核對狀態、相關人士和訊息草稿將全部清除，無法復原。已分享至 WhatsApp 的內容不受影響。
+          港燈、水務及煤氣的核對狀態、相關人士和訊息草稿將全部清除，無法復原。已分享至 WhatsApp
+          的內容不受影響。
         </p>
         <div class="actions">
           <button class="btn secondary" @click="close">取消</button

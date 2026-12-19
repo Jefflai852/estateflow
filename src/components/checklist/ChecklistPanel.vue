@@ -2,6 +2,10 @@
 import { computed, nextTick, ref } from 'vue'
 import {
   Building2,
+  FileText,
+  Camera,
+  Wrench,
+  Handshake,
   CalendarDays,
   ContactRound,
   Mail,
@@ -21,6 +25,13 @@ defineEmits(['message', 'people'])
 const store = useTransfer()
 const icons = {
   account: Building2,
+  online: FileText,
+  lease: FileText,
+  connected: Camera,
+  connect: Wrench,
+  joint: Handshake,
+  removed: Wrench,
+  closed: FileText,
   date: CalendarDays,
   name: ContactRound,
   contact: Mail,
@@ -155,7 +166,7 @@ defineExpose({ reset, expand })
               </select>
             </label>
             <label v-if="row.id === 'date'"
-              >轉名生效日期
+              >{{ row.zh }}
               <input
                 type="date"
                 autocomplete="off"

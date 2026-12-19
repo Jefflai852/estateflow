@@ -1,0 +1,96 @@
+[
+  {
+    "id": "account",
+    "provider": "p2",
+    "subject": "owner",
+    "required": true,
+    "zh": "供水地址及水錶資料",
+    "en": "Premises and meter",
+    "hint": "核實座數、樓層及單位。如仍有水錶，對照水費單及現場水錶編號。",
+    "request": "供水地址、水錶編號（如有）及前戶處理情況"
+  },
+  {
+    "id": "date",
+    "provider": "p1",
+    "subject": "applicant",
+    "required": true,
+    "zh": "承接生效日期",
+    "en": "Effective date",
+    "hint": "確認承接日。如前戶仍有欠費，水務署或要求已蓋印花的租約、買賣合約等證明日期。",
+    "request": "希望承接水務帳戶的日期"
+  },
+  {
+    "id": "name",
+    "provider": "p1",
+    "subject": "applicant",
+    "required": true,
+    "zh": "申請人姓名及資格",
+    "en": "Identity and eligibility",
+    "hint": "核對證明文件上的姓名及拼寫，確認申請人佔用或負責管理該處所。",
+    "request": "申請人姓名拼寫及佔用或管理物業的資格"
+  },
+  {
+    "id": "online",
+    "path": "online",
+    "zh": "網上申請資格",
+    "en": "Online eligibility",
+    "hint": "確認已有食水供應，以個人名義申請住宅用水或沖廁用水。其他情況請查閱水務署指引。",
+    "provider": "p1",
+    "subject": "applicant",
+    "request": "是否以個人名義申請住宅用水或沖廁用水",
+    "required": true
+  },
+  {
+    "id": "joint",
+    "provider": "p2",
+    "subject": "owner",
+    "required": true,
+    "zh": "前後用戶共同轉名",
+    "en": "Joint transfer",
+    "hint": "與前戶協議轉名日，共同核實地址和水錶編號，安排雙方填寫 WWO 1145。",
+    "request": "可否聯絡前註冊用戶共同核實水錶及填寫 WWO 1145",
+    "path": "joint"
+  },
+  {
+    "id": "closed",
+    "provider": "p2",
+    "subject": "owner",
+    "required": true,
+    "zh": "前戶結束帳戶安排",
+    "en": "Previous account closure",
+    "hint": "確認前戶已申請結束帳戶且水錶尚未拆除，準備 WWO 1 或合適網上途徑。",
+    "request": "前戶已申請結束帳戶及水錶仍在的情況",
+    "path": "closed"
+  },
+  {
+    "id": "removed",
+    "provider": "p2",
+    "subject": "owner",
+    "required": true,
+    "zh": "重新接駁供水",
+    "en": "Supply connection",
+    "hint": "確認供水情況及接駁安排，備妥 WWO 542，另向水務署確認接駁費。",
+    "request": "無供水或水錶拆除情況及接駁安排",
+    "path": "removed"
+  },
+  {
+    "id": "contact",
+    "provider": "p1",
+    "subject": "applicant",
+    "required": true,
+    "zh": "聯絡及通訊資料",
+    "en": "Contact details",
+    "hint": "確認申請人的聯絡電話、電郵及通訊地址，毋須在此輸入實際資料。",
+    "request": "聯絡方式及通訊地址"
+  },
+  {
+    "id": "billing",
+    "provider": "p1",
+    "subject": "applicant",
+    "required": true,
+    "zh": "保證書、按金及費用",
+    "en": "Undertaking and deposit",
+    "hint": "核對申請人已了解保證書、按金及相關費用。經紀毋須代收款項。",
+    "request": "保證書及按金安排是否已了解"
+  }
+]

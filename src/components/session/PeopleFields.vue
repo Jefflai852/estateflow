@@ -12,7 +12,7 @@ function applicant(event) {
       store.work.controller ||
       store.work.date ||
       store.result.rows.some((r) => r.status === 'received')) &&
-    !window.confirm('更改申請人會重設其資料及電郵安排，需要重新核對。是否繼續？')
+    !window.confirm('更改申請人會重設相關核對資料，需要重新核對。是否繼續？')
   ) {
     event.target.value = store.work.applicant
     return
@@ -31,14 +31,16 @@ function applicant(event) {
         <option value="p2">業主</option>
       </select>
     </label>
-    <label
+    <label v-if="store.config.messages.verification"
       >電郵控制者
       <select :value="store.work.controller" @change="store.changeController($event.target.value)">
         <option value="">未確認</option>
         <option v-for="(party, id) in parties" :key="id" :value="id">{{ party.zh }}</option>
       </select>
     </label>
-    <p class="muted">請確認誰能查閱申請電郵。更改控制者會重設電郵驗證安排。</p>
+    <p v-if="store.config.messages.verification" class="muted">
+      請確認誰能查閱申請電郵。更改控制者會重設電郵驗證安排。
+    </p>
     <button class="btn" @click="$emit('close')">返回清單</button>
   </div>
 </template>

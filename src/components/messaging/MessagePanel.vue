@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { Copy, MessageCircle, RefreshCw } from '@lucide/vue'
-import { messages, parties } from '@/modules/hke/transfer'
+import { parties } from '@/modules/hke/transfer'
 import { useTransfer } from '@/stores/transfer'
 
 const store = useTransfer()
@@ -51,13 +51,15 @@ async function copy() {
 <template>
   <div class="stack">
     <p v-if="store.result.ready" class="muted">
-      準備完成只代表可以交接，仍須由經紀或行政人員向港燈遞交申請。
+      準備完成只代表可以交接，仍須由經紀或行政人員向{{ store.config.company }}遞交申請。
     </p>
     <div class="detail-fields">
       <label
         >訊息用途
         <select :value="store.mode" @change="selectMode($event.target.value)">
-          <option v-for="(mode, id) in messages" :key="id" :value="id">{{ mode.zh }}</option>
+          <option v-for="(mode, id) in store.config.messages" :key="id" :value="id">
+            {{ mode.zh }}
+          </option>
         </select>
       </label>
       <label
