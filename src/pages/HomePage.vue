@@ -1,6 +1,7 @@
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue'
 import {
+  Calculator,
   BookOpen,
   LogOut,
   Zap,
@@ -16,11 +17,14 @@ import {
   ExternalLink,
   X,
 } from '@lucide/vue'
+import { useStamp } from '@/stores/stamp'
+import { money } from '@/core/stamp/lease'
 import { useTransfer } from '@/stores/transfer'
 
 import { parties } from '@/modules/shared'
 import ChecklistPanel from '@/components/checklist/ChecklistPanel.vue'
 import MessagePanel from '@/components/messaging/MessagePanel.vue'
+import StampCalculator from '@/components/session/StampCalculator.vue'
 import OverviewPanel from '@/components/session/OverviewPanel.vue'
 import CombinedMessage from '@/components/messaging/CombinedMessage.vue'
 import PeopleFields from '@/components/session/PeopleFields.vue'
@@ -35,6 +39,7 @@ import { useDialogViewport } from '@/composables/useDialogViewport'
 
 const { prompt, installed, install } = useInstall()
 const store = useTransfer()
+const stamp = useStamp()
 const result = computed(() => store.result)
 const icons = { hke: Zap, clp: PlugZap, water: Droplets, gas: Flame }
 const situation = ref()
@@ -83,6 +88,9 @@ const sheet = ref('')
 const dialog = ref()
 const panel = ref()
 const titles = {
+  get stamp() {
+    return stamp.result.error ? '租約釐印費計算機' : '釐印費估算 · ' + money(stamp.result.total)
+  },
   combined: '合併訊息',
   people: '相關人士',
   guide: '使用指南',
@@ -158,10 +166,11 @@ useAndroidBack(sheet, close)
   </header>
   <main class="shell">
     <UpdatePrompt v-if="!native" />
-    <div class="flex justify-between items-center mt-3">
+    <div class="flex flex-wrap gap-1 justify-between items-center mt-3">
       <button class="text-link" @click="overview = !overview">
         {{ overview ? '返回清單' : '交接總覽' }}<ChevronRight :size="16" />
       </button>
+      <button class="text-link" @click="show('stamp')"><Calculator :size="17" />釐印費</button>
       <div class="filters" role="group" aria-label="交接類型">
         <button :aria-pressed="!store.movingOut" @click="changeDirection(false)">入住</button>
         <button :aria-pressed="store.movingOut" @click="changeDirection(true)">遷出</button>
@@ -302,6 +311,7 @@ useAndroidBack(sheet, close)
       <button class="icon-btn" aria-label="關閉" @click="close"><X :size="21" /></button>
     </div>
     <div class="sheet-body">
+      <StampCalculator v-if="sheet === 'stamp'" />
       <PeopleFields v-if="sheet === 'people'" @close="close" />
       <ResourcesPanel v-if="sheet === 'resources'" />
       <UserGuide
@@ -313,7 +323,7 @@ useAndroidBack(sheet, close)
       <CombinedMessage v-if="sheet === 'combined'" /><MessagePanel v-if="sheet === 'message'" />
       <template v-if="sheet === 'end'">
         <p>
-          所有服務的核對狀態、相關人士和訊息草稿將全部清除，無法復原。已分享至 WhatsApp
+          釐印費資料、所有服務的核對狀態、相關人士和訊息草稿將全部清除，無法復原。已分享至 WhatsApp
           的內容不受影響。
         </p>
         <div class="actions">
