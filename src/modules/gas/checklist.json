@@ -43,7 +43,7 @@
     "id": "connected",
     "provider": "p1",
     "subject": "applicant",
-    "required": true,
+    "required": false,
     "zh": "最新煤氣錶度數照片",
     "en": "Current meter photo",
     "hint": "確認已備妥最新煤氣錶度數照片，讀數清晰，申請時交煤氣公司作開戶度數。",

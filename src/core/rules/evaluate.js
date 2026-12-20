@@ -7,6 +7,12 @@ export function validDate(value) {
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value
 }
 
+export function billingConfirmed(work) {
+  return Object.entries(services[work.service].billing).every(([key, options]) =>
+    options.includes(work.bill?.[key]),
+  )
+}
+
 export function evaluate(work) {
   const { checklist, paths, question, messages } = services[work.service]
   const blockers = []
@@ -37,9 +43,12 @@ export function evaluate(work) {
       let status = item.status
       if (email) status = verified ? 'checked' : scheduled ? 'later' : 'pending'
       if (config.id === 'date' && status === 'checked' && !validDate(work.date)) status = 'received'
+      if (config.id === 'billing' && status === 'checked' && !billingConfirmed(work))
+        status = 'received'
       const subject = config.subject === 'owner' ? 'p2' : work.applicant
       return {
         ...config,
+        reason: item.reason,
         subject,
         status,
         provider: email ? work.controller : item.provider,

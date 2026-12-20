@@ -11,6 +11,7 @@ beforeEach(() => {
   work = store.work
 })
 function complete() {
+  for (const [key, opts] of Object.entries(store.config.billing)) store.setBill(key, opts[0])
   work.date = '2027-02-11'
   work.controller = 'p1'
   work.verification = 'verified'

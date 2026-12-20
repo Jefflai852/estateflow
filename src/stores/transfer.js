@@ -3,6 +3,8 @@ import { defineStore } from 'pinia'
 import { services } from '@/modules/services'
 import { canBatch } from '@/core/rules/batch'
 import { evaluate } from '@/core/rules/evaluate'
+import { useStamp } from './stamp'
+import { createBundle } from './bundle'
 import { compose } from '@/core/messaging/compose'
 
 function createWork(service) {
@@ -14,6 +16,8 @@ function createWork(service) {
     arranged: false,
     verification: 'pending',
     date: '',
+    reading: '',
+    bill: {},
     items: Object.fromEntries(
       services[service].checklist.map(({ id, provider }) => [id, { provider, status: 'missing' }]),
     ),
@@ -79,10 +83,15 @@ function createSession(service) {
       if (config.subject !== 'applicant') continue
       const item = data.items[config.id]
       if (item.provider === (previous || config.provider)) item.provider = id || config.provider
-      if (previous || id !== config.provider) item.status = 'missing'
+      if (previous || id !== config.provider) {
+        item.status = 'missing'
+        item.reason = ''
+      }
     }
     if (previous || id !== 'p1') {
       data.date = ''
+      data.reading = ''
+      data.bill = {}
       data.controller = ''
       resetVerification()
     }
@@ -116,6 +125,7 @@ function createSession(service) {
     const item = work.value.items[id]
     if (id === 'contact' && item.status !== status && status !== 'checked') resetVerification()
     if (id === 'date' && status === 'missing') work.value.date = ''
+    item.reason = ''
     item.status = status
   }
 
@@ -144,6 +154,16 @@ function createSession(service) {
     work,
     result,
     started,
+    followUp: (id, status, reason) =>
+      record(() => {
+        setStatus(id, status)
+        work.value.items[id].reason = reason
+      }),
+    setBill: (key, value) =>
+      record(() => {
+        work.value.bill[key] = value
+        setStatus('billing', 'received')
+      }),
     canUndo: computed(() => Boolean(previousWork.value)),
     undo,
     checkMany,
@@ -158,6 +178,11 @@ function createSession(service) {
     verify: (id) =>
       record(() => {
         work.value.verification = id
+      }),
+    changeReading: (value) =>
+      record(() => {
+        work.value.reading = value
+        if (work.value.items.reading) setStatus('reading', value ? 'received' : 'missing')
       }),
     changeApplicant,
     changeController,
@@ -176,29 +201,57 @@ function createSession(service) {
   }
 }
 export const useTransfer = defineStore('transfer', () => {
+  const stamp = useStamp()
   const selected = ref('hke')
   const sessions = reactive(
     Object.fromEntries(Object.keys(services).map((id) => [id, createSession(id)])),
   )
+  function options(out) {
+    return Object.keys(services).filter((id) => Boolean(services[id].outbound) === out)
+  }
+  const inbound = createBundle(sessions, options(false))
+  const outbound = createBundle(sessions, options(true))
+  const movingOut = computed(() => Boolean(services[selected.value].outbound))
+  const available = computed(() =>
+    Object.fromEntries(options(movingOut.value).map((id) => [id, services[id]])),
+  )
+  const bundle = computed(() => (movingOut.value ? outbound : inbound))
+  function direction(out) {
+    if (out === movingOut.value) return
+    select((out ? outbound : inbound).ids[0] || (out ? 'hkeOut' : 'hke'))
+  }
   const active = computed(() => sessions[selected.value])
   const config = computed(() => services[selected.value])
   const pathInfo = computed(() => config.value.paths?.[active.value.work.path])
   function select(id) {
     if (!Object.hasOwn(services, id) || id === selected.value) return
     active.value.reviewed = false
+    bundle.value.reviewed = false
     selected.value = id
   }
-  function choose(id) {
-    const session = active.value
-    if (session.work.path === id || (id && !Object.hasOwn(config.value.paths, id))) return
+  function choose(id, service = selected.value) {
+    const session = sessions[service]
+    if (session.work.path === id || (id && !Object.hasOwn(services[service].paths, id))) return
+    if (session.work.path) {
+      session.work.reading = ''
+      session.work.bill = {}
+      session.setStatus('billing', 'missing')
+    }
     session.work.path = id
     session.scope = []
-    for (const row of config.value.checklist) {
-      if (row.path || row.id === 'account') session.work.items[row.id].status = 'missing'
+    for (const row of services[service].checklist) {
+      if (row.path || row.id === 'account' || (row.id === 'reading' && !session.work.reading)) {
+        session.work.items[row.id].status = 'missing'
+        session.work.items[row.id].reason = ''
+      }
     }
   }
   function reset() {
     for (const session of Object.values(sessions)) session.reset()
+    stamp.reset()
+    inbound.reset()
+    outbound.reset()
+    if (movingOut.value || selected.value === 'hkeNew') selected.value = 'hke'
   }
   function field(key) {
     return computed({
@@ -214,7 +267,19 @@ export const useTransfer = defineStore('transfer', () => {
     select,
     choose,
     reset,
-    started: computed(() => Object.values(sessions).some((s) => s.started)),
+    bundle,
+    movingOut,
+    direction,
+    available,
+    sessionFor: (id) => sessions[id],
+    followUp: (...args) => active.value.followUp(...args),
+    setBill: (...args) => active.value.setBill(...args),
+    started: computed(
+      () =>
+        stamp.started ||
+        Boolean(inbound.ids.length || inbound.draft || outbound.ids.length || outbound.draft) ||
+        Object.values(sessions).some((s) => s.started),
+    ),
     work: computed(() => active.value.work),
     result: computed(() => active.value.result),
     draft: computed(() => active.value.draft),

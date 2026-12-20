@@ -37,6 +37,7 @@ it.each([
 ])('%s %s gates handover and selects the correct task', (service, path, expected) => {
   store.select(service)
   store.changeApplicant('p1')
+  for (const [key, opts] of Object.entries(store.config.billing)) store.setBill(key, opts[0])
   store.work.date = '2027-08-01'
   for (const item of Object.values(store.work.items)) item.status = 'checked'
   expect(store.result.ready).toBe(false)
@@ -96,6 +97,7 @@ it.each([
   store.changeApplicant('p1')
   store.choose(path)
   expect(store.result.rows.map((r) => r.id)).not.toContain(other)
+  for (const [key, opts] of Object.entries(store.config.billing)) store.setBill(key, opts[0])
   store.changeDate('2027-05-01')
   for (const row of store.result.rows) store.setStatus(row.id, 'checked')
   expect(store.result.ready).toBe(true)

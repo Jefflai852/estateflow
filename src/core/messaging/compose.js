@@ -3,7 +3,17 @@ import { parties } from '@/modules/shared'
 import { evaluate } from '@/core/rules/evaluate'
 
 export function canRelay(row) {
-  return row.subject === 'p1' && !row.complete
+  return row.required && row.subject === 'p1' && !row.complete
+}
+
+export function direct(row, recipient) {
+  if (!row.required || row.complete || row.provider !== recipient || row.id === 'verification')
+    return false
+  return recipient === row.subject || (recipient === 'p1' && !row.subject)
+}
+export function describe(row) {
+  if (row.reason) return row.request + '（' + row.reason + '，請重新確認）'
+  return row.status === 'received' ? '已收到，請再核實' + row.request : row.request
 }
 
 export function compose(work, mode, recipient, scope = [], result = evaluate(work)) {
@@ -15,8 +25,10 @@ export function compose(work, mode, recipient, scope = [], result = evaluate(wor
     if (!ready || recipient !== 'p4') return ''
     return [
       intro,
-      '申請人：' + parties[work.applicant].zh,
+      (services[work.service].outbound ? '原登記人：' : '申請人：') + parties[work.applicant].zh,
       rows.find((row) => row.id === 'date').zh + '：' + work.date,
+      ...(/^\d{1,10}(?:\.\d{1,4})?$/.test(work.reading) ? ['參考錶讀數：' + work.reading] : []),
+      ...Object.entries(work.bill).map(([key, value]) => key + '：' + value),
       '已核對：' +
         rows
           .filter((row) => row.status === 'checked')
@@ -43,15 +55,13 @@ export function compose(work, mode, recipient, scope = [], result = evaluate(wor
   if (relay && (recipient !== 'p2' || work.applicant !== 'p1')) return ''
   const selected = rows.filter((row) => {
     if (relay) return canRelay(row) && scope.includes(row.id)
-    if (row.complete || row.provider !== recipient) return false
-    if (row.id === 'verification') return false
-    return recipient === row.subject || (recipient === 'p1' && !row.subject)
+    return direct(row, recipient)
   })
   if (!selected.length) return ''
   return [
     intro,
     ...selected.map((row) => {
-      const description = row.status === 'received' ? '已收到，請再核實' + row.request : row.request
+      const description = describe(row)
       return '• ' + description
     }),
   ].join('\n')

@@ -1,3 +1,4 @@
+import { lifecycle } from './lifecycle.js'
 import { messagesFor } from './shared/index.js'
 import * as electric from './hke/transfer/index.js'
 import clp from './clp/checklist.json' with { type: 'json' }
@@ -9,16 +10,25 @@ import gasMessages from './gas/messages.json' with { type: 'json' }
 
 export const services = {
   hke: {
+    utility: 'electric',
     label: '港燈',
     title: '港燈電力賬戶轉名',
     company: '港燈',
+    billing: {
+      賬單語言: ['中文', '英文', '其他已確認安排'],
+      收取方式: ['電子賬單', '郵寄賬單', '其他已確認安排'],
+      自動轉賬意向: ['有意申請，另辦授權', '不需要'],
+      按金安排: ['已了解按金及繳付安排', '已確認不適用'],
+    },
     checklist: electric.checklist,
     messages: messagesFor(electric.messages),
   },
   clp: {
+    utility: 'electric',
     label: '中電',
     title: '中電住宅電力轉名',
     company: '中電',
+    billing: { 按金及賬單: ['已確認繳付及收取安排', '已確認不適用'] },
     checklist: clp,
     messages: messagesFor(clpMessages),
     question: '中電轉名辦理方式',
@@ -40,6 +50,7 @@ export const services = {
     },
   },
   water: {
+    utility: 'water',
     description:
       '適用於一般住宅承接帳戶。獨立水錶分間單位、公司或非住宅申請請先參閱水務署指引。如未能聯絡前戶，請直接向水務署查詢。',
     applyLabel: '水務署網上承接帳戶',
@@ -47,6 +58,7 @@ export const services = {
     label: '水務',
     title: '水務署承接帳戶',
     company: '水務署',
+    billing: { 保證書及按金: ['已確認適用安排', '已確認不適用'] },
     checklist: water,
     messages: messagesFor(waterMessages),
     question: '供水及前戶狀況',
@@ -76,20 +88,26 @@ export const services = {
     },
   },
   gas: {
+    utility: 'gas',
     description:
       '住宅開戶須備妥身份證明及完整租約或臨時買賣合約副本。由客戶直接向煤氣公司提供文件。',
     applyLabel: '煤氣公司網上客戶中心',
     label: '煤氣',
     title: '住宅煤氣開戶',
     company: '煤氣公司',
+    billing: { 住宅按金: ['已確認繳付安排', '已確認不適用'] },
     checklist: gas,
     messages: messagesFor(gasMessages),
     question: '煤氣接駁狀況',
     guide: 'https://www.towngas.com/tc/household/customer-services/open-close-account/',
     apply: 'https://eservice.towngas.com/zh-HK/Home/Index',
     paths: {
-      connected: { label: '已接駁煤氣', hint: '申請時附上最新煤氣錶度數照片，作為開戶度數。' },
+      connected: {
+        label: '已接駁煤氣',
+        hint: '交接可留空錶讀數。正式申請時請按煤氣公司要求附上最新煤氣錶度數照片。',
+      },
       connect: { label: '尚未接駁煤氣', hint: '先確認能否接駁煤氣，按需要預約技術員上門。' },
     },
   },
 }
+Object.assign(services, lifecycle(services))

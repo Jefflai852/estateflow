@@ -11,6 +11,7 @@ function applicant(event) {
     (store.result.count ||
       store.work.controller ||
       store.work.date ||
+      store.work.reading ||
       store.result.rows.some((r) => r.status === 'received')) &&
     !window.confirm('更改申請人會重設相關核對資料，需要重新核對。是否繼續？')
   ) {
