@@ -249,7 +249,11 @@ defineExpose({ reset, expand })
       </div>
       <div v-if="opened === row.id" :id="'detail-' + row.id" class="detail stack">
         <p>{{ row.hint }}</p>
-        <NameCheck v-if="row.id === 'name'" :key="store.work.applicant + row.provider" />
+        <NameCheck
+          @mismatch="store.followUp(row.id, 'resubmit', '姓名不符')"
+          v-if="row.id === 'name'"
+          :key="store.work.applicant + row.provider"
+        />
         <MeterInput
           v-if="row.id === (store.movingOut ? 'reading' : 'account')"
           :service="store.work.service"

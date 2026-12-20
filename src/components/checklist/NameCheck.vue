@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, onBeforeUnmount } from 'vue'
 import { isName, normalizeName } from '@/core/rules/name'
+const emit = defineEmits(['mismatch'])
 const reference = ref(''),
   text = ref(''),
   busy = ref(false),
@@ -8,12 +9,21 @@ const reference = ref(''),
   lang = ref('eng')
 let job = 0,
   worker
+const mismatch = computed(
+  () =>
+    isName(reference.value) &&
+    !!text.value &&
+    normalizeName(text.value) !== normalizeName(reference.value),
+)
+function flagMismatch() {
+  if (!mismatch.value) return
+  emit('mismatch')
+  clear()
+}
 const message = computed(() => {
   if (!text.value || !reference.value) return ''
   if (!isName(reference.value)) return '請只輸入姓名。'
-  return normalizeName(text.value) === normalizeName(reference.value)
-    ? '拼寫一致，請對照原件人工核實。'
-    : '拼寫不同或辨識有誤，請逐字覆核。'
+  return !mismatch.value ? '拼寫一致，請對照原件人工核實。' : '拼寫不同或辨識有誤，請逐字覆核。'
 })
 function clear() {
   job++
@@ -103,6 +113,9 @@ async function read(input) {
         辨識結果 <strong>{{ text }}</strong>
       </p>
       <p v-if="message" class="notice">{{ message }}</p>
+      <button v-if="mismatch" class="btn secondary" @click="flagMismatch">
+        人工確認不符，標記待補交
+      </button>
       <button class="text-link" @click="clear">{{ busy ? '取消辨識' : '清除姓名及結果' }}</button>
     </div>
   </details>
