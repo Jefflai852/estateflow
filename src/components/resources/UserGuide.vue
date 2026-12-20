@@ -1,6 +1,6 @@
 <script setup>
 defineProps({ installed: Boolean, canInstall: Boolean })
-defineEmits(['install'])
+defineEmits(['install', 'apple'])
 </script>
 
 <template>
@@ -16,6 +16,7 @@ defineEmits(['install'])
     </p>
     <section v-if="!installed" class="stack rounded-xl bg-teal-50 p-4">
       <h3 class="font-semibold">加入主畫面</h3>
+      <button class="btn secondary" @click="$emit('apple')">iPhone／iPad 安裝教學</button>
       <p>
         請用手機瀏覽器開啟 EstateFlow 的 HTTPS
         網址，首次保持連網。安裝後可從主畫面啟動。離線可核對清單，傳送訊息及辦理申請需要網絡。

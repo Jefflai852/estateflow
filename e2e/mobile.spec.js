@@ -192,3 +192,19 @@ test('lease calculator checks dates, split and stale drafts at narrow widths', a
   await button(page, '釐印費').tap()
   await expect(page.getByLabel('租期開始日期')).toHaveValue('')
 })
+
+test('Apple installation guide is accessible from the guide without exposing URL parameters', async ({
+  page,
+}) => {
+  await page.goto('/?private=123#draft')
+  await button(page, '使用指南').tap()
+  await button(page, 'iPhone／iPad 安裝教學').tap()
+  const guide = page.getByRole('dialog')
+  await expect(guide).toContainText('Safari')
+  await expect(guide).toContainText(new URL(page.url()).origin + '/')
+  await expect(guide).not.toContainText('private=123')
+  await expect(button(page, '複製網站網址')).toBeVisible()
+  await fits(page)
+  await button(page, '關閉').tap()
+  await expect(guide).toBeHidden()
+})

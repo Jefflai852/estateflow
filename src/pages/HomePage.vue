@@ -2,6 +2,8 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import {
   Calculator,
+  Share,
+  SquarePlus,
   BookOpen,
   LogOut,
   Zap,
@@ -38,6 +40,23 @@ import { useInstall } from '@/composables/useInstall'
 import { useDialogViewport } from '@/composables/useDialogViewport'
 
 const { prompt, installed, install } = useInstall()
+const appleMobile =
+  /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+const homeUrl = window.location.origin + '/'
+const copyStatus = ref('')
+function showApple() {
+  copyStatus.value = ''
+  show('apple')
+}
+async function copyHome() {
+  try {
+    await navigator.clipboard.writeText(homeUrl)
+    copyStatus.value = '已複製，請貼到 Safari 網址列。'
+  } catch {
+    copyStatus.value = '請長按下方網址，手動複製。'
+  }
+}
 const store = useTransfer()
 const stamp = useStamp()
 const result = computed(() => store.result)
@@ -94,6 +113,7 @@ const titles = {
   combined: '合併訊息',
   people: '相關人士',
   guide: '使用指南',
+  apple: '將 EstateFlow 加入主畫面',
   message: 'WhatsApp 訊息',
   get resources() {
     return store.config.company + '官方資源'
@@ -166,6 +186,13 @@ useAndroidBack(sheet, close)
   </header>
   <main class="shell">
     <UpdatePrompt v-if="!native" />
+    <button
+      v-if="appleMobile && !native && !installed"
+      class="btn secondary mt-3 w-full"
+      @click="showApple"
+    >
+      <SquarePlus :size="19" /> 加入 iPhone／iPad 主畫面
+    </button>
     <div class="flex flex-wrap gap-1 justify-between items-center mt-3">
       <button class="text-link" @click="overview = !overview">
         {{ overview ? '返回清單' : '交接總覽' }}<ChevronRight :size="16" />
@@ -311,6 +338,28 @@ useAndroidBack(sheet, close)
       <button class="icon-btn" aria-label="關閉" @click="close"><X :size="21" /></button>
     </div>
     <div class="sheet-body">
+      <section v-if="sheet === 'apple'" class="stack">
+        <p class="notice">請先完成手上的工作。從主畫面啟動會開啟新工作，現有草稿不會轉移。</p>
+        <ol class="list-decimal pl-6 space-y-4">
+          <li>用 Safari 開啟 EstateFlow。如在其他 App 內瀏覽，可複製下方網址再貼到 Safari。</li>
+          <li>
+            點工具列的「分享」<Share
+              class="inline"
+              :size="19"
+            />。若只見「⋯」，請先點它，再選「分享」。
+          </li>
+          <li>
+            向下捲動並選「加入主畫面」<SquarePlus
+              class="inline"
+              :size="19"
+            />。找不到時，請到「編輯動作」加入此選項。
+          </li>
+          <li>如有「以網頁 App 開啟」，請開啟它。點「加入」，再從主畫面點 EstateFlow 圖示。</li>
+        </ol>
+        <button class="btn" @click="copyHome">複製網站網址</button>
+        <p role="status">{{ copyStatus }}</p>
+        <p class="select-all break-all muted">{{ homeUrl }}</p>
+      </section>
       <StampCalculator v-if="sheet === 'stamp'" />
       <PeopleFields v-if="sheet === 'people'" @close="close" />
       <ResourcesPanel v-if="sheet === 'resources'" />
@@ -318,6 +367,7 @@ useAndroidBack(sheet, close)
         v-if="sheet === 'guide'"
         :installed="installed || native"
         :can-install="!!prompt"
+        @apple="showApple"
         @install="install"
       />
       <CombinedMessage v-if="sheet === 'combined'" /><MessagePanel v-if="sheet === 'message'" />
