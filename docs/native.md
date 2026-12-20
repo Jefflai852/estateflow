@@ -45,7 +45,7 @@ npm run ios:open
 
 這會重新建置 dist-native、同步內置清單和插件並開啟 Xcode。等候 Swift 套件解析完成後選 App scheme，選 iPhone 或 iPad Simulator 再按 Run。毋須開發者會員資格。
 
-亦可登入 GitHub，在 [iOS Simulator](https://github.com/Jefflai852/estateflow/actions/workflows/ios.yml) 成功的執行紀錄下載 EstateFlow-iOS-Simulator。解壓至看到 App.app 後，拖入已啟動的相容 Mac 模擬器。模擬器套件不能直接在實機安裝。Simulator-screens 包含啟動後的畫面，僅供檢查初始排版。
+亦可登入 GitHub，在 [iOS Simulator](https://github.com/Jefflai852/estateflow/actions/workflows/ios.yml) 成功的執行紀錄下載 EstateFlow-iOS-Simulator。解壓至看到 App.app 後，拖入已啟動的相容 Mac 模擬器。模擬器套件不能直接在實機安裝。Simulator-screen-iPhone 及 Simulator-screen-iPad 包含啟動後的畫面，僅供檢查初始排版。
 
 ### 用自己的 Apple Account 在實機試裝
 

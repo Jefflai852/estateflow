@@ -38,26 +38,51 @@ jobs:
           name: EstateFlow-iOS-Simulator
           path: EstateFlow-Simulator.zip
           retention-days: 14
-      - name: Install and launch on iPhone and iPad simulators
+
+  launch:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        family: [iPhone, iPad]
+    runs-on: macos-26
+    timeout-minutes: 9
+    env:
+      FAMILY: ${{ matrix.family }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: EstateFlow-iOS-Simulator
+      - name: Prepare simulator
+        timeout-minutes: 2
         run: |
-          set -eo pipefail
-          app="$RUNNER_TEMP/build/Build/Products/Debug-iphonesimulator/App.app"
-          for family in iPhone iPad; do
-            id=$(xcrun simctl list devices available -j | jq -er --arg family "$family" '
-              [.devices | to_entries[] | select(.key | contains("SimRuntime.iOS-")) |
-              .value[] | select(.name | startswith($family))] | .[0].udid')
-            xcrun simctl bootstatus "$id" -b
-            xcrun simctl install "$id" "$app"
-            xcrun simctl launch "$id" com.estateflow.app
-            sleep 8
-            xcrun simctl io "$id" screenshot "$family.png"
-            xcrun simctl terminate "$id" com.estateflow.app
-            xcrun simctl shutdown "$id"
+          ditto -x -k EstateFlow-Simulator.zip .
+          xcrun simctl list runtimes
+          id=$(xcrun simctl list devices available -j | jq -er --arg family "$FAMILY" '
+            [.devices | to_entries[] | select(.key | contains("SimRuntime.iOS-")) |
+              .key as $runtime | .value[] | select(.name | startswith($family)) |
+              {udid, version: ($runtime | split("iOS-")[1] | split("-") | map(tonumber))}]
+            | max_by(.version).udid')
+          echo "SIM=$id" >> "$GITHUB_ENV"
+          xcrun simctl boot "$id"
+      - name: Install after simulator services start
+        timeout-minutes: 4
+        run: |
+          for attempt in {1..30}; do
+            if xcrun simctl install "$SIM" App.app; then exit 0; fi
+            sleep 5
           done
+          exit 1
+      - name: Launch and capture initial screen
+        timeout-minutes: 2
+        run: |
+          xcrun simctl launch "$SIM" com.estateflow.app
+          sleep 12
+          xcrun simctl io "$SIM" screenshot "$FAMILY.png"
+          xcrun simctl terminate "$SIM" com.estateflow.app
       - uses: actions/upload-artifact@v4
         with:
-          name: Simulator-screens
-          path: |
-            iPhone.png
-            iPad.png
+          name: Simulator-screen-${{ matrix.family }}
+          path: ${{ matrix.family }}.png
           retention-days: 14
+          if-no-files-found: error
