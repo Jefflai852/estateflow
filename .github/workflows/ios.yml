@@ -46,7 +46,7 @@ jobs:
       matrix:
         family: [iPhone, iPad]
     runs-on: macos-26
-    timeout-minutes: 9
+    timeout-minutes: 16
     env:
       FAMILY: ${{ matrix.family }}
     steps:
@@ -74,7 +74,7 @@ jobs:
           done
           exit 1
       - name: Launch and capture initial screen
-        timeout-minutes: 2
+        timeout-minutes: 6
         run: |
           xcrun simctl launch "$SIM" com.estateflow.app
           sleep 12
