@@ -28,6 +28,16 @@
               "connect",
               "self",
               "agent",
+              "inspection",
+              "changed",
+              "disconnected",
+              "transfer",
+              "close",
+              "member",
+              "guest",
+              "keep",
+              "remove",
+              "reading",
               "online"
             ]
           },

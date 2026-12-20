@@ -1,3 +1,4 @@
+import { lifecycle } from './lifecycle.js'
 import { messagesFor } from './shared/index.js'
 import * as electric from './hke/transfer/index.js'
 import clp from './clp/checklist.json' with { type: 'json' }
@@ -101,8 +102,12 @@ export const services = {
     guide: 'https://www.towngas.com/tc/household/customer-services/open-close-account/',
     apply: 'https://eservice.towngas.com/zh-HK/Home/Index',
     paths: {
-      connected: { label: '已接駁煤氣', hint: '申請時附上最新煤氣錶度數照片，作為開戶度數。' },
+      connected: {
+        label: '已接駁煤氣',
+        hint: '交接可留空錶讀數。正式申請時請按煤氣公司要求附上最新煤氣錶度數照片。',
+      },
       connect: { label: '尚未接駁煤氣', hint: '先確認能否接駁煤氣，按需要預約技術員上門。' },
     },
   },
 }
+Object.assign(services, lifecycle(services))

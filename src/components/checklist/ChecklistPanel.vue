@@ -23,6 +23,7 @@ import { parties } from '@/modules/shared'
 import { canBatch } from '@/core/rules/batch'
 import { validDate, billingConfirmed } from '@/core/rules/evaluate'
 import { useTransfer } from '@/stores/transfer'
+import MeterInput from '@/components/session/MeterInput.vue'
 import EmailCheck from '@/components/verification/EmailCheck.vue'
 
 defineEmits(['message', 'people'])
@@ -219,9 +220,9 @@ defineExpose({ reset, expand })
           :aria-controls="opened === row.id ? 'detail-' + row.id : undefined"
           @click="opened = opened === row.id ? '' : row.id"
         >
-          <span class="tile"><component :is="icons[row.id]" :size="19" /></span>
+          <span class="tile"><component :is="icons[row.id] || FileText" :size="19" /></span>
           <span class="row-copy">
-            <strong>{{ row.zh }}</strong>
+            <strong>{{ row.zh }}{{ row.required ? '' : '（選填）' }}</strong>
             <span class="provider"
               >{{ row.id === 'verification' ? '控制者' : '提供者' }} ·
               {{ parties[row.provider]?.zh || '未確認'
@@ -247,6 +248,10 @@ defineExpose({ reset, expand })
       </div>
       <div v-if="opened === row.id" :id="'detail-' + row.id" class="detail stack">
         <p>{{ row.hint }}</p>
+        <MeterInput
+          v-if="row.id === (store.movingOut ? 'reading' : 'account')"
+          :service="store.work.service"
+        />
         <EmailCheck v-if="row.id === 'verification'" @message="$emit('message', $event)" />
         <template v-else>
           <div class="detail-fields">

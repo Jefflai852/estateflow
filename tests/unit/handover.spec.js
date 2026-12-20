@@ -69,3 +69,70 @@ it('blocks unresolved issues and requires billing decisions', () => {
   t.setBill('賬單語言', '')
   expect(t.result.count).toBe(0)
 })
+
+function finish(service, path) {
+  t.select(service)
+  t.changeApplicant('p1')
+  t.choose(path)
+  t.changeDate('2027-05-12')
+  for (const [key, values] of Object.entries(t.config.billing)) t.setBill(key, values[0])
+  for (const row of t.result.rows.filter((row) => row.required)) t.setStatus(row.id, 'checked')
+}
+it.each([
+  ['hkeNew', 'changed'],
+  ['hkeNew', 'disconnected'],
+  ['hkeOut', 'close'],
+  ['hkeOut', 'transfer'],
+  ['clpOut', 'member'],
+  ['clpOut', 'guest'],
+  ['waterOut', 'close'],
+  ['waterOut', 'joint'],
+  ['gasOut', 'keep'],
+  ['gasOut', 'remove'],
+  ['gas', 'connected'],
+])('allows %s / %s handover with no meter entry', (service, path) => {
+  finish(service, path)
+  expect(t.result.ready).toBe(true)
+  t.mode = 'handoff'
+  t.recipient = 'p4'
+  expect(t.proposed).toContain(t.pathInfo.hint)
+  expect(t.proposed).not.toMatch(/參考錶讀數|電郵驗證/)
+  expect(t.proposed).toContain(t.config.outbound ? '原登記人' : '申請人')
+  t.generate()
+  t.reviewed = true
+  t.sessionFor(service).changeReading('0')
+  expect(t.canShare).toBe(false)
+  expect(t.proposed).toContain('參考錶讀數：0')
+  t.changeApplicant('p2')
+  expect(t.work.reading).toBe('')
+  expect(t.result.ready).toBe(false)
+})
+it('isolates the two parties and blocks a combined handoff until all services are ready', () => {
+  const incoming = t.bundle
+  incoming.toggle('gas')
+  incoming.apply('p2', '2027-10-01')
+  t.direction(true)
+  const outgoing = t.bundle
+  outgoing.toggle('gas')
+  outgoing.toggle('waterOut')
+  outgoing.toggle('gasOut')
+  expect(outgoing.ids).toEqual(['waterOut', 'gasOut'])
+  outgoing.mode = 'handoff'
+  outgoing.recipient = 'p4'
+  finish('waterOut', 'joint')
+  t.sessionFor('waterOut').changeReading('0045.2')
+  expect(outgoing.proposed).toBe('')
+  finish('gasOut', 'keep')
+  expect(outgoing.proposed).toContain('0045.2')
+  expect(outgoing.proposed).not.toContain('2027-10-01')
+  outgoing.generate()
+  outgoing.reviewed = true
+  t.direction(false)
+  expect(outgoing.canShare).toBe(false)
+  expect(t.work.date).toBe('2027-10-01')
+  expect(t.work.reading).toBe('')
+  t.reset()
+  expect(outgoing.ids).toEqual([])
+  expect(outgoing.draft).toBeNull()
+  expect(t.sessionFor('waterOut').work.reading).toBe('')
+})

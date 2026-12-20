@@ -37,7 +37,7 @@ const reason = computed(() => {
 <template>
   <div class="stack">
     <p v-if="store.result.ready" class="muted">
-      準備完成只代表可以交接，仍須由經紀或行政人員向{{ store.config.company }}遞交申請。
+      準備完成只代表可以交接，仍須按指引由合資格人士向{{ store.config.company }}遞交申請。
     </p>
     <div class="detail-fields">
       <label

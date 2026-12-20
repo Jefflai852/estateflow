@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
+import QuickForm from './QuickForm.vue'
 import { ChevronRight } from '@lucide/vue'
 import { useTransfer } from '@/stores/transfer'
 import { services } from '@/modules/services'
@@ -29,6 +30,7 @@ function apply() {
           applicant.value !== work.applicant &&
           (work.applicant ||
             work.date ||
+            work.reading ||
             Object.values(work.items).some((i) => i.status !== 'missing'))) ||
         (date.value && work.date && work.date !== date.value),
     ) &&
@@ -45,13 +47,17 @@ function apply() {
   <div class="overview stack">
     <section class="panel stack">
       <div class="flex justify-between items-center">
-        <h1>交接總覽</h1>
+        <h1>{{ store.movingOut ? '遷出' : '入住' }}交接總覽</h1>
         <strong>{{ sum('count') }} / {{ sum('total') }} 項</strong>
       </div>
       <progress aria-label="整體進度" :max="sum('total') || 1" :value="sum('count')"></progress>
-      <p class="muted">勾選同一物業的服務，電力只選一項。取消勾選會保留本次工作進度。</p>
+      <p class="muted">
+        {{
+          store.movingOut ? '只使用原登記人的資料。' : '只使用新住戶的資料。'
+        }}勾選同一物業的服務，電力只選一項。取消勾選會保留本次工作進度。
+      </p>
       <div class="cards">
-        <div class="service" v-for="(s, id) in services" :key="id">
+        <div class="service" v-for="(s, id) in store.available" :key="id">
           <label class="check"
             ><input type="checkbox" :checked="b.ids.includes(id)" @change="b.toggle(id)" />{{
               s.title
@@ -98,6 +104,7 @@ function apply() {
           {{ feedback || '可在各服務另行修改。更改申請人後須重新核對相關資料。' }}
         </p>
       </section>
+      <QuickForm />
       <section class="panel stack">
         <h2>{{ b.ready ? '全部準備完成，可交接行政人員' : '按提供者跟進' }}</h2>
         <p v-if="!b.ready && !groups.length">請返回各服務處理未完成的設定。</p>
@@ -107,7 +114,7 @@ function apply() {
             class="jump"
             v-for="row in rows"
             :key="row.key"
-            @click="emit('open', row.service)"
+            @click="emit('open', row.service, row.id)"
           >
             {{ services[row.service].label }} · {{ row.zh }}
             {{ row.reason || (row.status === 'notified' ? '已通知' : '')
@@ -119,6 +126,9 @@ function apply() {
   </div>
 </template>
 <style scoped>
+progress {
+  width: 100%;
+}
 .overview {
   max-width: 960px;
   margin: 1rem auto;
@@ -138,7 +148,7 @@ function apply() {
   font-size: 0.9rem;
 }
 .service:has(:checked) {
-  border-color: currentColor;
+  border-color: var(--teal);
 }
 .service p {
   margin: 0.5rem 0;

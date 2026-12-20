@@ -33,6 +33,7 @@ export function combine(entries, mode, recipient, scope) {
   }
   if (!groups.size) return ''
   return [
+    services[entries[0].work.service].outbound ? '【遷出結戶】' : '【入住申請】',
     relay ? '你好，麻煩代為向租客確認以下事項：' : '你好，麻煩你確認以下公用服務事項：',
     ...Array.from(groups, ([detail, labels]) => '• ' + labels.join('、') + '｜' + detail),
     '證明文件請直接交予相關機構，毋須傳送證件號碼、銀行資料或驗證碼。',

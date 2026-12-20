@@ -8,6 +8,14 @@ import { official } from '@/modules/hke/transfer'
   <div v-if="store.config.paths" class="stack">
     <p>{{ store.config.description }}</p>
     <a
+      v-if="store.config.extra"
+      class="jump"
+      :href="store.config.extra"
+      target="_blank"
+      rel="noreferrer"
+      >按金退款指引<ArrowUpRight class="ml-auto" :size="18"
+    /></a>
+    <a
       v-if="store.pathInfo?.guide"
       class="jump"
       :href="store.pathInfo.guide"

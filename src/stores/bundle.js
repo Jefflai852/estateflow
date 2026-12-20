@@ -22,7 +22,7 @@ export function createBundle(sessions, options) {
   const tasks = computed(() =>
     entries.value.flatMap(({ work, result }) =>
       result.rows
-        .filter((r) => !r.complete)
+        .filter((r) => r.required && !r.complete)
         .map((r) => ({ ...r, key: work.service + ':' + r.id, service: work.service })),
     ),
   )

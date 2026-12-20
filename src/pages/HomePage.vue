@@ -17,7 +17,7 @@ import {
   X,
 } from '@lucide/vue'
 import { useTransfer } from '@/stores/transfer'
-import { services } from '@/modules/services'
+
 import { parties } from '@/modules/shared'
 import ChecklistPanel from '@/components/checklist/ChecklistPanel.vue'
 import MessagePanel from '@/components/messaging/MessagePanel.vue'
@@ -39,10 +39,17 @@ const result = computed(() => store.result)
 const icons = { hke: Zap, clp: PlugZap, water: Droplets, gas: Flame }
 const situation = ref()
 const overview = ref(false)
+const tabs = computed(() =>
+  Object.fromEntries(Object.entries(store.available).filter(([id]) => id !== 'hkeNew')),
+)
+function changeDirection(out) {
+  store.direction(out)
+  overview.value = true
+}
 function combined() {
   const b = store.bundle
   b.reviewed = false
-  if (!b.draft) {
+  if (!b.draft || (b.ready && b.stale && !b.draft.edited)) {
     if (b.ready) {
       b.mode = 'handoff'
       b.recipient = 'p4'
@@ -50,6 +57,13 @@ function combined() {
     b.generate()
   }
   show('combined')
+}
+async function openItem(id, row) {
+  switchService(id)
+  if (row) {
+    await nextTick()
+    panel.value.expand(row)
+  }
 }
 function switchService(id) {
   overview.value = false
@@ -148,25 +162,47 @@ useAndroidBack(sheet, close)
       <button class="text-link" @click="overview = !overview">
         {{ overview ? '返回清單' : '交接總覽' }}<ChevronRight :size="16" />
       </button>
-      <span class="muted">入住 · 已選 {{ store.bundle.ids.length }} 項服務</span>
+      <div class="filters" role="group" aria-label="交接類型">
+        <button :aria-pressed="!store.movingOut" @click="changeDirection(false)">入住</button>
+        <button :aria-pressed="store.movingOut" @click="changeDirection(true)">遷出</button>
+      </div>
     </div>
-    <OverviewPanel v-if="overview" @open="switchService" />
+    <OverviewPanel :key="String(store.movingOut)" v-if="overview" @open="openItem" />
     <template v-else
       ><nav aria-label="公用服務" class="services">
         <button
-          v-for="(service, id) in services"
+          v-for="(service, id) in tabs"
           :key="id"
-          :aria-pressed="id === store.work.service"
+          :aria-pressed="
+            id === store.work.service || (id === 'hke' && store.work.service === 'hkeNew')
+          "
           @click="switchService(id)"
         >
-          <component :is="icons[id]" :size="19" />{{ service.label }}
+          <component :is="icons[service.base || id]" :size="19" />{{ service.label }}
         </button>
       </nav>
+      <div
+        class="flex justify-between items-center my-2"
+        v-if="['hke', 'hkeNew'].includes(store.work.service)"
+      >
+        <span class="muted">{{
+          store.work.service === 'hke'
+            ? '供電裝置或負荷改動、停電逾四個月？'
+            : '供電中或停電不逾四個月，裝置及負荷不變？'
+        }}</span>
+        <button
+          class="text-link shrink-0"
+          @click="switchService(store.work.service === 'hke' ? 'hkeNew' : 'hke')"
+        >
+          {{ store.work.service === 'hke' ? '新開戶' : '一般轉名' }}
+        </button>
+      </div>
       <div class="workspace">
         <aside class="summary" aria-label="交接概覽">
           <section class="hero">
             <h1>
-              <span class="bolt"><component :is="icons[store.work.service]" :size="23" /></span
+              <span class="bolt"
+                ><component :is="icons[store.config.base || store.work.service]" :size="23" /></span
               >{{ store.config.title }}
             </h1>
             <div class="progress-copy" aria-live="polite">
@@ -196,7 +232,9 @@ useAndroidBack(sheet, close)
             </label>
             <p aria-live="polite">
               {{
-                store.pathInfo?.hint || '選擇後會顯示適用的核對項目。如不確定，請先查閱官方資源。'
+                store.pathInfo?.hint ||
+                store.config.timing ||
+                '選擇後會顯示適用的核對項目。如不確定，請先查閱官方資源。'
               }}
             </p>
           </section>
@@ -204,7 +242,8 @@ useAndroidBack(sheet, close)
             <UsersRound :size="21" class="text-primary" />
             <strong>相關人士</strong>
             <span class="roles"
-              >申請人<span>{{ parties[store.work.applicant]?.zh || '未確認' }}</span>
+              >{{ store.movingOut ? '原登記人' : '申請人'
+              }}<span>{{ parties[store.work.applicant]?.zh || '未確認' }}</span>
               <span v-if="store.config.messages.verification" class="controller"
                 >電郵控制者<span>{{ parties[store.work.controller]?.zh || '未確認' }}</span></span
               >

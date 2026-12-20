@@ -3,11 +3,12 @@ import { parties } from '@/modules/shared'
 import { evaluate } from '@/core/rules/evaluate'
 
 export function canRelay(row) {
-  return row.subject === 'p1' && !row.complete
+  return row.required && row.subject === 'p1' && !row.complete
 }
 
 export function direct(row, recipient) {
-  if (row.complete || row.provider !== recipient || row.id === 'verification') return false
+  if (!row.required || row.complete || row.provider !== recipient || row.id === 'verification')
+    return false
   return recipient === row.subject || (recipient === 'p1' && !row.subject)
 }
 export function describe(row) {
@@ -24,8 +25,9 @@ export function compose(work, mode, recipient, scope = [], result = evaluate(wor
     if (!ready || recipient !== 'p4') return ''
     return [
       intro,
-      '申請人：' + parties[work.applicant].zh,
+      (services[work.service].outbound ? '原登記人：' : '申請人：') + parties[work.applicant].zh,
       rows.find((row) => row.id === 'date').zh + '：' + work.date,
+      ...(/^\d{1,10}(?:\.\d{1,4})?$/.test(work.reading) ? ['參考錶讀數：' + work.reading] : []),
       ...Object.entries(work.bill).map(([key, value]) => key + '：' + value),
       '已核對：' +
         rows
