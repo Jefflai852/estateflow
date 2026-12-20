@@ -3,6 +3,7 @@ import { defineStore } from 'pinia'
 import { services } from '@/modules/services'
 import { canBatch } from '@/core/rules/batch'
 import { evaluate } from '@/core/rules/evaluate'
+import { createBundle } from './bundle'
 import { compose } from '@/core/messaging/compose'
 
 function createWork(service) {
@@ -14,6 +15,7 @@ function createWork(service) {
     arranged: false,
     verification: 'pending',
     date: '',
+    bill: {},
     items: Object.fromEntries(
       services[service].checklist.map(({ id, provider }) => [id, { provider, status: 'missing' }]),
     ),
@@ -79,10 +81,14 @@ function createSession(service) {
       if (config.subject !== 'applicant') continue
       const item = data.items[config.id]
       if (item.provider === (previous || config.provider)) item.provider = id || config.provider
-      if (previous || id !== config.provider) item.status = 'missing'
+      if (previous || id !== config.provider) {
+        item.status = 'missing'
+        item.reason = ''
+      }
     }
     if (previous || id !== 'p1') {
       data.date = ''
+      data.bill = {}
       data.controller = ''
       resetVerification()
     }
@@ -116,6 +122,7 @@ function createSession(service) {
     const item = work.value.items[id]
     if (id === 'contact' && item.status !== status && status !== 'checked') resetVerification()
     if (id === 'date' && status === 'missing') work.value.date = ''
+    item.reason = ''
     item.status = status
   }
 
@@ -144,6 +151,16 @@ function createSession(service) {
     work,
     result,
     started,
+    followUp: (id, status, reason) =>
+      record(() => {
+        setStatus(id, status)
+        work.value.items[id].reason = reason
+      }),
+    setBill: (key, value) =>
+      record(() => {
+        work.value.bill[key] = value
+        setStatus('billing', 'received')
+      }),
     canUndo: computed(() => Boolean(previousWork.value)),
     undo,
     checkMany,
@@ -180,6 +197,7 @@ export const useTransfer = defineStore('transfer', () => {
   const sessions = reactive(
     Object.fromEntries(Object.keys(services).map((id) => [id, createSession(id)])),
   )
+  const bundle = createBundle(sessions, Object.keys(services))
   const active = computed(() => sessions[selected.value])
   const config = computed(() => services[selected.value])
   const pathInfo = computed(() => config.value.paths?.[active.value.work.path])
@@ -194,11 +212,15 @@ export const useTransfer = defineStore('transfer', () => {
     session.work.path = id
     session.scope = []
     for (const row of config.value.checklist) {
-      if (row.path || row.id === 'account') session.work.items[row.id].status = 'missing'
+      if (row.path || row.id === 'account') {
+        session.work.items[row.id].status = 'missing'
+        session.work.items[row.id].reason = ''
+      }
     }
   }
   function reset() {
     for (const session of Object.values(sessions)) session.reset()
+    bundle.reset()
   }
   function field(key) {
     return computed({
@@ -214,7 +236,14 @@ export const useTransfer = defineStore('transfer', () => {
     select,
     choose,
     reset,
-    started: computed(() => Object.values(sessions).some((s) => s.started)),
+    bundle,
+    followUp: (...args) => active.value.followUp(...args),
+    setBill: (...args) => active.value.setBill(...args),
+    started: computed(
+      () =>
+        Boolean(bundle.ids.length || bundle.draft) ||
+        Object.values(sessions).some((s) => s.started),
+    ),
     work: computed(() => active.value.work),
     result: computed(() => active.value.result),
     draft: computed(() => active.value.draft),

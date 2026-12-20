@@ -6,6 +6,7 @@ defineEmits(['install'])
 <template>
   <div class="stack">
     <p>
+      在「交接總覽」勾選服務，套用共用資料後逐份核對。在項目內記錄已通知或補交原因。合併訊息按收件人分開，全部準備完成後才可交接行政人員。
       每宗物業可分別處理港燈、中電、水務及煤氣。切換服務保留各自的進度及草稿，結束工作會清空所有清單。
     </p>
     <section v-if="!installed" class="stack rounded-xl bg-teal-50 p-4">

@@ -32,6 +32,10 @@ test('AC-01/03/04 mobile checklist, deferred verification and admin handover', a
   await button(page, '核對聯絡資料及電郵').click()
   await button(page, '核對通訊地址').click()
   await page.locator('#row-billing').click()
+  await expect(button(page, '客戶已確認')).toBeDisabled()
+  for (const select of await page.locator('#detail-billing select:has(option[value=""])').all()) {
+    await select.selectOption({ index: 1 })
+  }
   await button(page, '客戶已確認').click()
   await page.locator('#row-verification').click()
   await page.getByLabel('電郵控制者').selectOption('p2')
@@ -196,6 +200,10 @@ test('water and gas isolate drafts, scope and conditional requirements', async (
   await button(page, '已收到待核對').click()
   await button(page, '姓名相符').click()
   await page.locator('#row-billing').click()
+  await expect(button(page, '客戶已確認')).toBeDisabled()
+  for (const select of await page.locator('#detail-billing select:has(option[value=""])').all()) {
+    await select.selectOption({ index: 1 })
+  }
   await button(page, '客戶已確認').click()
   await button(page, '交接訊息').click()
   await expect(page.locator('textarea')).toHaveValue(/煤氣.*2027-07-12.*照片/s)

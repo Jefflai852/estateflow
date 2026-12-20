@@ -21,6 +21,8 @@ import { services } from '@/modules/services'
 import { parties } from '@/modules/shared'
 import ChecklistPanel from '@/components/checklist/ChecklistPanel.vue'
 import MessagePanel from '@/components/messaging/MessagePanel.vue'
+import OverviewPanel from '@/components/session/OverviewPanel.vue'
+import CombinedMessage from '@/components/messaging/CombinedMessage.vue'
 import PeopleFields from '@/components/session/PeopleFields.vue'
 import ResourcesPanel from '@/components/resources/ResourcesPanel.vue'
 import ThemeSwitch from '@/components/common/ThemeSwitch.vue'
@@ -36,10 +38,25 @@ const store = useTransfer()
 const result = computed(() => store.result)
 const icons = { hke: Zap, clp: PlugZap, water: Droplets, gas: Flame }
 const situation = ref()
+const overview = ref(false)
+function combined() {
+  const b = store.bundle
+  b.reviewed = false
+  if (!b.draft) {
+    if (b.ready) {
+      b.mode = 'handoff'
+      b.recipient = 'p4'
+    } else if (b.mode === 'request' && !b.proposed) b.recipient = 'p1'
+    b.generate()
+  }
+  show('combined')
+}
 function switchService(id) {
+  overview.value = false
+  window.scrollTo(0, 0)
   if (id === store.work.service) return
   store.select(id)
-  panel.value.reset()
+  panel.value?.reset()
 }
 watch(
   () => store.config.title,
@@ -52,6 +69,7 @@ const sheet = ref('')
 const dialog = ref()
 const panel = ref()
 const titles = {
+  combined: '合併訊息',
   people: '相關人士',
   guide: '使用指南',
   message: 'WhatsApp 訊息',
@@ -73,7 +91,8 @@ function close() {
 }
 function end() {
   close()
-  panel.value.reset()
+  panel.value?.reset()
+  overview.value = false
   store.reset()
   window.scrollTo(0, 0)
 }
@@ -125,96 +144,117 @@ useAndroidBack(sheet, close)
   </header>
   <main class="shell">
     <UpdatePrompt v-if="!native" />
-    <nav aria-label="公用服務" class="services">
-      <button
-        v-for="(service, id) in services"
-        :key="id"
-        :aria-pressed="id === store.work.service"
-        @click="switchService(id)"
-      >
-        <component :is="icons[id]" :size="19" />{{ service.label }}
+    <div class="flex justify-between items-center mt-3">
+      <button class="text-link" @click="overview = !overview">
+        {{ overview ? '返回清單' : '交接總覽' }}<ChevronRight :size="16" />
       </button>
-    </nav>
-    <div class="workspace">
-      <aside class="summary" aria-label="交接概覽">
-        <section class="hero">
-          <h1>
-            <span class="bolt"><component :is="icons[store.work.service]" :size="23" /></span
-            >{{ store.config.title }}
-          </h1>
-          <div class="progress-copy" aria-live="polite">
-            <span>{{ result.ready ? '準備完成' : '核對進度' }}</span>
-            <strong
-              >{{ result.count }} <span>/ {{ result.total }} 項</span></strong
-            >
-          </div>
-          <progress aria-label="核對進度" :max="result.total" :value="result.count"></progress>
-          <button class="next" @click="next">
-            <span>下一步</span>{{ result.next }}<ArrowRight :size="16" />
-          </button>
-        </section>
-        <section v-if="store.config.paths" class="panel situation">
-          <label
-            >{{ store.config.question }}
-            <select
-              ref="situation"
-              :value="store.work.path"
-              @change="store.choose($event.target.value)"
-            >
-              <option value="">請選擇申請情況</option>
-              <option v-for="(option, id) in store.config.paths" :key="id" :value="id">
-                {{ option.label }}
-              </option>
-            </select>
-          </label>
-          <p aria-live="polite">
-            {{ store.pathInfo?.hint || '選擇後會顯示適用的核對項目。如不確定，請先查閱官方資源。' }}
-          </p>
-        </section>
-        <button class="panel people" @click="show('people')">
-          <UsersRound :size="21" class="text-primary" />
-          <strong>相關人士</strong>
-          <span class="roles"
-            >申請人<span>{{ parties[store.work.applicant]?.zh || '未確認' }}</span>
-            <span v-if="store.config.messages.verification" class="controller"
-              >電郵控制者<span>{{ parties[store.work.controller]?.zh || '未確認' }}</span></span
-            >
-          </span>
-          <span class="action ml-auto">設定 <ChevronRight :size="17" /></span>
-        </button>
-      </aside>
-      <ChecklistPanel
-        :key="store.work.service + store.work.path"
-        ref="panel"
-        @message="message"
-        @people="show('people')"
-      />
+      <span class="muted">入住 · 已選 {{ store.bundle.ids.length }} 項服務</span>
     </div>
+    <OverviewPanel v-if="overview" @open="switchService" />
+    <template v-else
+      ><nav aria-label="公用服務" class="services">
+        <button
+          v-for="(service, id) in services"
+          :key="id"
+          :aria-pressed="id === store.work.service"
+          @click="switchService(id)"
+        >
+          <component :is="icons[id]" :size="19" />{{ service.label }}
+        </button>
+      </nav>
+      <div class="workspace">
+        <aside class="summary" aria-label="交接概覽">
+          <section class="hero">
+            <h1>
+              <span class="bolt"><component :is="icons[store.work.service]" :size="23" /></span
+              >{{ store.config.title }}
+            </h1>
+            <div class="progress-copy" aria-live="polite">
+              <span>{{ result.ready ? '準備完成' : '核對進度' }}</span>
+              <strong
+                >{{ result.count }} <span>/ {{ result.total }} 項</span></strong
+              >
+            </div>
+            <progress aria-label="核對進度" :max="result.total" :value="result.count"></progress>
+            <button class="next" @click="next">
+              <span>下一步</span>{{ result.next }}<ArrowRight :size="16" />
+            </button>
+          </section>
+          <section v-if="store.config.paths" class="panel situation">
+            <label
+              >{{ store.config.question }}
+              <select
+                ref="situation"
+                :value="store.work.path"
+                @change="store.choose($event.target.value)"
+              >
+                <option value="">請選擇申請情況</option>
+                <option v-for="(option, id) in store.config.paths" :key="id" :value="id">
+                  {{ option.label }}
+                </option>
+              </select>
+            </label>
+            <p aria-live="polite">
+              {{
+                store.pathInfo?.hint || '選擇後會顯示適用的核對項目。如不確定，請先查閱官方資源。'
+              }}
+            </p>
+          </section>
+          <button class="panel people" @click="show('people')">
+            <UsersRound :size="21" class="text-primary" />
+            <strong>相關人士</strong>
+            <span class="roles"
+              >申請人<span>{{ parties[store.work.applicant]?.zh || '未確認' }}</span>
+              <span v-if="store.config.messages.verification" class="controller"
+                >電郵控制者<span>{{ parties[store.work.controller]?.zh || '未確認' }}</span></span
+              >
+            </span>
+            <span class="action ml-auto">設定 <ChevronRight :size="17" /></span>
+          </button>
+        </aside>
+        <ChecklistPanel
+          :key="store.work.service + store.work.path"
+          ref="panel"
+          @message="message"
+          @people="show('people')"
+        />
+      </div>
+    </template>
     <p class="privacy">
       只在本次工作保留資料，重新載入或結束工作即清除。請勿輸入證件、銀行資料或驗證碼。
     </p>
   </main>
   <footer class="action-bar">
     <div class="shell">
-      <button class="status" v-if="!result.ready" @click="show('blockers')">
-        <TriangleAlert :size="18" />
-        <span v-if="result.blockers.length" class="reasons">
-          <span class="long">{{ result.blockers.map((b) => b.text).join('、') }}</span>
-          <span class="short" v-for="b in result.blockers" :key="b.target">{{ b.short }}</span>
-        </span>
-        <span v-else>尚欠 {{ result.total - result.count }} 項</span>
-        <ChevronRight :size="16" />
-      </button>
-      <span v-else class="status success"
-        ><CircleCheck :size="19" />準備完成<span class="long">，可交接給行政人員</span></span
+      <button
+        v-if="overview"
+        class="btn w-full"
+        :disabled="!store.bundle.ids.length"
+        @click="combined"
       >
-      <button class="btn secondary ml-auto" @click="show('resources')">
-        <ExternalLink :size="18" />{{ store.config.label }}資源
+        <MessageSquareText :size="18" />合併訊息
       </button>
-      <button class="btn message" @click="message()">
-        <MessageSquareText :size="19" />{{ result.ready ? '交接訊息' : '產生訊息'
-        }}<span v-if="store.stale" aria-label="草稿已過時" class="dot"></span>
-      </button>
+      <template v-else
+        ><button class="status" v-if="!result.ready" @click="show('blockers')">
+          <TriangleAlert :size="18" />
+          <span v-if="result.blockers.length" class="reasons">
+            <span class="long">{{ result.blockers.map((b) => b.text).join('、') }}</span>
+            <span class="short" v-for="b in result.blockers" :key="b.target">{{ b.short }}</span>
+          </span>
+          <span v-else>尚欠 {{ result.total - result.count }} 項</span>
+          <ChevronRight :size="16" />
+        </button>
+        <span v-else class="status success"
+          ><CircleCheck :size="19" />準備完成<span class="long">，可交接給行政人員</span></span
+        >
+        <button class="btn secondary ml-auto" @click="show('resources')">
+          <ExternalLink :size="18" />{{ store.config.label }}資源
+        </button>
+        <button class="btn message" @click="message()">
+          <MessageSquareText :size="19" />{{ result.ready ? '交接訊息' : '產生訊息'
+          }}<span v-if="store.stale" aria-label="草稿已過時" class="dot"></span>
+        </button>
+      </template>
     </div>
   </footer>
   <dialog ref="dialog" @cancel.prevent="close" aria-labelledby="sheet-title">
@@ -231,7 +271,7 @@ useAndroidBack(sheet, close)
         :can-install="!!prompt"
         @install="install"
       />
-      <MessagePanel v-if="sheet === 'message'" />
+      <CombinedMessage v-if="sheet === 'combined'" /><MessagePanel v-if="sheet === 'message'" />
       <template v-if="sheet === 'end'">
         <p>
           所有服務的核對狀態、相關人士和訊息草稿將全部清除，無法復原。已分享至 WhatsApp

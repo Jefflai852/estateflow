@@ -21,7 +21,7 @@ import {
 } from '@lucide/vue'
 import { parties } from '@/modules/shared'
 import { canBatch } from '@/core/rules/batch'
-import { validDate } from '@/core/rules/evaluate'
+import { validDate, billingConfirmed } from '@/core/rules/evaluate'
 import { useTransfer } from '@/stores/transfer'
 import EmailCheck from '@/components/verification/EmailCheck.vue'
 
@@ -48,6 +48,9 @@ const icons = {
 const labels = {
   missing: '未收到',
   received: '待核對',
+  notified: '已通知',
+  error: '資料有誤',
+  resubmit: '待補交',
   checked: '已核對',
   pending: '未驗證',
   later: '待驗證',
@@ -113,6 +116,7 @@ function change(row, status) {
 function quick(row) {
   if (
     row.id === 'verification' ||
+    row.reason ||
     (!row.complete && ['date', 'name', 'billing', 'agent', 'self'].includes(row.id))
   ) {
     expand(row.id)
@@ -268,6 +272,68 @@ defineExpose({ reset, expand })
               資料當事人 · {{ parties[row.subject]?.zh || '確認申請人' }}
             </button>
           </div>
+          <div v-if="row.id === 'billing'" class="detail-fields">
+            <label v-for="(opts, key) in store.config.billing" :key="key"
+              >{{ key }}
+              <select
+                :value="store.work.bill[key] || ''"
+                @change="store.setBill(key, $event.target.value)"
+              >
+                <option value="">待客戶確認</option>
+                <option v-for="opt in opts" :key="opt">{{ opt }}</option>
+              </select>
+            </label>
+          </div>
+          <div class="detail-fields" v-if="!row.complete">
+            <label
+              >跟進狀態
+              <select
+                :value="row.status"
+                @change="
+                  store.followUp(
+                    row.id,
+                    $event.target.value,
+                    ['error', 'resubmit'].includes($event.target.value)
+                      ? row.reason || '資料不完整'
+                      : '',
+                  )
+                "
+              >
+                <option
+                  v-for="id in ['missing', 'notified', 'received', 'error', 'resubmit']"
+                  :key="id"
+                  :value="id"
+                >
+                  {{ labels[id] }}
+                </option>
+              </select>
+            </label>
+            <label v-if="row.reason"
+              >補交原因
+              <select
+                :value="row.reason"
+                @change="store.followUp(row.id, row.status, $event.target.value)"
+              >
+                <option
+                  v-for="reason in [
+                    '資料不完整',
+                    '姓名不符',
+                    '英文拼寫不同',
+                    '相片模糊',
+                    '文件已過期',
+                    '日期有誤',
+                    '資料不一致',
+                  ]"
+                  :key="reason"
+                >
+                  {{ reason }}
+                </option>
+              </select>
+            </label>
+          </div>
+          <p v-if="row.reason" class="notice">
+            請先追問補交。收到更正資料後按「已收到待核對」，再逐項核實。
+          </p>
           <div class="choices" role="group" :aria-label="row.zh + '核對狀態'">
             <button :aria-pressed="row.status === 'missing'" @click="change(row, 'missing')">
               未收到
@@ -279,7 +345,9 @@ defineExpose({ reset, expand })
               :aria-pressed="row.complete"
               :disabled="
                 (row.id === 'date' && !validDate(store.work.date)) ||
-                (row.id === 'name' && row.status === 'missing')
+                (row.id === 'billing' && !billingConfirmed(store.work)) ||
+                Boolean(row.reason) ||
+                (row.id === 'name' && !['received', 'checked'].includes(row.status))
               "
               @click="change(row, 'checked')"
             >
