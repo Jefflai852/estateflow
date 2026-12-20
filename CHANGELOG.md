@@ -1,5 +1,9 @@
 # EstateFlow 更改紀錄
 
+## iPhone 與 iPad 試裝專案
+
+加入 Capacitor iOS 專案、圖示、啟動畫面及背景私隱遮罩。四份清單隨 App 封裝，沿用覆核後的系統分享功能。GitHub Actions 會建置模擬器套件及檢查 iPhone、iPad 啟動。實機請按[試裝指南](docs/native.md)在 Mac 上用自己的 Apple Account 簽署。
+
 ## 1.0.0 · Android 試裝版
 
 新增 Capacitor 8 Android 專案、EstateFlow 圖示及啟動畫面。四份清單隨 APK 封裝，首次啟動亦可離線使用。Android 返回鍵先關閉對話框，主頁返回時將程式移至背景。覆核訊息後可從系統分享選單選擇 WhatsApp。網頁版保留原有 PWA 更新及分享流程。

@@ -30,25 +30,38 @@ cd android
 
 輸出檔案在 `android/app/build/outputs/apk/debug/app-debug.apk`。每次更新網頁程式後須重新執行 android:sync 及建置。網頁版用 npm run build 產出 dist，App 用 npm run build:native 產出 dist-native，App 不會透過 PWA 更新。
 
-## 日後試裝 iPhone
+## iPhone 及 iPad 試裝
 
-目前尚未加入 iOS 平台。若只試自己部 iPhone，可用 Mac、相容的 Xcode、免費 Apple Account 及 USB 連線，不用先上架。只有 Windows 時，可先用 [Safari 主畫面版](mobile.md) 測試介面。正式 iOS 建置仍須 macOS 與 Apple 簽署。
+本分支已包含 Xcode 專案及 Swift Package Manager 設定。最低版本為 iOS／iPadOS 16.4，以配合網頁介面的 Tailwind CSS 4。請使用 Mac 和 Xcode 26 或以上，以及 Node.js 24.12 或兼容新版。請先安裝相應 iOS 平台和模擬器。
 
-在 Mac 上首次接入平台時，使用與專案相同主版本的 Capacitor，以下適用於現時的 8.x。若程式庫日後已有 ios 目錄和依賴，略過安裝套件及 add 步驟。
+### 在 Mac 使用模擬器
+
+已在專案根目錄並切換至包含 ios 目錄的版本後執行以下指令。
 
 ```sh
 npm ci
-npm install @capacitor/ios@8
-npm run build:native
-npx cap add ios
-npx cap sync ios
-npx cap open ios
+npm run ios:open
 ```
+
+這會重新建置 dist-native、同步內置清單和插件並開啟 Xcode。等候 Swift 套件解析完成後選 App scheme，選 iPhone 或 iPad Simulator 再按 Run。毋須開發者會員資格。
+
+亦可登入 GitHub，在 [iOS Simulator](https://github.com/Jefflai852/estateflow/actions/workflows/ios.yml) 成功的執行紀錄下載 EstateFlow-iOS-Simulator。解壓至看到 App.app 後，拖入已啟動的相容 Mac 模擬器。模擬器套件不能直接在實機安裝。Simulator-screens 包含啟動後的畫面，僅供檢查初始排版。
+
+### 用自己的 Apple Account 在實機試裝
+
+先按以上指令開啟 Xcode 專案。免費個人試裝不需要 App Store 上架。只有 Windows 時可先在 [Safari 主畫面版](mobile.md) 測試網頁介面。
 
 1. 在 Xcode Settings → Accounts 登入自己的 Apple Account。連接 iPhone 並按提示信任電腦。依提示啟用「設定 → 私隱與保安 → 開發者模式」，重新開機並確認。
 2. 選 App target → Signing & Capabilities，啟用 Automatically manage signing，Team 選自己的 Personal Team。Bundle Identifier 使用自己的唯一識別碼，避免與其他已登記 App 重複。
 3. 選實體 iPhone 作為目的地，按 Run。若手機要求信任開發者，只信任自己的簽署。免費簽署的描述檔有效期一般為 7 日，到期再從 Xcode 建置安裝。
-4. 修改 Vue 程式後，重新執行 npm run build:native 和 npx cap sync ios，再按 Run。
+4. 修改 Vue 程式後，執行 `npm run ios:sync`，再按 Run。簽署設定只留在自己的 Mac，請勿提交個人 Team、憑證或密碼。
+
+### 試裝後檢查
+
+- 用飛行模式首次啟動，確認港燈、中電、水務及煤氣清單可切換。
+- 用虛構資料產生訊息，未覆核時不可分享。覆核後開啟系統分享再取消，檢查草稿有保留。實機須另裝 WhatsApp 才可選用。
+- 切到其他 App，確認多工預覽遮蓋工作內容，返回時可繼續原工作。系統若回收程序，頁面會清空。
+- 在 iPad 橫向、直向及鍵盤彈出時測試草稿輸入及分享選單。
 
 ### 交給同事試裝
 

@@ -15,12 +15,15 @@
     "format": "prettier --write --experimental-cli src/",
     "build:native": "vite build --mode native",
     "android:sync": "npm run build:native && cap sync android",
-    "android:open": "npm run android:sync && cap open android"
+    "android:open": "npm run android:sync && cap open android",
+    "ios:sync": "npm run build:native && cap sync ios",
+    "ios:open": "npm run ios:sync && cap open ios"
   },
   "dependencies": {
     "@capacitor/android": "^8.7.1",
     "@capacitor/app": "^8.1.2",
     "@capacitor/core": "^8.7.1",
+    "@capacitor/ios": "^8.7.1",
     "@capacitor/share": "^8.0.3",
     "@lucide/vue": "^1.94.0",
     "@tailwindcss/vite": "^4.3.5",

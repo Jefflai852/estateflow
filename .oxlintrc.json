@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "ignorePatterns": ["dist-native/**", "android/**"],
+  "ignorePatterns": ["dist-native/**", "android/**", "ios/**"],
   "plugins": ["eslint", "unicorn", "oxc", "vue", "vitest"],
   "env": {
     "browser": true

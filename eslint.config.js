@@ -16,6 +16,7 @@ export default defineConfig([
   globalIgnores([
     '**/dist-native/**',
     'android/**',
+    'ios/**',
     '**/dist/**',
     '**/dist-ssr/**',
     '**/coverage/**',
