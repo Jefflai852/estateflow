@@ -1,6 +1,7 @@
 import { reactive, computed, watch, ref } from 'vue'
 import { services } from '@/modules/services'
-import { combine } from '@/core/messaging/bundle'
+import { messageText, newDraft, updateAnswer } from '@/core/messaging/reply'
+import { combineContent } from '@/core/messaging/bundle'
 import { canRelay } from '@/core/messaging/compose'
 import { validDate } from '@/core/rules/evaluate'
 
@@ -19,7 +20,15 @@ export function createBundle(sessions, options) {
   const ready = computed(
     () => entries.value.length > 0 && entries.value.every((e) => e.result.ready),
   )
-  const proposed = computed(() => combine(entries.value, mode.value, recipient.value, scope.value))
+  function fillAnswer(index, value) {
+    if (stale.value || !draft.value?.form) return
+    updateAnswer(draft.value, index, value)
+    reviewed.value = false
+  }
+  const content = computed(() =>
+    combineContent(entries.value, mode.value, recipient.value, scope.value),
+  )
+  const proposed = computed(() => messageText(content.value))
   const tasks = computed(() =>
     entries.value.flatMap(({ work, result }) =>
       result.rows
@@ -56,7 +65,7 @@ export function createBundle(sessions, options) {
   watch(scope, invalidate, { deep: true, flush: 'sync' })
   function generate(overwrite = false) {
     if (!proposed.value || (draft.value?.edited && !overwrite)) return
-    draft.value = { text: proposed.value, edited: false }
+    draft.value = newDraft(content.value)
     reviewed.value = false
     stale.value = false
   }
@@ -93,6 +102,7 @@ export function createBundle(sessions, options) {
     canShare: computed(() =>
       Boolean(reviewed.value && !stale.value && proposed.value && draft.value?.text.trim()),
     ),
+    fillAnswer,
     generate,
     edit,
     reset,

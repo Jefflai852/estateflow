@@ -1,3 +1,4 @@
+import { messageText, questions, replyForm } from './reply'
 import { services } from '@/modules/services'
 import { parties } from '@/modules/shared'
 import { evaluate } from '@/core/rules/evaluate'
@@ -11,12 +12,11 @@ export function direct(row, recipient) {
     return false
   return recipient === row.subject || (recipient === 'p1' && !row.subject)
 }
-export function describe(row) {
-  if (row.reason) return row.request + '（' + row.reason + '，請重新確認）'
-  return row.status === 'received' ? '已收到，請再核實' + row.request : row.request
+export function compose(...args) {
+  return messageText(composeContent(...args))
 }
 
-export function compose(work, mode, recipient, scope = [], result = evaluate(work)) {
+export function composeContent(work, mode, recipient, scope = [], result = evaluate(work)) {
   const { messages, paths } = services[work.service]
   const { rows, ready, scheduled } = result
   if (!Object.hasOwn(parties, recipient) || !Object.hasOwn(messages, mode)) return ''
@@ -47,7 +47,7 @@ export function compose(work, mode, recipient, scope = [], result = evaluate(wor
   }
   if (mode === 'verification') {
     return work.verification !== 'verified' && (!work.controller || work.controller === recipient)
-      ? intro
+      ? replyForm(intro, ['方便查收電郵的時段'])
       : ''
   }
   // Asking the landlord about a tenant always requires an explicit scope.
@@ -57,12 +57,8 @@ export function compose(work, mode, recipient, scope = [], result = evaluate(wor
     if (relay) return canRelay(row) && scope.includes(row.id)
     return direct(row, recipient)
   })
-  if (!selected.length) return ''
-  return [
+  return replyForm(
     intro,
-    ...selected.map((row) => {
-      const description = describe(row)
-      return '• ' + description
-    }),
-  ].join('\n')
+    selected.flatMap((row) => questions(work, row)),
+  )
 }

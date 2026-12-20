@@ -6,7 +6,8 @@ import { canBatch } from '@/core/rules/batch'
 import { evaluate } from '@/core/rules/evaluate'
 import { useStamp } from './stamp'
 import { createBundle } from './bundle'
-import { compose } from '@/core/messaging/compose'
+import { messageText, newDraft, updateAnswer } from '@/core/messaging/reply'
+import { composeContent } from '@/core/messaging/compose'
 
 function createWork(service) {
   return {
@@ -35,9 +36,15 @@ function createSession(service) {
   const reviewed = ref(false)
   const stale = ref(false)
   const started = ref(false)
-  const proposed = computed(() =>
-    compose(work.value, mode.value, recipient.value, scope.value, result.value),
+  function fillAnswer(index, value) {
+    if (stale.value || !draft.value?.form) return
+    updateAnswer(draft.value, index, value)
+    reviewed.value = false
+  }
+  const content = computed(() =>
+    composeContent(work.value, mode.value, recipient.value, scope.value, result.value),
   )
+  const proposed = computed(() => messageText(content.value))
   const canShare = computed(() =>
     Boolean(draft.value?.text.trim() && proposed.value && !stale.value && reviewed.value),
   )
@@ -111,7 +118,7 @@ function createSession(service) {
 
   function generate(overwrite = false) {
     if (!proposed.value || (draft.value?.edited && !overwrite)) return
-    draft.value = { text: proposed.value, edited: false }
+    draft.value = newDraft(content.value)
     started.value = true
     stale.value = false
     reviewed.value = false
@@ -196,6 +203,7 @@ function createSession(service) {
     stale,
     proposed,
     canShare,
+    fillAnswer,
     generate,
     edit,
     reset,
@@ -307,6 +315,7 @@ export const useTransfer = defineStore('transfer', () => {
     changeApplicant: (id) => active.value.changeApplicant(id),
     changeController: (id) => active.value.changeController(id),
     resetVerification: () => active.value.resetVerification(),
+    fillAnswer: (index, value) => active.value.fillAnswer(index, value),
     generate: (overwrite) => active.value.generate(overwrite),
     edit: (text) => active.value.edit(text),
   }

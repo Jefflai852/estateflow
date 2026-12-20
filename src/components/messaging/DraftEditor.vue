@@ -1,4 +1,5 @@
 <script setup>
+import ReplyTable from './ReplyTable.vue'
 import { ref, watch } from 'vue'
 import { native, shareDraft } from '@/composables/useNative'
 import { Share2, Copy, MessageCircle, RefreshCw } from '@lucide/vue'
@@ -38,6 +39,11 @@ async function copy() {
       <RefreshCw :size="16" />{{ store.draft ? '重新產生草稿' : '產生草稿' }}
     </button>
     <template v-if="store.draft">
+      <ReplyTable
+        v-if="store.draft.form && !store.stale"
+        :items="store.draft.form.items"
+        @answer="store.fillAnswer"
+      />
       <label
         >訊息草稿
         <textarea

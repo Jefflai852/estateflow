@@ -1,3 +1,4 @@
+import { Buffer } from 'node:buffer'
 import { test, expect } from '@playwright/test'
 
 const button = (page, name) => page.getByRole('button', { name, exact: true })
@@ -227,4 +228,69 @@ test('signing fee statement separates commissions', async ({ page }) => {
   await button(page, '產生草稿').tap()
   await expect(dialog.locator('textarea')).not.toHaveValue(/業主佣金/)
   await fits(page)
+})
+
+test('reply table updates WhatsApp text without changing checklist progress', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await button(page, '產生訊息').tap()
+  const dlg = page.getByRole('dialog')
+  const table = dlg.getByRole('table', { name: '回覆表格' })
+  await expect(table).toBeVisible()
+  await fits(page)
+  const first = table.getByRole('textbox').first()
+  await first.fill('已核實')
+  const draft = dlg.locator('textarea')
+  await expect(draft).toHaveValue(/1\. .*｜已核實\n2\. .*｜＿＿＿/)
+  await dlg.getByRole('checkbox').check()
+  const link = dlg.getByRole('link', { name: '開啟 WhatsApp' })
+  await expect(link).toBeVisible()
+  expect(new URL(await link.getAttribute('href')).searchParams.get('text')).toBe(
+    await draft.inputValue(),
+  )
+  await first.fill('待核對')
+  await expect(button(page, '開啟 WhatsApp')).toBeDisabled()
+  await button(page, '關閉').tap()
+  await expect(page.getByRole('progressbar')).toHaveAttribute('value', '0')
+  await button(page, '產生訊息').tap()
+  await expect(first).toHaveValue('待核對')
+  await page.getByLabel('本次收件人').selectOption('p1')
+  await expect(table).toBeHidden()
+  await expect(button(page, '複製')).toBeDisabled()
+})
+
+test('photo can be rotated and adjusted before recognition', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.locator('#row-name').tap()
+  await page.getByText('本機 OCR 姓名核對').tap()
+  const photo = await page.evaluate(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 500
+    canvas.height = 800
+    const ctx = canvas.getContext('2d')
+    ctx.fillStyle = 'white'
+    ctx.fillRect(0, 0, 500, 800)
+    ctx.fillStyle = 'black'
+    ctx.fillText('SAMPLE', 180, 400)
+    return canvas.toDataURL().split(',')[1]
+  })
+  await page
+    .getByLabel(/選擇相片/)
+    .setInputFiles({
+      name: 'sample.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from(photo, 'base64'),
+    })
+  await expect(button(page, '辨識框內姓名')).toBeEnabled()
+  await fits(page)
+  const canvas = page.getByLabel('原相片')
+  await expect(canvas).toHaveAttribute('width', '500')
+  await button(page, '旋轉 90°').tap()
+  await expect(canvas).toHaveAttribute('width', '800')
+  await page.getByText('微調裁剪範圍').tap()
+  await page.getByLabel('左邊界').fill('0.2')
+  await expect(page.locator('.selection')).toHaveCSS('left', /\d+.*px/)
+  await page.getByLabel('文字增強').uncheck()
+  await fits(page)
+  await button(page, '清除姓名及結果').tap()
+  await expect(canvas).toHaveCount(0)
 })
