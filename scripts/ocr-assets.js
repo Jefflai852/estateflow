@@ -13,7 +13,7 @@ export function prepareOcr({ root, publicDir }) {
   ]) {
     copyFileSync(resolve(root, 'node_modules', file), resolve(out, file.split('/').pop()))
   }
-  for (const lang of ['eng', 'chi_tra']) {
+  for (const lang of ['eng', 'chi_tra', 'chi_sim']) {
     const file = resolve(
       root,
       'node_modules/@tesseract.js-data',

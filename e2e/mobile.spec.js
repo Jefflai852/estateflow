@@ -273,13 +273,11 @@ test('photo can be rotated and adjusted before recognition', async ({ page }) =>
     ctx.fillText('SAMPLE', 180, 400)
     return canvas.toDataURL().split(',')[1]
   })
-  await page
-    .getByLabel(/選擇相片/)
-    .setInputFiles({
-      name: 'sample.png',
-      mimeType: 'image/png',
-      buffer: Buffer.from(photo, 'base64'),
-    })
+  await page.getByLabel(/選擇相片/).setInputFiles({
+    name: 'sample.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(photo, 'base64'),
+  })
   await expect(button(page, '辨識框內姓名')).toBeEnabled()
   await fits(page)
   const canvas = page.getByLabel('原相片')
@@ -293,4 +291,38 @@ test('photo can be rotated and adjusted before recognition', async ({ page }) =>
   await fits(page)
   await button(page, '清除姓名及結果').tap()
   await expect(canvas).toHaveCount(0)
+})
+
+test('reads a tilted name below clipped print on an envelope', async ({ page }) => {
+  await page.goto('/')
+  await page.locator('#row-name').tap()
+  await page.getByText('本機 OCR 姓名核對').tap()
+  const image = await page.evaluate(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 480
+    canvas.height = 132
+    const ctx = canvas.getContext('2d')
+    ctx.fillStyle = '#eee'
+    ctx.fillRect(0, 0, 480, 132)
+    ctx.fillStyle = '#777'
+    ctx.transform(1, 0, -0.14, 1, 0, 0)
+    ctx.fillRect(33, 0, 3, 130)
+    ctx.resetTransform()
+    ctx.fillStyle = '#111'
+    ctx.font = '32px Arial'
+    ctx.fillText('12345', 390, 10)
+    ctx.translate(150, 106)
+    ctx.rotate(0.09)
+    ctx.fillText('LAM MING', 0, 0)
+    return canvas.toDataURL('image/jpeg', 0.85).split(',')[1]
+  })
+  await page
+    .getByLabel(/選擇相片/)
+    .setInputFiles({
+      name: 'sample.jpg',
+      mimeType: 'image/jpeg',
+      buffer: Buffer.from(image, 'base64'),
+    })
+  await button(page, '辨識框內姓名').tap()
+  await expect(page.getByText(/辨識結果/)).toContainText('LAM MING', { timeout: 12000 })
 })
