@@ -1,3 +1,4 @@
+import { prepareOcr } from './scripts/ocr-assets.js'
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
@@ -8,6 +9,7 @@ import { validateModule } from './scripts/validate-module.js'
 export default defineConfig(({ mode }) => ({
   build: { outDir: mode === 'native' ? 'dist-native' : 'dist' },
   plugins: [
+    { name: 'local-ocr-assets', configResolved: prepareOcr },
     { name: 'validate-estateflow-config', buildStart: () => validateModule() },
     vue(),
     tailwindcss(),
@@ -15,7 +17,8 @@ export default defineConfig(({ mode }) => ({
       disable: mode === 'native',
       registerType: 'prompt',
       workbox: {
-        globPatterns: ['**/*.{js,css,html,png,svg}'],
+        maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
+        globPatterns: ['**/*.{js,css,html,png,svg,traineddata}'],
         skipWaiting: false,
         clientsClaim: false,
         navigateFallback: 'index.html',

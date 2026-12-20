@@ -14,6 +14,7 @@ export default defineConfig([
   },
 
   globalIgnores([
+    'public/ocr/**',
     '**/dist-native/**',
     'android/**',
     '**/dist/**',

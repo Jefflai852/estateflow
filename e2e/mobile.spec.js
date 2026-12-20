@@ -208,3 +208,23 @@ test('Apple installation guide is accessible from the guide without exposing URL
   await button(page, '關閉').tap()
   await expect(guide).toBeHidden()
 })
+
+test('signing fee statement separates commissions', async ({ page }) => {
+  await button(page, '簽約費用').tap()
+  const dialog = page.getByRole('dialog')
+  for (const [name, value] of Object.entries({
+    按金: '30000',
+    上期租金: '15000',
+    已付訂金: '5000',
+    租客佣金: '7500',
+    業主佣金: '6000',
+    釐印費總額: '905',
+  })) {
+    await dialog.getByLabel(name, { exact: true }).fill(value)
+  }
+  await dialog.getByLabel('釐印費分攤').selectOption('equal')
+  await expect(dialog).toContainText('47,952.5')
+  await button(page, '產生草稿').tap()
+  await expect(dialog.locator('textarea')).not.toHaveValue(/業主佣金/)
+  await fits(page)
+})

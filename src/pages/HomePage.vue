@@ -1,4 +1,5 @@
 <script setup>
+import SigningFees from '@/components/session/SigningFees.vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import {
   Calculator,
@@ -107,6 +108,7 @@ const sheet = ref('')
 const dialog = ref()
 const panel = ref()
 const titles = {
+  fees: '租務簽約費用',
   get stamp() {
     return stamp.result.error ? '租約釐印費計算機' : '釐印費估算 · ' + money(stamp.result.total)
   },
@@ -198,6 +200,7 @@ useAndroidBack(sheet, close)
         {{ overview ? '返回清單' : '交接總覽' }}<ChevronRight :size="16" />
       </button>
       <button class="text-link" @click="show('stamp')"><Calculator :size="17" />釐印費</button>
+      <button class="text-link" @click="show('fees')">簽約費用</button>
       <div class="filters" role="group" aria-label="交接類型">
         <button :aria-pressed="!store.movingOut" @click="changeDirection(false)">入住</button>
         <button :aria-pressed="store.movingOut" @click="changeDirection(true)">遷出</button>
@@ -360,6 +363,7 @@ useAndroidBack(sheet, close)
         <p role="status">{{ copyStatus }}</p>
         <p class="select-all break-all muted">{{ homeUrl }}</p>
       </section>
+      <SigningFees v-if="sheet === 'fees'" @stamp="show('stamp')" />
       <StampCalculator v-if="sheet === 'stamp'" />
       <PeopleFields v-if="sheet === 'people'" @close="close" />
       <ResourcesPanel v-if="sheet === 'resources'" />
@@ -373,8 +377,8 @@ useAndroidBack(sheet, close)
       <CombinedMessage v-if="sheet === 'combined'" /><MessagePanel v-if="sheet === 'message'" />
       <template v-if="sheet === 'end'">
         <p>
-          釐印費資料、所有服務的核對狀態、相關人士和訊息草稿將全部清除，無法復原。已分享至 WhatsApp
-          的內容不受影響。
+          簽約費用、交接文件狀態、釐印費資料、所有服務的核對狀態、相關人士和訊息草稿將全部清除，無法復原。已分享至
+          WhatsApp 的內容不受影響。
         </p>
         <div class="actions">
           <button class="btn secondary" @click="close">取消</button
