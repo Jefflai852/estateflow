@@ -5,12 +5,14 @@ import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { validateModule } from './scripts/validate-module.js'
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  build: { outDir: mode === 'native' ? 'dist-native' : 'dist' },
   plugins: [
     { name: 'validate-estateflow-config', buildStart: () => validateModule() },
     vue(),
     tailwindcss(),
     VitePWA({
+      disable: mode === 'native',
       registerType: 'prompt',
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,svg}'],
@@ -40,4 +42,4 @@ export default defineConfig({
     }),
   ],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
-})
+}))

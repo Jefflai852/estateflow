@@ -6,6 +6,8 @@
 
 [手機運行與安裝指南](docs/mobile.md) · Android、iPhone、iPad、WebStorm 同一 Wi-Fi 預覽及 HTTPS 部署
 
+[Android APK 下載及安裝、iPhone 試裝與 TestFlight 說明](docs/native.md)
+
 ## 同一物業的四份清單
 
 - 港燈電力賬戶轉名保留電郵驗證及延後安排。
