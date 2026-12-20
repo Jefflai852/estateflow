@@ -1,3 +1,4 @@
+import { useFees } from './fees'
 import { computed, reactive, ref, watch, shallowRef, toRaw } from 'vue'
 import { defineStore } from 'pinia'
 import { services } from '@/modules/services'
@@ -201,7 +202,8 @@ function createSession(service) {
   }
 }
 export const useTransfer = defineStore('transfer', () => {
-  const stamp = useStamp()
+  const stamp = useStamp(),
+    fees = useFees()
   const selected = ref('hke')
   const sessions = reactive(
     Object.fromEntries(Object.keys(services).map((id) => [id, createSession(id)])),
@@ -249,6 +251,7 @@ export const useTransfer = defineStore('transfer', () => {
   function reset() {
     for (const session of Object.values(sessions)) session.reset()
     stamp.reset()
+    fees.reset()
     inbound.reset()
     outbound.reset()
     if (movingOut.value || selected.value === 'hkeNew') selected.value = 'hke'
@@ -276,6 +279,9 @@ export const useTransfer = defineStore('transfer', () => {
     setBill: (...args) => active.value.setBill(...args),
     started: computed(
       () =>
+        Object.keys(inbound.documents).length > 0 ||
+        Object.keys(outbound.documents).length > 0 ||
+        fees.started ||
         stamp.started ||
         Boolean(inbound.ids.length || inbound.draft || outbound.ids.length || outbound.draft) ||
         Object.values(sessions).some((s) => s.started),

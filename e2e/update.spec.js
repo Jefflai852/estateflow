@@ -24,7 +24,7 @@ test('AC-08 a new service worker waits without discarding the open checklist', a
   }
   const server = createServer(async (req, res) => {
     const file = req.url === '/' ? 'index.html' : req.url.slice(1)
-    if (!/^(assets\/)?[\w.-]+$/.test(file)) return res.writeHead(404).end()
+    if (!/^((assets|ocr)\/)?[\w.-]+$/.test(file)) return res.writeHead(404).end()
     try {
       const data = await readFile('dist/' + file)
       res.writeHead(200, {

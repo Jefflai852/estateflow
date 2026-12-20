@@ -1,4 +1,5 @@
 <script setup>
+import HandoverDocuments from './HandoverDocuments.vue'
 import { computed, ref } from 'vue'
 import QuickForm from './QuickForm.vue'
 import { ChevronRight } from '@lucide/vue'
@@ -123,6 +124,7 @@ function apply() {
         </div>
       </section>
     </template>
+    <HandoverDocuments />
   </div>
 </template>
 <style scoped>

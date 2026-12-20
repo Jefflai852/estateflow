@@ -14,6 +14,13 @@ defineEmits(['install', 'apple'])
       天。租期超過一年且全期月租固定、沒有免租期，才可選用月租。複本及對應本每份另計 5
       元。按「產生草稿」可獨立分享估算。
     </p>
+    <p>
+      「簽約費用」可連結釐印費，分開計算租客及業主款項。請按合約輸入金額。到「交接總覽」底部核對文件、預覽及列印當前交接摘要。
+    </p>
+    <p>
+      在姓名項目展開本機
+      OCR，經同意後只選裁剪好的單行姓名圖片。辨識結果可能有誤，請對照原件。人工確認姓名不符後可標記待補交。標記或收起工具會清除姓名和結果。
+    </p>
     <section v-if="!installed" class="stack rounded-xl bg-teal-50 p-4">
       <h3 class="font-semibold">加入主畫面</h3>
       <button class="btn secondary" @click="$emit('apple')">iPhone／iPad 安裝教學</button>

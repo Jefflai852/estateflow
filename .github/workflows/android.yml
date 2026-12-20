@@ -1,7 +1,7 @@
 name: Android APK
 on:
   push:
-    branches: [main, feat/android-app, feat/handover-v1.2, feat/stamp-v1.3]
+    branches: [main, feat/android-app, feat/handover-v1.2, feat/stamp-v1.3, feat/tenancy-v1.4]
   workflow_dispatch:
 permissions:
   contents: read

@@ -5,7 +5,8 @@ import { canRelay } from '@/core/messaging/compose'
 import { validDate } from '@/core/rules/evaluate'
 
 export function createBundle(sessions, options) {
-  const ids = ref([])
+  const ids = ref([]),
+    documents = ref({})
   const mode = ref('request'),
     recipient = ref('p2'),
     scope = ref([])
@@ -64,6 +65,7 @@ export function createBundle(sessions, options) {
     reviewed.value = false
   }
   function reset() {
+    documents.value = {}
     ids.value = []
     mode.value = 'request'
     recipient.value = 'p2'
@@ -74,6 +76,7 @@ export function createBundle(sessions, options) {
   }
   return reactive({
     ids,
+    documents,
     entries,
     tasks,
     ready,
