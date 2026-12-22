@@ -1,3 +1,4 @@
+import { useRental } from './rental'
 import { useFees } from './fees'
 import { computed, reactive, ref, watch, shallowRef, toRaw } from 'vue'
 import { defineStore } from 'pinia'
@@ -17,6 +18,7 @@ function createWork(service) {
     applicant: '',
     controller: '',
     arranged: false,
+    verifyAt: '',
     verification: 'pending',
     date: '',
     reading: '',
@@ -101,6 +103,7 @@ function createSession(service) {
   function resetVerification() {
     work.value.verification = 'pending'
     work.value.arranged = false
+    work.value.verifyAt = ''
   }
 
   function changeController(id) {
@@ -212,6 +215,14 @@ function createSession(service) {
 export const useTransfer = defineStore('transfer', () => {
   const stamp = useStamp(),
     fees = useFees()
+  const rental = useRental()
+  watch(
+    () => stamp.form.signed,
+    () => {
+      rental.stamped = ''
+    },
+    { flush: 'sync' },
+  )
   const selected = ref('hke')
   const sessions = reactive(
     Object.fromEntries(Object.keys(services).map((id) => [id, createSession(id)])),
@@ -259,6 +270,7 @@ export const useTransfer = defineStore('transfer', () => {
   }
   function reset() {
     for (const session of Object.values(sessions)) session.reset()
+    rental.reset()
     stamp.reset()
     fees.reset()
     inbound.reset()
@@ -290,6 +302,7 @@ export const useTransfer = defineStore('transfer', () => {
       () =>
         Object.keys(inbound.documents).length > 0 ||
         Object.keys(outbound.documents).length > 0 ||
+        rental.started ||
         fees.started ||
         stamp.started ||
         Boolean(inbound.ids.length || inbound.draft || outbound.ids.length || outbound.draft) ||
