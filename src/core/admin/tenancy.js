@@ -12,6 +12,29 @@ function boundary(start, months) {
   const next = Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + months + 1, 1)
   return iso(Math.min(first + (date.getUTCDate() - 1) * day, next))
 }
+function monthlyValue(raw) {
+  const amount = String(raw).trim()
+  if (!/^(?:\d{1,9}|\d{1,3}(?:,\d{3}){1,2})(?:\.\d{1,2})?$/.test(amount)) return ''
+  const digits = amount.replaceAll(',', '')
+  return Number(digits) > 0 ? digits : ''
+}
+
+// Reverse the same calendar rule used by termDates, including short months.
+export function rentalImport({ start, end, term, method, amount }) {
+  if (!validLeaseDate(start)) return null
+  let months = ''
+  if (term === 'fixed' && validLeaseDate(end) && end >= start) {
+    const a = new Date(start),
+      b = new Date(end)
+    const distance =
+      12 * (b.getUTCFullYear() - a.getUTCFullYear()) + b.getUTCMonth() - a.getUTCMonth()
+    for (const m of [distance, distance + 1]) {
+      if (m >= 1 && m <= 600 && offset(boundary(start, m), -1) === end) months = String(m)
+    }
+  }
+  const rent = term === 'fixed' && method === 'monthly' ? monthlyValue(amount) : ''
+  return { start, months, rent, from: '', to: '' }
+}
 export function termDates({ start, months, fixed, notice, free, early }) {
   if (!validLeaseDate(start)) return { error: '請填寫起租日（1990 至 2999 年）。' }
   if (![months, fixed, notice, free].every((v) => /^\d{1,5}$/.test(v)))
@@ -52,8 +75,8 @@ export function partialRent({ rent, from, to, basis }, start, term) {
     return { error: '請選擇同一曆月內的起迄日，跨月請分開計算。' }
   if (term.error || from < start || to > term.end)
     return { error: '請核對租期，計租日必須在租期內。' }
-  if (!/^\d{1,9}(?:\.\d{1,2})?$/.test(rent) || Number(rent) <= 0)
-    return { error: '請填寫正數月租，最多兩位小數。' }
+  const monthly = monthlyValue(rent)
+  if (!monthly) return { error: '請填寫正數月租，最多兩位小數。' }
   const count = term.paidFrom
     ? Math.max(0, days(from > term.paidFrom ? from : term.paidFrom, to) + 1)
     : 0
@@ -61,7 +84,7 @@ export function partialRent({ rent, from, to, basis }, start, term) {
   const actual = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate()
   const divisor = basis === 'annual' ? 365 : basis === 'thirty' ? 30 : actual
   const factor = basis === 'annual' ? 12 : 1
-  const cents = Math.round(Number(rent) * 100)
+  const cents = Math.round(Number(monthly) * 100)
   return { count, divisor, factor, amount: Math.round((cents * count * factor) / divisor) / 100 }
 }
 export function dueLabel(when, now) {

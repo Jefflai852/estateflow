@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { termDates, partialRent, hkTime, dueLabel } from '@/core/admin/tenancy'
+import { termDates, rentalImport, partialRent, hkTime, dueLabel } from '@/core/admin/tenancy'
 import { createPinia, setActivePinia } from 'pinia'
 import { useTransfer } from '@/stores/transfer'
 import { useRental } from '@/stores/rental'
@@ -48,4 +48,31 @@ it('checks HK local reminders, clears them on applicant change and resets docume
   s.reset()
   expect(r.checked).toEqual([])
   expect(s.started).toBe(false)
+})
+it('transfers only exact lease months and never uses total rent as a monthly figure', () => {
+  const form = {
+    start: '2028-02-29',
+    end: '2030-02-28',
+    term: 'fixed',
+    method: 'monthly',
+    amount: '15,000',
+  }
+  expect(rentalImport(form)).toEqual({
+    start: form.start,
+    months: '24',
+    rent: '15000',
+    from: '',
+    to: '',
+  })
+  expect(rentalImport({ ...form, method: 'total', end: '2030-02-27' })).toMatchObject({
+    months: '',
+    rent: '',
+  })
+  expect(rentalImport({ ...form, term: 'open' })).toMatchObject({ months: '', rent: '' })
+  expect(rentalImport({ ...form, start: '2028-01-31', end: '2028-02-29' }).months).toBe('1')
+  expect(rentalImport({ ...form, amount: '15,00' }).rent).toBe('')
+})
+it('accepts correctly grouped rents in monthly calculations', () => {
+  const form = { start: '2028-02-01', from: '2028-02-01', to: '2028-02-10', rent: '2,900.00' }
+  expect(partialRent(form, form.start, termDates({ ...lease, ...form })).amount).toBe(800)
 })

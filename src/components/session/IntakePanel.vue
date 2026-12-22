@@ -1,10 +1,18 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useTransfer } from '@/stores/transfer'
-import { fields, shared, normalize, valid, parseReplies, splitAddress } from '@/core/admin/intake'
+import {
+  fields,
+  shared,
+  normalize,
+  rowErrors,
+  parseReplies,
+  splitAddress,
+} from '@/core/admin/intake'
 import BillScan from './BillScan.vue'
 const store = useTransfer()
 const scanOpen = ref(false)
+let pasted = ''
 const source = ref('single'),
   input = ref(''),
   rows = ref([]),
@@ -19,6 +27,7 @@ const saved = computed(() =>
   Object.entries({ ...work.records, date: work.date, reading: work.reading }).filter(([, v]) => v),
 )
 const selected = computed(() => rows.value.filter((r) => r.selected))
+const errors = computed(() => rowErrors(rows.value))
 const eligible = computed(() =>
   Object.entries(store.available).filter(
     ([id]) =>
@@ -33,32 +42,46 @@ function add(key = 'zh', value = '') {
   rows.value.push(row)
   status.value = '已加入預覽，請核實後套用。'
 }
+function changeSource(event) {
+  const next = event.target.value
+  if (
+    rows.value.length &&
+    !window.confirm(
+      '更換對照表會清除預覽、手動修改及相片辨識結果。已貼上的原文會放回輸入框。繼續？',
+    )
+  ) {
+    event.target.value = source.value
+    return
+  }
+  input.value = [pasted, input.value].filter(Boolean).join('\n')
+  pasted = ''
+  source.value = next
+  rows.value = []
+  targets.value = []
+  status.value = ''
+}
 function preview() {
+  pasted = [pasted, input.value].filter(Boolean).join('\n')
   rows.value.push(...parseReplies(input.value, items.value))
   input.value = ''
   status.value = '請逐行確認配對，取消勾選可略過。'
 }
 function reset() {
+  pasted = ''
   rows.value = []
   targets.value = []
   input.value = ''
   status.value = ''
 }
 function apply() {
+  if (errors.value.size || input.value.trim()) return
   const values = {}
   for (const row of selected.value) {
     const v = normalize(row.key, row.value)
-    if (!valid(row.key, v)) {
-      status.value = '請檢查' + fields[row.key] + '格式或取消勾選。'
-      return
-    }
     if (row.key === 'note') {
       values.note = [values.note, row.question ? row.question + '：' + v : v]
         .filter(Boolean)
         .join('；')
-    } else if (Object.hasOwn(values, row.key)) {
-      status.value = '重複欄位：' + fields[row.key] + '，請只勾選一項。'
-      return
     } else values[row.key] = v
   }
   const common = Object.fromEntries(Object.entries(values).filter(([key]) => shared.includes(key)))
@@ -99,7 +122,7 @@ function apply() {
       </button>
     </div>
     <label
-      >編號對照<select v-model="source" @change="reset">
+      >編號對照<select :value="source" @change="changeSource">
         <option value="single">本服務追問表</option>
         <option value="bundle">合併追問表</option>
         <option value="none">自行配對</option>
@@ -110,6 +133,7 @@ function apply() {
       <li v-for="item in items" :key="item.question">{{ item.question }}</li>
     </ol>
     <p v-else class="muted">未有對照表，請核實自動建議欄位。</p>
+    <p class="muted">日期可填年/月/日或日/月/年，請核對預覽。重複編號須自行選擇。</p>
     <label
       >貼上 WhatsApp 回覆<textarea
         v-model="input"
@@ -135,18 +159,22 @@ function apply() {
       <div v-for="(row, i) in rows" :key="i" class="entry">
         <label class="check"
           ><input type="checkbox" v-model="row.selected" />{{ row.n ? row.n + '. ' : ''
-          }}{{ row.question || '套用此項' }} {{ row.issue }}</label
+          }}{{ row.question || '套用此項' }}</label
         >
+        <p v-if="row.issue" class="warn">{{ row.issue }}</p>
         <select v-model="row.key" :aria-label="'欄位 ' + (i + 1)">
           <option v-for="(label, key) in fields" :key="key" :value="key">{{ label }}</option>
         </select>
         <input
           v-model="row.value"
+          :aria-invalid="errors.has(row)"
+          :aria-describedby="errors.has(row) ? 'issue-' + i : undefined"
           maxlength="200"
           autocomplete="off"
           spellcheck="false"
           :aria-label="'資料 ' + (i + 1)"
         />
+        <p v-if="errors.has(row)" :id="'issue-' + i" class="warn">{{ errors.get(row) }}</p>
         <button
           v-if="row.key === 'address' && splitAddress(row.value)"
           class="text-link"
@@ -162,7 +190,17 @@ function apply() {
         >
       </template>
       <p v-else class="muted">在交接總覽為各服務設定相同申請人後，可共用聯絡資料、地址及日期。</p>
-      <button class="btn" :disabled="!selected.length" @click="apply">確認套用</button>
+      <p v-if="input.trim()" class="notice">仍有未配對的文字，請先按「預覽配對」或清除輸入。</p>
+      <p v-else-if="errors.size" class="notice" role="alert">
+        請先修正 {{ errors.size }} 項資料，或取消勾選。
+      </p>
+      <button
+        class="btn"
+        :disabled="!selected.length || errors.size > 0 || !!input.trim()"
+        @click="apply"
+      >
+        確認套用
+      </button>
       <button class="text-link" @click="reset">清空預覽</button>
     </template>
     <p role="status">{{ status }}</p>
@@ -175,6 +213,15 @@ function apply() {
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   border-top: 1px solid var(--line);
   padding-top: 10px;
+}
+.warn {
+  grid-column: 1/-1;
+  font-size: 14px;
+  border-left: 3px solid #cb8416;
+  padding-left: 8px;
+}
+.entry [aria-invalid='true'] {
+  border: 2px solid #cb8416;
 }
 .entry label,
 .entry button {

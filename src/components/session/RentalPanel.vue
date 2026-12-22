@@ -1,4 +1,5 @@
 <script setup>
+import { rentalImport } from '@/core/admin/tenancy'
 import { computed } from 'vue'
 import { useRental, documents } from '@/stores/rental'
 import { useStamp } from '@/stores/stamp'
@@ -16,19 +17,24 @@ const labels = {
   notice: '通知期（月）',
   free: '起租免租（日）',
 }
+const incoming = computed(() => rentalImport(stamp.form))
 function bring() {
-  const { start, amount, method, term } = stamp.form
-  if (f.value.start || f.value.rent)
-    if (!window.confirm('帶入會更新起租日及適用的月租，請重新核對租期。')) return
-  f.value.start = start
-  if (method === 'monthly' && term === 'fixed') f.value.rent = amount.replaceAll(',', '')
+  const next = incoming.value
+  if (!next) return
+  const summary = [
+    '起租日 ' + next.start,
+    next.months ? '租期 ' + next.months + ' 個月' : '未能對應完整月數，總租期會留空。',
+    next.rent ? '月租 HK$ ' + next.rent : '未有可用月租，月租會留空。',
+    '會清空計租起迄日。請核對原有死約、通知期及免租設定。是否帶入？',
+  ]
+  if (window.confirm(summary.join('\n'))) Object.assign(f.value, next)
 }
 </script>
 <template>
   <section class="stack admin-form">
     <div class="flex justify-between items-center">
       <strong>租期及解約安排</strong
-      ><button class="text-link" v-if="stamp.form.start" @click="bring">帶入釐印費資料</button>
+      ><button class="text-link" v-if="incoming" @click="bring">帶入釐印費資料</button>
     </div>
     <label>起租日<input type="date" v-model="f.start" min="1990-01-01" max="2999-12-31" /></label>
     <div class="pair">
@@ -41,7 +47,8 @@ function bring() {
       按起租日的每月對應日計算，當月無對應日就用下月 1
       日作分界。預設死約後才可通知，通知期按整個租約月估算，請以合約條款及送達規定為準。
     </p>
-    <p v-if="t.error" role="status">{{ t.error }}</p>
+    <p v-if="!f.months" role="status">請確認總租期。非整月租約須按實際終止日期另行核算。</p>
+    <p v-else-if="t.error" role="status">{{ t.error }}</p>
     <div v-else class="notice stack">
       <strong>租約到期 {{ t.end }} · {{ t.totalDays }} 天</strong>
       <span v-if="t.lockedUntil">死約至 {{ t.lockedUntil }}</span>
@@ -70,7 +77,8 @@ function bring() {
     <p class="muted">
       首尾兩日計入，扣除起租免租日。按所選公式計算，最後四捨五入至仙，跨月逐月計。
     </p>
-    <p v-if="r.error">{{ r.error }}</p>
+    <p v-if="!f.from && !f.to" class="muted">選擇計租起迄日後顯示金額。</p>
+    <p v-else-if="r.error">{{ r.error }}</p>
     <p v-else class="notice">
       應付租金 HK$ {{ r.amount.toFixed(2) }} · {{ f.rent }} × {{ r.factor }} ÷ {{ r.divisor }} ×
       {{ r.count }} 天
