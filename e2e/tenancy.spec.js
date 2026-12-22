@@ -79,3 +79,32 @@ test('print layout isolates the chosen move and excludes other screens', async (
   await page.getByRole('button', { name: '遷出', exact: true }).click()
   await expect(report).not.toContainText('已簽租約')
 })
+
+test('meter OCR keeps leading zeroes and waits for confirmation', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: '資料收集' }).click()
+  await page.getByText('賬單及錶讀數 OCR').click()
+  await page.getByLabel('相片欄位').selectOption('reading')
+  const image = await page.evaluate(() => {
+    const c = document.createElement('canvas')
+    c.width = 460
+    c.height = 110
+    const ctx = c.getContext('2d')
+    ctx.fillStyle = 'white'
+    ctx.fillRect(0, 0, 460, 110)
+    ctx.fillStyle = 'black'
+    ctx.font = 'bold 72px Arial'
+    ctx.fillText('001234', 90, 82)
+    return c.toDataURL().split(',')[1]
+  })
+  await page
+    .getByLabel('選擇賬單或錶面相片')
+    .setInputFiles({
+      name: 'meter.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from(image, 'base64'),
+    })
+  await page.getByText('辨識框內錶讀數').click()
+  await expect(page.getByLabel('資料 1')).toHaveValue('001234', { timeout: 15000 })
+  await expect(page.getByText('已收集 · 點選可修改或共用')).toHaveCount(0)
+})

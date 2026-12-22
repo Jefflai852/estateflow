@@ -223,3 +223,18 @@ progress::-moz-progress-bar {
 .update {
   justify-content: space-between;
 }
+.admin-form :is(input:not([type='checkbox']),select,textarea) {
+  display:block;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  min-height:44px;
+  padding:8px;
+  border:1px solid #91a6b5;
+  border-radius:8px;
+  font-size:16px;
+}
+.admin-form {overflow-wrap:anywhere}
+@media print {
+  .admin-form {display:none!important}
+}

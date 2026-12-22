@@ -316,13 +316,28 @@ test('reads a tilted name below clipped print on an envelope', async ({ page }) 
     ctx.fillText('LAM MING', 0, 0)
     return canvas.toDataURL('image/jpeg', 0.85).split(',')[1]
   })
-  await page
-    .getByLabel(/選擇相片/)
-    .setInputFiles({
-      name: 'sample.jpg',
-      mimeType: 'image/jpeg',
-      buffer: Buffer.from(image, 'base64'),
-    })
+  await page.getByLabel(/選擇相片/).setInputFiles({
+    name: 'sample.jpg',
+    mimeType: 'image/jpeg',
+    buffer: Buffer.from(image, 'base64'),
+  })
   await button(page, '辨識框內姓名').tap()
   await expect(page.getByText(/辨識結果/)).toContainText('LAM MING', { timeout: 12000 })
+})
+
+test('intake previews numbered replies and requires explicit confirmation', async ({ page }) => {
+  await page.goto('/')
+  await button(page, '資料收集').tap()
+  await page
+    .getByLabel('貼上 WhatsApp 回覆')
+    .fill('1. 陳大文\n2. 2028年2月29日\n3. 客戶@example.com')
+  await button(page, '預覽配對').tap()
+  await expect(page.getByLabel('資料 2')).toHaveValue('2028-02-29')
+  await fits(page)
+  page.once('dialog', (d) => d.accept())
+  await button(page, '確認套用').tap()
+  await expect(page.getByText('已套用，請返回清單核對。')).toBeVisible()
+  await button(page, '關閉').tap()
+  await button(page, '資料收集').tap()
+  await expect(page.getByText('中文姓名 · 陳大文')).toBeVisible()
 })

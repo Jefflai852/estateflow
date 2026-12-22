@@ -1,4 +1,7 @@
 <script setup>
+import { localWorker } from '@/core/ocr/worker'
+import { useTransfer } from '@/stores/transfer'
+const store = useTransfer()
 import { ref, computed, onBeforeUnmount, shallowRef } from 'vue'
 import { straighten } from '@/core/ocr/line'
 import { reading, combine } from '@/core/ocr/candidates'
@@ -87,20 +90,7 @@ async function read(crop) {
   try {
     const { createWorker, PSM } = await import('tesseract.js')
     if (current !== job) return
-    const path = new URL('/ocr/', location.href).href
-    // Language-load failures are reported via errorHandler even when
-    // Tesseract's startup promise stays pending.
-    active = await new Promise((resolve, reject) => {
-      createWorker(lang.value === 'eng' ? 'eng' : 'chi_sim', 1, {
-        workerPath: path + 'worker.min.js',
-        workerBlobURL: false,
-        corePath: path + 'tesseract-core-lstm.wasm.js',
-        langPath: path.slice(0, -1),
-        cacheMethod: 'none',
-        gzip: false,
-        errorHandler: reject,
-      }).then(resolve, reject)
-    })
+    active = await localWorker(createWorker, lang.value === 'eng' ? 'eng' : 'chi_sim')
     if (current !== job) return
     worker = active
     const corrected = straighten(crop)
@@ -170,6 +160,13 @@ async function read(crop) {
           maxlength="100"
           v-model="reference"
       /></label>
+      <button
+        v-if="store.work.records[lang === 'eng' ? 'en' : 'zh']"
+        class="text-link"
+        @click="reference = store.work.records[lang === 'eng' ? 'en' : 'zh']"
+      >
+        帶入已收集姓名
+      </button>
       <label
         >選擇相片（最多 15 MB）<input
           type="file"

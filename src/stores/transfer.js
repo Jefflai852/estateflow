@@ -12,6 +12,7 @@ import { composeContent } from '@/core/messaging/compose'
 function createWork(service) {
   return {
     service,
+    records: {},
     path: '',
     applicant: '',
     controller: '',
@@ -87,6 +88,7 @@ function createSession(service) {
       }
     }
     if (previous || id !== 'p1') {
+      data.records = {}
       data.date = ''
       data.reading = ''
       data.bill = {}
@@ -125,6 +127,35 @@ function createSession(service) {
     setStatus('date', value ? 'received' : 'missing')
   }
 
+  function receive(values) {
+    record(() => {
+      const data = work.value
+      const groups = {
+        zh: 'name',
+        en: 'name',
+        phone: 'contact',
+        email: 'contact',
+        billing: 'billing',
+      }
+      for (const [key, value] of Object.entries(values)) {
+        if (key === 'date') {
+          if (value !== data.date) changeDate(value)
+        } else if (key === 'reading') {
+          if (value === data.reading) continue
+          data.reading = value
+          if (data.items.reading) setStatus('reading', 'received')
+        } else {
+          if (data.records[key] === value) continue
+          data.records[key] = value
+          if (key === 'email' || key === 'time') resetVerification()
+          if (key === 'time' || key === 'note') continue
+          const id = groups[key] || 'account'
+          if (data.items[id]) setStatus(id, 'received')
+        }
+      }
+    })
+  }
+
   function reset() {
     work.value = createWork(service)
     mode.value = 'request'
@@ -136,6 +167,7 @@ function createSession(service) {
   return {
     work,
     result,
+    receive,
     started,
     followUp: (id, status, reason) =>
       record(() => {
@@ -211,6 +243,7 @@ export const useTransfer = defineStore('transfer', () => {
     const session = sessions[service]
     if (session.work.path === id || (id && !Object.hasOwn(services[service].paths, id))) return
     if (session.work.path) {
+      session.work.records = {}
       session.work.reading = ''
       session.work.bill = {}
       session.setStatus('billing', 'missing')

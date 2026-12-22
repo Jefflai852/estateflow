@@ -2,7 +2,11 @@
 import { onBeforeUnmount, onMounted, ref, watch, computed } from 'vue'
 import { RotateCw } from '@lucide/vue'
 import { initialBox, orientedSize, drawRegion, dragBox, clamp } from '@/core/ocr/crop'
-const props = defineProps({ file: { type: File, required: true }, busy: Boolean })
+const props = defineProps({
+  target: { type: String, default: '姓名' },
+  file: { type: File, required: true },
+  busy: Boolean,
+})
 const emit = defineEmits(['recognize', 'changed', 'invalid'])
 const full = { left: 0, right: 1, top: 0, bottom: 1 }
 const frameWidth = ref('100%')
@@ -93,7 +97,7 @@ function adjust(key, value) {
   <div class="stack crop">
     <p v-if="!ready" role="status">正在載入相片…</p>
     <div class="stack" v-show="ready">
-      <p>拖動框內移位，拉動角點調整大小。只框一行姓名，避免其他文字入框。</p>
+      <p>拖動框內移位，拉動角點調整大小。只框一行{{ target }}，避免其他文字入框。</p>
       <div class="frame" :style="{ width: frameWidth }">
         <canvas ref="photo" aria-label="原相片" />
         <div
@@ -138,8 +142,10 @@ function adjust(key, value) {
           ><input type="checkbox" v-model="enhance" :disabled="busy" />文字增強</label
         >
       </div>
-      <canvas ref="sample" class="sample" aria-label="交給 OCR 的姓名範圍" />
-      <button class="btn" :disabled="busy" @click="emit('recognize', sample)">辨識框內姓名</button>
+      <canvas ref="sample" class="sample" :aria-label="'交給 OCR 的' + target + '範圍'" />
+      <button class="btn" :disabled="busy" @click="emit('recognize', sample)">
+        辨識框內{{ target }}
+      </button>
     </div>
   </div>
 </template>
