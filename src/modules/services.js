@@ -52,22 +52,22 @@ export const services = {
   water: {
     utility: 'water',
     description:
-      '適用於一般住宅承接帳戶。獨立水錶分間單位、公司或非住宅申請請先參閱水務署指引。如未能聯絡前戶，請直接向水務署查詢。',
+      '一般住宅開戶先分清新住戶承接、首次供水或重新接駁。獨立水錶分間單位、公司或非住宅申請請先參閱水務署指引。如未能聯絡前戶，請直接向水務署查詢。',
     applyLabel: '水務署網上承接帳戶',
     applyPaths: ['online', 'closed'],
     label: '水務',
-    title: '水務署承接帳戶',
+    title: '水務署承接帳戶（開戶／轉名）',
     company: '水務署',
     billing: { 保證書及按金: ['已確認適用安排', '已確認不適用'] },
     checklist: water,
     messages: messagesFor(waterMessages),
-    question: '供水及前戶狀況',
+    question: '水務開戶或轉名方式',
     guide:
       'https://www.wsd.gov.hk/tc/customer-services/manage-account-and-water-bills/taking-up-or-closure-of-accounts/change-of-consumership/index.html',
     apply: 'https://www.esd.wsd.gov.hk/esd/aws/takeUp/init.do?pageFlag=1&USER_LANG=LANG_TC',
     paths: {
       online: {
-        label: '已有食水供應，個人網上申請',
+        label: '新住戶開戶 · 已供水，個人網上申請',
         hint: '網上承接限個人名義申請住宅用水或沖廁用水，請先確認資格。',
       },
       joint: {
@@ -76,12 +76,17 @@ export const services = {
         form: 'https://www.wsd.gov.hk/filemanager/tc/content_1665/wwo1145.pdf',
       },
       closed: {
-        label: '前戶已申請結束，水錶尚在',
+        label: '開戶 · 前戶已申請結束，水錶尚在',
         hint: '可用 WWO 1。已有食水供應的個人住宅或沖廁用戶亦可網上申請。',
         form: 'https://www.wsd.gov.hk/filemanager/tc/content_1285/WWO1%20C%20Rev%20202509.pdf',
       },
+      first: {
+        noMeter: true,
+        label: '首次開戶 · 未曾供水或裝錶',
+        hint: '請先向管理處或發展商確認是否已裝錶及供水，再向水務署確認首次申請途徑、文件及費用。已供水請改選承接。',
+      },
       removed: {
-        label: '無供水或水錶已拆除',
+        label: '重新接駁 · 曾供水，現已停水或拆錶',
         hint: '使用 WWO 542 申請供水，向水務署確認接駁及費用。',
         form: 'https://www.wsd.gov.hk/filemanager/tc/share/pdf/wwo542c.pdf',
       },

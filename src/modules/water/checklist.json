@@ -14,10 +14,10 @@
     "provider": "p1",
     "subject": "applicant",
     "required": true,
-    "zh": "承接生效日期",
+    "zh": "開戶或轉名日期",
     "en": "Effective date",
-    "hint": "確認承接日。如前戶仍有欠費，水務署或要求已蓋印花的租約、買賣合約等證明日期。",
-    "request": "希望承接水務帳戶的日期"
+    "hint": "確認希望開戶或轉名的日期。首次供水或重駁須另行核實實際供水日。如前戶仍有欠費，水務署或要求已蓋印花的租約、買賣合約等證明日期。",
+    "request": "希望水務開戶或轉名的日期"
   },
   {
     "id": "name",
@@ -61,6 +61,17 @@
     "hint": "確認前戶已申請結束帳戶且水錶尚未拆除，準備 WWO 1 或合適網上途徑。",
     "request": "前戶已申請結束帳戶及水錶仍在的情況",
     "path": "closed"
+  },
+  {
+    "id": "first",
+    "path": "first",
+    "provider": "p2",
+    "subject": "owner",
+    "required": true,
+    "zh": "首次供水及裝錶安排",
+    "en": "First supply and meter installation",
+    "hint": "請業主向管理處或發展商確認供水及裝錶進度，再向水務署核實申請人、所需文件和接駁安排。尚未確定途徑時請保留待核對。",
+    "request": "管理處或發展商確認的首次供水、裝錶進度及申請安排"
   },
   {
     "id": "removed",

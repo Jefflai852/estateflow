@@ -26,7 +26,15 @@ import { official } from '@/modules/hke/transfer'
     <p class="notice">
       {{ store.pathInfo?.hint || '請先在清單選擇申請情況，確認適用的辦理途徑。' }}
     </p>
-    <a class="jump" :href="store.config.guide" target="_blank" rel="noreferrer"
+    <a
+      v-if="store.pathInfo?.noMeter"
+      class="jump"
+      href="https://www.wsd.gov.hk/"
+      target="_blank"
+      rel="noreferrer"
+      >水務署首頁（查詢首次供水）<ArrowUpRight class="ml-auto" :size="18"
+    /></a>
+    <a v-else class="jump" :href="store.config.guide" target="_blank" rel="noreferrer"
       ><BookOpen :size="19" />{{ store.config.company }}申請指引<ArrowUpRight
         class="ml-auto"
         :size="18"

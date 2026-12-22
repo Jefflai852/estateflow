@@ -20,14 +20,19 @@ export function composeContent(work, mode, recipient, scope = [], result = evalu
   const { messages, paths } = services[work.service]
   const { rows, ready, scheduled } = result
   if (!Object.hasOwn(parties, recipient) || !Object.hasOwn(messages, mode)) return ''
-  const intro = messages[mode].intro
+  const intro =
+    work.service === 'water' && mode !== 'relay' && paths[work.path]
+      ? messages[mode].intro + '\n辦理方式：' + paths[work.path].label
+      : messages[mode].intro
   if (mode === 'handoff') {
     if (!ready || recipient !== 'p4') return ''
     return [
       intro,
       (services[work.service].outbound ? '原登記人：' : '申請人：') + parties[work.applicant].zh,
       rows.find((row) => row.id === 'date').zh + '：' + work.date,
-      ...(/^\d{1,10}(?:\.\d{1,4})?$/.test(work.reading) ? ['參考錶讀數：' + work.reading] : []),
+      ...(!paths?.[work.path]?.noMeter && /^\d{1,10}(?:\.\d{1,4})?$/.test(work.reading)
+        ? ['參考錶讀數：' + work.reading]
+        : []),
       ...Object.entries(work.bill).map(([key, value]) => key + '：' + value),
       '已核對：' +
         rows

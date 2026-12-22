@@ -17,7 +17,10 @@ function person(work, input) {
   store.sessionFor(work.service).changeApplicant(input.value)
 }
 function route(work, input) {
-  if (work.path && !window.confirm('變更情況會重設相關核對、賬單及讀數，繼續？')) {
+  if (
+    (work.path || (work.reading && services[work.service].paths[input.value]?.noMeter)) &&
+    !window.confirm('變更情況會重設相關核對、收集資料、賬單及讀數，繼續？')
+  ) {
     input.value = work.path
     return
   }

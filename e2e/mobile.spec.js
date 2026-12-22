@@ -408,3 +408,29 @@ test('importing a total-rent lease does not reuse a previous monthly amount', as
   await expect(page.getByLabel('總租期（月）')).toHaveValue('12')
   await expect(page.getByText(/租約到期 2029-02-28/)).toBeVisible()
 })
+
+test('water opening routes distinguish first supply from takeover and reconnection', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 650 })
+  await button(page, '水務').tap()
+  await fits(page)
+  await page.getByRole('button', { name: /首次開戶/ }).tap()
+  await expect(page.locator('#row-first')).toBeVisible()
+  await button(page, '水務資源').tap()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByRole('link', { name: /首次供水/ })).toHaveAttribute(
+    'href',
+    'https://www.wsd.gov.hk/',
+  )
+  await expect(dialog.getByRole('link', { name: /PDF|網上承接/ })).toHaveCount(0)
+  await button(page, '關閉').tap()
+  await page.locator('.situation select').selectOption('online')
+  await expect(page.locator('#row-first')).toHaveCount(0)
+  await button(page, '水務資源').tap()
+  await expect(dialog.getByRole('link', { name: /網上承接/ })).toHaveAttribute('href', /takeUp/)
+  await button(page, '關閉').tap()
+  await page.locator('.situation select').selectOption('removed')
+  await button(page, '水務資源').tap()
+  await expect(dialog.getByRole('link', { name: /PDF/ })).toHaveAttribute('href', /wwo542c/)
+})

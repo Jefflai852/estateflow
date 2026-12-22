@@ -8,7 +8,12 @@ export function questions(work, row, combined = false) {
       address: ['通訊地址是否已確認'],
       billing: ['賬單語文（中文／英文）', '收取方式（電子／郵寄）', '是否需要自動轉賬'],
     },
-    water: { account: ['供水地址是否已確認', '水錶編號是否已核實（如有）', '前戶處理情況'] },
+    water: {
+      account:
+        work.path === 'first' || work.path === 'removed'
+          ? ['供水地址是否已確認']
+          : ['供水地址是否已確認', '水錶編號是否已核實（如有）', '前戶處理情況'],
+    },
     gas: { account: ['用氣地址是否已確認', '現時是否已接駁煤氣'] },
     clp: { account: ['供電地址是否已確認', '電錶及現時登記狀況'] },
   }

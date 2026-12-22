@@ -144,7 +144,7 @@ function createSession(service) {
         if (key === 'date') {
           if (value !== data.date) changeDate(value)
         } else if (key === 'reading') {
-          if (value === data.reading) continue
+          if (services[service].paths?.[data.path]?.noMeter || value === data.reading) continue
           data.reading = value
           if (data.items.reading) setStatus('reading', 'received')
         } else {
@@ -199,6 +199,7 @@ function createSession(service) {
       }),
     changeReading: (value) =>
       record(() => {
+        if (services[service].paths?.[work.value.path]?.noMeter) return
         work.value.reading = value
         if (work.value.items.reading) setStatus('reading', value ? 'received' : 'missing')
       }),
@@ -259,6 +260,7 @@ export const useTransfer = defineStore('transfer', () => {
       session.work.bill = {}
       session.setStatus('billing', 'missing')
     }
+    if (services[service].paths?.[id]?.noMeter) session.work.reading = ''
     session.work.path = id
     session.scope = []
     for (const row of services[service].checklist) {

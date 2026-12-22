@@ -93,6 +93,19 @@ async function openItem(id, row) {
     panel.value.expand(row)
   }
 }
+function choosePath(id, input) {
+  const work = store.work
+  if (
+    ((work.path &&
+      (work.reading || Object.keys(work.records).length || Object.keys(work.bill).length)) ||
+      (store.config.paths[id]?.noMeter && work.reading)) &&
+    !window.confirm('轉換辦理方式會重設相關核對、收集資料、讀數及賬單。繼續？')
+  ) {
+    if (input) input.value = work.path
+    return
+  }
+  store.choose(id)
+}
 function switchService(id) {
   overview.value = false
   window.scrollTo(0, 0)
@@ -251,6 +264,22 @@ useAndroidBack(sheet, close)
           {{ store.work.service === 'hke' ? '新開戶' : '一般轉名' }}
         </button>
       </div>
+      <section v-if="store.work.service === 'water' && !store.work.path" class="panel p-3 my-2">
+        <strong>水務開戶／轉名</strong>
+        <p class="muted mb-2">
+          先確認單位有沒有供水和水錶。新租客入住已有供水的單位，可按情況辦理承接。
+        </p>
+        <div class="grid gap-2 sm:grid-cols-2">
+          <button
+            v-for="(path, id) in store.config.paths"
+            :key="id"
+            class="btn secondary text-sm"
+            @click="choosePath(id)"
+          >
+            {{ path.label }}
+          </button>
+        </div>
+      </section>
       <div class="workspace">
         <aside class="summary" aria-label="交接概覽">
           <section class="hero">
@@ -276,7 +305,7 @@ useAndroidBack(sheet, close)
               <select
                 ref="situation"
                 :value="store.work.path"
-                @change="store.choose($event.target.value)"
+                @change="choosePath($event.target.value, $event.target)"
               >
                 <option value="">請選擇申請情況</option>
                 <option v-for="(option, id) in store.config.paths" :key="id" :value="id">

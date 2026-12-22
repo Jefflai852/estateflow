@@ -27,7 +27,13 @@ const saved = computed(() =>
   Object.entries({ ...work.records, date: work.date, reading: work.reading }).filter(([, v]) => v),
 )
 const selected = computed(() => rows.value.filter((r) => r.selected))
-const errors = computed(() => rowErrors(rows.value))
+const errors = computed(() => {
+  const issues = rowErrors(rows.value)
+  if (store.pathInfo?.noMeter)
+    for (const row of selected.value)
+      if (row.key === 'reading') issues.set(row, '首次供水未裝錶，請取消勾選讀數。')
+  return issues
+})
 const eligible = computed(() =>
   Object.entries(store.available).filter(
     ([id]) =>

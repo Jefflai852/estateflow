@@ -48,6 +48,13 @@ export function evaluate(work) {
       const subject = config.subject === 'owner' ? 'p2' : work.applicant
       return {
         ...config,
+        ...(paths?.[work.path]?.noMeter && config.id === 'account'
+          ? {
+              zh: '首次供水地址',
+              hint: '確認屋苑、座數、樓層和單位，未裝錶毋須提供讀數。',
+              request: '供水地址是否已確認',
+            }
+          : {}),
         reason: item.reason,
         subject,
         status,

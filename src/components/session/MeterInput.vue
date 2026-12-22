@@ -10,7 +10,10 @@ function update(input) {
 }
 </script>
 <template>
-  <label
+  <span class="muted" v-if="services[service].paths?.[session.work.path]?.noMeter"
+    >未裝錶，毋須提供讀數。</span
+  >
+  <label v-else
     >{{ label }}讀數（選填）<input
       type="text"
       inputmode="decimal"
