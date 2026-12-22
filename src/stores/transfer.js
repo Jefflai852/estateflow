@@ -6,7 +6,7 @@ import { canBatch } from '@/core/rules/batch'
 import { evaluate } from '@/core/rules/evaluate'
 import { useStamp } from './stamp'
 import { createBundle } from './bundle'
-import { messageText, newDraft, updateAnswer } from '@/core/messaging/reply'
+import { createMessageDraft } from './messageDraft'
 import { composeContent } from '@/core/messaging/compose'
 
 function createWork(service) {
@@ -32,29 +32,19 @@ function createSession(service) {
   const mode = ref('request')
   const recipient = ref('p2')
   const scope = ref([])
-  const draft = ref(null)
-  const reviewed = ref(false)
-  const stale = ref(false)
   const started = ref(false)
-  function fillAnswer(index, value) {
-    if (stale.value || !draft.value?.form) return
-    updateAnswer(draft.value, index, value)
-    reviewed.value = false
-  }
   const content = computed(() =>
     composeContent(work.value, mode.value, recipient.value, scope.value, result.value),
   )
-  const proposed = computed(() => messageText(content.value))
-  const canShare = computed(() =>
-    Boolean(draft.value?.text.trim() && proposed.value && !stale.value && reviewed.value),
-  )
+  const message = createMessageDraft(content, () => {
+    started.value = true
+  })
 
   watch(
     [work, mode, recipient, scope],
     () => {
       started.value = true
-      reviewed.value = false
-      if (draft.value) stale.value = true
+      message.invalidate()
     },
     { deep: true, flush: 'sync' },
   )
@@ -116,19 +106,6 @@ function createSession(service) {
     resetVerification()
   }
 
-  function generate(overwrite = false) {
-    if (!proposed.value || (draft.value?.edited && !overwrite)) return
-    draft.value = newDraft(content.value)
-    started.value = true
-    stale.value = false
-    reviewed.value = false
-  }
-
-  function edit(text) {
-    draft.value = { text, edited: true }
-    reviewed.value = false
-  }
-
   function setStatus(id, status) {
     const item = work.value.items[id]
     if (id === 'contact' && item.status !== status && status !== 'checked') resetVerification()
@@ -153,9 +130,7 @@ function createSession(service) {
     mode.value = 'request'
     recipient.value = 'p2'
     scope.value = []
-    draft.value = null
-    reviewed.value = false
-    stale.value = false
+    message.reset()
     started.value = false
   }
   return {
@@ -198,14 +173,7 @@ function createSession(service) {
     mode,
     recipient,
     scope,
-    draft,
-    reviewed,
-    stale,
-    proposed,
-    canShare,
-    fillAnswer,
-    generate,
-    edit,
+    ...message.fields,
     reset,
   }
 }

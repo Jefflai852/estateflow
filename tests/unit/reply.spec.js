@@ -58,3 +58,20 @@ it('verification asks for a time without requesting any code', () => {
   expect(store.draft.form.items.map((x) => x.question)).toEqual(['方便查收電郵的時段'])
   expect(store.draft.text).toContain('請勿傳送')
 })
+
+it('keeps service and bundle answers, approval and reset independent', () => {
+  const bundle = store.bundle
+  bundle.toggle('hke')
+  store.generate()
+  bundle.generate()
+  store.reviewed = true
+  bundle.reviewed = true
+  expect(bundle.canShare).toBe(true)
+  bundle.fillAnswer(0, '合併追問')
+  expect(bundle.canShare).toBe(false)
+  expect(store.canShare).toBe(true)
+  expect(store.draft.text).not.toContain('合併追問')
+  bundle.reset()
+  expect(bundle.draft).toBeNull()
+  expect(store.canShare).toBe(true)
+})
