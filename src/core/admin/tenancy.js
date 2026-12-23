@@ -12,15 +12,8 @@ function boundary(start, months) {
   const next = Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + months + 1, 1)
   return iso(Math.min(first + (date.getUTCDate() - 1) * day, next))
 }
-function monthlyValue(raw) {
-  const amount = String(raw).trim()
-  if (!/^(?:\d{1,9}|\d{1,3}(?:,\d{3}){1,2})(?:\.\d{1,2})?$/.test(amount)) return ''
-  const digits = amount.replaceAll(',', '')
-  return Number(digits) > 0 ? digits : ''
-}
-
 // Reverse the same calendar rule used by termDates, including short months.
-export function rentalImport({ start, end, term, method, amount }) {
+export function rentalImport({ start, end, term }) {
   if (!validLeaseDate(start)) return null
   let months = ''
   if (term === 'fixed' && validLeaseDate(end) && end >= start) {
@@ -32,8 +25,7 @@ export function rentalImport({ start, end, term, method, amount }) {
       if (m >= 1 && m <= 600 && offset(boundary(start, m), -1) === end) months = String(m)
     }
   }
-  const rent = term === 'fixed' && method === 'monthly' ? monthlyValue(amount) : ''
-  return { start, months, rent, from: '', to: '' }
+  return { start, months }
 }
 export function termDates({ start, months, fixed, notice, free, early }) {
   if (!validLeaseDate(start)) return { error: '請填寫起租日（1990 至 2999 年）。' }
@@ -64,29 +56,6 @@ export function termDates({ start, months, fixed, notice, free, early }) {
   }
 }
 
-// One calendar month per calculation, inclusive of both end dates.
-export function partialRent({ rent, from, to, basis }, start, term) {
-  if (
-    !validLeaseDate(from) ||
-    !validLeaseDate(to) ||
-    from > to ||
-    from.slice(0, 7) !== to.slice(0, 7)
-  )
-    return { error: '請選擇同一曆月內的起迄日，跨月請分開計算。' }
-  if (term.error || from < start || to > term.end)
-    return { error: '請核對租期，計租日必須在租期內。' }
-  const monthly = monthlyValue(rent)
-  if (!monthly) return { error: '請填寫正數月租，最多兩位小數。' }
-  const count = term.paidFrom
-    ? Math.max(0, days(from > term.paidFrom ? from : term.paidFrom, to) + 1)
-    : 0
-  const d = new Date(from)
-  const actual = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate()
-  const divisor = basis === 'annual' ? 365 : basis === 'thirty' ? 30 : actual
-  const factor = basis === 'annual' ? 12 : 1
-  const cents = Math.round(Number(monthly) * 100)
-  return { count, divisor, factor, amount: Math.round((cents * count * factor) / divisor) / 100 }
-}
 export function dueLabel(when, now) {
   if (when.length > 10 && when <= now) return '已到驗證時間'
   const diff = days(now.slice(0, 10), when.slice(0, 10))

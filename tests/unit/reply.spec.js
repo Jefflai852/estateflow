@@ -75,3 +75,19 @@ it('keeps service and bundle answers, approval and reset independent', () => {
   expect(bundle.draft).toBeNull()
   expect(store.canShare).toBe(true)
 })
+
+it('keeps answers and requires another review when switching formats', () => {
+  store.generate()
+  store.fillAnswer(0, '確認')
+  store.reviewed = true
+  store.formatDraft(true)
+  expect(store.canShare).toBe(false)
+  expect(store.draft.text).toContain('：確認')
+  expect(store.draft.text).not.toContain('＿＿＿')
+  expect(store.draft.text).toContain('驗證碼')
+  store.formatDraft(false)
+  expect(store.draft.text).toContain('｜確認')
+  store.recipient = 'p1'
+  store.formatDraft(true)
+  expect(store.draft.text).toContain('｜確認')
+})

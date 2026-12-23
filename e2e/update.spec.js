@@ -43,6 +43,7 @@ test('AC-08 a new service worker waits without discarding the open checklist', a
       await navigator.serviceWorker.ready
     })
     await page.reload()
+    await page.getByRole('button', { name: '直接核對' }).click()
     await page.getByRole('button', { name: '核對通訊地址' }).click()
     revision++
     await page.evaluate(async () => {

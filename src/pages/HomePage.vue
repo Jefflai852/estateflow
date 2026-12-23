@@ -1,4 +1,8 @@
 <script setup>
+import { services as allServices } from '@/modules/services'
+import AdminWorkbench from '@/components/session/AdminWorkbench.vue'
+import ServicePicker from '@/components/session/ServicePicker.vue'
+import { useRental, documents } from '@/stores/rental'
 import AdminReminders from '@/components/session/AdminReminders.vue'
 import RentalPanel from '@/components/session/RentalPanel.vue'
 import IntakePanel from '@/components/session/IntakePanel.vue'
@@ -43,6 +47,44 @@ import { native, useAndroidBack } from '@/composables/useNative'
 import { useInstall } from '@/composables/useInstall'
 import { useDialogViewport } from '@/composables/useDialogViewport'
 
+const theme = ref()
+const rental = useRental()
+const page = ref('home')
+const guided = ref(false)
+function navigate(name) {
+  page.value = name
+  window.scrollTo(0, 0)
+}
+function start(out) {
+  store.direction(out)
+  guided.value = true
+  navigate('picker')
+}
+function step(i) {
+  const b = store.bundle
+  if (i === 0) return navigate('picker')
+  if (!b.ids.length) return
+  if (i === 3) return combined()
+  const id = i === 2 ? b.entries.find((e) => !e.result.ready)?.work.service : b.ids[0]
+  switchService(id || b.ids[0])
+  overview.value = i === 1
+}
+function back() {
+  if (page.value === 'home') return false
+  if (page.value === 'work' && guided.value && !overview.value) step(1)
+  else navigate('home')
+  return true
+}
+function changeTarget(input) {
+  if (window.confirm('切換服務將清除未套用的內容和相片，已套用資料會保留。繼續？'))
+    store.select(input.value)
+  else input.value = store.work.service
+}
+function fromDesk(id, row) {
+  guided.value = false
+  openItem(id, row)
+}
+
 const { prompt, installed, install } = useInstall()
 const appleMobile =
   /iPhone|iPad|iPod/.test(navigator.userAgent) ||
@@ -68,9 +110,14 @@ const icons = { hke: Zap, clp: PlugZap, water: Droplets, gas: Flame }
 const situation = ref()
 const overview = ref(false)
 const tabs = computed(() =>
-  Object.fromEntries(Object.entries(store.available).filter(([id]) => id !== 'hkeNew')),
+  Object.fromEntries(
+    Object.entries(store.available).filter(([id]) =>
+      guided.value ? store.bundle.ids.includes(id) : id !== 'hkeNew',
+    ),
+  ),
 )
 function changeDirection(out) {
+  guided.value = false
   store.direction(out)
   overview.value = true
 }
@@ -107,6 +154,7 @@ function choosePath(id, input) {
   store.choose(id)
 }
 function switchService(id) {
+  page.value = 'work'
   overview.value = false
   window.scrollTo(0, 0)
   if (id === store.work.service) return
@@ -124,6 +172,8 @@ const sheet = ref('')
 const dialog = ref()
 const panel = ref()
 const titles = {
+  docs: '租約文件核對',
+  scan: '相片辨識',
   rental: '租務行政',
   intake: '資料收集',
   fees: '租務簽約費用',
@@ -156,6 +206,8 @@ function end() {
   panel.value?.reset()
   overview.value = false
   store.reset()
+  guided.value = false
+  navigate('home')
   window.scrollTo(0, 0)
 }
 function jump(target) {
@@ -191,7 +243,7 @@ function message(mode) {
   show('message')
 }
 useDialogViewport(dialog, sheet)
-useAndroidBack(sheet, close)
+useAndroidBack(sheet, close, back)
 </script>
 
 <template>
@@ -199,7 +251,7 @@ useAndroidBack(sheet, close)
     <div class="shell topbar">
       <div class="brand"><img src="/estateflow.svg" alt="" width="36" height="36" />EstateFlow</div>
       <span class="brand-sub">香港地產行政助手</span>
-      <ThemeSwitch />
+      <ThemeSwitch ref="theme" />
       <button class="plain" @click="show('guide')"><BookOpen :size="18" />使用指南</button>
       <button class="btn secondary end" @click="show('end')"><LogOut :size="17" />結束工作</button>
     </div>
@@ -213,140 +265,188 @@ useAndroidBack(sheet, close)
     >
       <SquarePlus :size="19" /> 加入 iPhone／iPad 主畫面
     </button>
-    <div class="flex flex-wrap gap-1 justify-between items-center mt-3">
-      <button class="text-link" @click="overview = !overview">
-        {{ overview ? '返回清單' : '交接總覽' }}<ChevronRight :size="16" />
-      </button>
-      <button class="text-link" @click="show('intake')">資料收集</button>
-      <button class="text-link" @click="show('rental')">租務行政</button>
-      <button class="text-link" @click="show('stamp')"><Calculator :size="17" />釐印費</button>
-      <button class="text-link" @click="show('fees')">簽約費用</button>
-      <div class="filters" role="group" aria-label="交接類型">
-        <button :aria-pressed="!store.movingOut" @click="changeDirection(false)">入住</button>
-        <button :aria-pressed="store.movingOut" @click="changeDirection(true)">遷出</button>
-      </div>
-    </div>
     <AdminReminders
       @open="
         (id) => {
-          if (id) switchService(id)
+          if (id) fromDesk(id)
           show('rental')
         }
       "
     />
-    <OverviewPanel :key="String(store.movingOut)" v-if="overview" @open="openItem" />
-    <template v-else
-      ><nav aria-label="公用服務" class="services">
+    <AdminWorkbench
+      v-if="['home', 'progress', 'settings'].includes(page)"
+      :page="page"
+      @page="navigate"
+      @start="start"
+      @appearance="theme.cycle()"
+      @open="fromDesk"
+      @tool="show"
+    />
+    <template v-else>
+      <div class="flex gap-3 items-center justify-between">
+        <button class="text-link" @click="navigate('home')">‹ 工作台</button>
+        <button class="text-link" @click="navigate('progress')">
+          工作進度 <ChevronRight :size="15" />
+        </button>
+      </div>
+      <nav v-if="guided" class="steps" aria-label="辦理步驟">
         <button
-          v-for="(service, id) in tabs"
-          :key="id"
-          :aria-pressed="
-            id === store.work.service || (id === 'hke' && store.work.service === 'hkeNew')
-          "
-          @click="switchService(id)"
+          v-for="(label, i) in ['選服務', '填資料', '核對', '交接']"
+          :key="label"
+          :disabled="i > 0 && !store.bundle.ids.length"
+          :aria-current="i === (page === 'picker' ? 0 : overview ? 1 : 2) ? 'step' : undefined"
+          @click="step(i)"
         >
-          <component :is="icons[service.base || id]" :size="19" />{{ service.label }}
+          {{ i + 1 }} {{ label }}
         </button>
       </nav>
-      <div
-        class="flex justify-between items-center my-2"
-        v-if="['hke', 'hkeNew'].includes(store.work.service)"
-      >
-        <span class="muted">{{
-          store.work.service === 'hke'
-            ? '供電裝置或負荷改動、停電逾四個月？'
-            : '供電中或停電不逾四個月，裝置及負荷不變？'
-        }}</span>
-        <button
-          class="text-link shrink-0"
-          @click="switchService(store.work.service === 'hke' ? 'hkeNew' : 'hke')"
-        >
-          {{ store.work.service === 'hke' ? '新開戶' : '一般轉名' }}
-        </button>
-      </div>
-      <section v-if="store.work.service === 'water' && !store.work.path" class="panel p-3 my-2">
-        <strong>水務開戶／轉名</strong>
-        <p class="muted mb-2">
-          先確認單位有沒有供水和水錶。新租客入住已有供水的單位，可按情況辦理承接。
-        </p>
-        <div class="grid gap-2 sm:grid-cols-2">
-          <button
-            v-for="(path, id) in store.config.paths"
-            :key="id"
-            class="btn secondary text-sm"
-            @click="choosePath(id)"
-          >
-            {{ path.label }}
+      <ServicePicker v-if="page === 'picker'" @continue="step(1)" />
+      <template v-else>
+        <div class="flex flex-wrap gap-1 justify-between items-center mt-3">
+          <button v-if="!guided" class="text-link" @click="overview = !overview">
+            {{ overview ? '返回清單' : '交接總覽' }}<ChevronRight :size="16" />
           </button>
-        </div>
-      </section>
-      <div class="workspace">
-        <aside class="summary" aria-label="交接概覽">
-          <section class="hero">
-            <h1>
-              <span class="bolt"
-                ><component :is="icons[store.config.base || store.work.service]" :size="23" /></span
-              >{{ store.config.title }}
-            </h1>
-            <div class="progress-copy" aria-live="polite">
-              <span>{{ result.ready ? '準備完成' : '核對進度' }}</span>
-              <strong
-                >{{ result.count }} <span>/ {{ result.total }} 項</span></strong
-              >
-            </div>
-            <progress aria-label="核對進度" :max="result.total" :value="result.count"></progress>
-            <button class="next" @click="next">
-              <span>下一步</span>{{ result.next }}<ArrowRight :size="16" />
+          <button class="text-link" @click="show('intake')">資料收集</button>
+          <template v-if="!guided">
+            <button class="text-link" @click="show('rental')">租務行政</button>
+            <button class="text-link" @click="show('stamp')">
+              <Calculator :size="17" />釐印費
             </button>
-          </section>
-          <section v-if="store.config.paths" class="panel situation">
-            <label
-              >{{ store.config.question }}
-              <select
-                ref="situation"
-                :value="store.work.path"
-                @change="choosePath($event.target.value, $event.target)"
-              >
-                <option value="">請選擇申請情況</option>
-                <option v-for="(option, id) in store.config.paths" :key="id" :value="id">
-                  {{ option.label }}
-                </option>
-              </select>
-            </label>
-            <p aria-live="polite">
-              {{
-                store.pathInfo?.hint ||
-                store.config.timing ||
-                '選擇後會顯示適用的核對項目。如不確定，請先查閱官方資源。'
-              }}
-            </p>
-          </section>
-          <button class="panel people" @click="show('people')">
-            <UsersRound :size="21" class="text-primary" />
-            <strong>相關人士</strong>
-            <span class="roles"
-              >{{ store.movingOut ? '原登記人' : '申請人'
-              }}<span>{{ parties[store.work.applicant]?.zh || '未確認' }}</span>
-              <span v-if="store.config.messages.verification" class="controller"
-                >電郵控制者<span>{{ parties[store.work.controller]?.zh || '未確認' }}</span></span
-              >
-            </span>
-            <span class="action ml-auto">設定 <ChevronRight :size="17" /></span>
-          </button>
-        </aside>
-        <ChecklistPanel
-          :key="store.work.service + store.work.path"
-          ref="panel"
-          @message="message"
-          @people="show('people')"
+            <button class="text-link" @click="show('fees')">簽約費用</button>
+            <div class="filters" role="group" aria-label="交接類型">
+              <button :aria-pressed="!store.movingOut" @click="changeDirection(false)">入住</button>
+              <button :aria-pressed="store.movingOut" @click="changeDirection(true)">遷出</button>
+            </div>
+          </template>
+        </div>
+        <OverviewPanel
+          :guided="guided"
+          :key="String(store.movingOut)"
+          v-if="overview"
+          @open="openItem"
         />
-      </div>
+        <template v-else
+          ><nav aria-label="公用服務" class="services">
+            <button
+              v-for="(service, id) in tabs"
+              :key="id"
+              :aria-pressed="
+                id === store.work.service || (id === 'hke' && store.work.service === 'hkeNew')
+              "
+              @click="switchService(id)"
+            >
+              <component :is="icons[service.base || id]" :size="19" />{{ service.label }}
+            </button>
+          </nav>
+          <div
+            class="flex justify-between items-center my-2"
+            v-if="!guided && ['hke', 'hkeNew'].includes(store.work.service)"
+          >
+            <span class="muted">{{
+              store.work.service === 'hke'
+                ? '供電裝置或負荷改動、停電逾四個月？'
+                : '供電中或停電不逾四個月，裝置及負荷不變？'
+            }}</span>
+            <button
+              class="text-link shrink-0"
+              @click="switchService(store.work.service === 'hke' ? 'hkeNew' : 'hke')"
+            >
+              {{ store.work.service === 'hke' ? '新開戶' : '一般轉名' }}
+            </button>
+          </div>
+          <section v-if="store.work.service === 'water' && !store.work.path" class="panel p-3 my-2">
+            <strong>水務開戶／轉名</strong>
+            <p class="muted mb-2">
+              先確認單位有沒有供水和水錶。新租客入住已有供水的單位，可按情況辦理承接。
+            </p>
+            <div class="grid gap-2 sm:grid-cols-2">
+              <button
+                v-for="(path, id) in store.config.paths"
+                :key="id"
+                class="btn secondary text-sm"
+                @click="choosePath(id)"
+              >
+                {{ path.label }}
+              </button>
+            </div>
+          </section>
+          <div class="workspace">
+            <aside class="summary" aria-label="交接概覽">
+              <section class="hero">
+                <h1>
+                  <span class="bolt"
+                    ><component
+                      :is="icons[store.config.base || store.work.service]"
+                      :size="23" /></span
+                  >{{ store.config.title }}
+                </h1>
+                <div class="progress-copy" aria-live="polite">
+                  <span>{{ result.ready ? '準備完成' : '核對進度' }}</span>
+                  <strong
+                    >{{ result.count }} <span>/ {{ result.total }} 項</span></strong
+                  >
+                </div>
+                <progress
+                  aria-label="核對進度"
+                  :max="result.total"
+                  :value="result.count"
+                ></progress>
+                <button class="next" @click="next">
+                  <span>下一步</span>{{ result.next }}<ArrowRight :size="16" />
+                </button>
+              </section>
+              <section v-if="store.config.paths" class="panel situation">
+                <label
+                  >{{ store.config.question }}
+                  <select
+                    ref="situation"
+                    :value="store.work.path"
+                    @change="choosePath($event.target.value, $event.target)"
+                  >
+                    <option value="">請選擇申請情況</option>
+                    <option v-for="(option, id) in store.config.paths" :key="id" :value="id">
+                      {{ option.label }}
+                    </option>
+                  </select>
+                </label>
+                <p aria-live="polite">
+                  {{
+                    store.pathInfo?.hint ||
+                    store.config.timing ||
+                    '選擇後會顯示適用的核對項目。如不確定，請先查閱官方資源。'
+                  }}
+                </p>
+              </section>
+              <button class="panel people" @click="show('people')">
+                <UsersRound :size="21" class="text-primary" />
+                <strong>相關人士</strong>
+                <span class="roles"
+                  >{{ store.movingOut ? '原登記人' : '申請人'
+                  }}<span>{{ parties[store.work.applicant]?.zh || '未確認' }}</span>
+                  <span v-if="store.config.messages.verification" class="controller"
+                    >電郵控制者<span>{{
+                      parties[store.work.controller]?.zh || '未確認'
+                    }}</span></span
+                  >
+                </span>
+                <span class="action ml-auto">設定 <ChevronRight :size="17" /></span>
+              </button>
+            </aside>
+            <ChecklistPanel
+              :key="store.work.service + store.work.path"
+              ref="panel"
+              @message="message"
+              @people="show('people')"
+            />
+          </div>
+        </template>
+      </template>
     </template>
     <p class="privacy">
       只在本次工作保留資料，重新載入或結束工作即清除。請勿輸入證件、銀行資料或驗證碼。
     </p>
   </main>
-  <footer class="action-bar">
+  <footer v-if="page === 'work'" class="action-bar">
     <div class="shell">
       <button
         v-if="overview"
@@ -407,8 +507,29 @@ useAndroidBack(sheet, close)
         <p role="status">{{ copyStatus }}</p>
         <p class="select-all break-all muted">{{ homeUrl }}</p>
       </section>
+      <section v-if="sheet === 'docs'" class="stack">
+        <strong>租約文件準備 · {{ rental.checked.length }} / {{ documents.length }}</strong>
+        <progress
+          aria-label="租約文件進度"
+          class="w-full"
+          :value="rental.checked.length"
+          :max="documents.length"
+        />
+        <label v-for="doc in documents" :key="doc" class="check"
+          ><input type="checkbox" v-model="rental.checked" :value="doc" />{{ doc }}</label
+        >
+      </section>
       <RentalPanel v-if="sheet === 'rental'" />
-      <IntakePanel v-if="sheet === 'intake'" />
+      <template v-if="sheet === 'intake' || sheet === 'scan'">
+        <label v-if="page !== 'work'" class="admin-form block mb-3"
+          >辦理服務<select :value="store.work.service" @change="changeTarget($event.target)">
+            <option v-for="(service, id) in allServices" :key="id" :value="id">
+              {{ service.title }}
+            </option>
+          </select></label
+        >
+        <IntakePanel :key="store.work.service" :scan="sheet === 'scan'" />
+      </template>
       <SigningFees v-if="sheet === 'fees'" @stamp="show('stamp')" />
       <StampCalculator v-if="sheet === 'stamp'" />
       <PeopleFields v-if="sheet === 'people'" @close="close" />
@@ -450,3 +571,24 @@ useAndroidBack(sheet, close)
     </div>
   </dialog>
 </template>
+
+<style scoped>
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 4px 0 12px;
+  background: color-mix(in srgb, var(--teal) 8%, transparent);
+  border-radius: 12px;
+  padding: 4px;
+}
+.steps button {
+  min-height: 44px;
+  border-radius: 9px;
+  font-size: 14px;
+}
+.steps [aria-current] {
+  background: #08695f;
+  color: white;
+  font-weight: 650;
+}
+</style>

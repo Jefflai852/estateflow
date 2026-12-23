@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import { termDates, partialRent } from '@/core/admin/tenancy'
+import { termDates } from '@/core/admin/tenancy'
 const initial = () => ({
   start: '',
   months: '24',
@@ -8,10 +8,6 @@ const initial = () => ({
   notice: '1',
   early: false,
   free: '0',
-  rent: '',
-  from: '',
-  to: '',
-  basis: 'actual',
 })
 export const documents = [
   '租約草稿及雙方資料核對',
@@ -27,7 +23,6 @@ export const useRental = defineStore('rental', () => {
     checked = ref([]),
     stamped = ref('')
   const term = computed(() => termDates(form.value))
-  const rent = computed(() => partialRent(form.value, form.value.start, term.value))
   const started = computed(
     () =>
       !!(
@@ -41,5 +36,5 @@ export const useRental = defineStore('rental', () => {
     checked.value = []
     stamped.value = ''
   }
-  return { form, checked, term, rent, stamped, started, reset }
+  return { form, checked, term, stamped, started, reset }
 })

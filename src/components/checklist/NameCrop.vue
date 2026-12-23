@@ -9,6 +9,22 @@ const props = defineProps({
 })
 const emit = defineEmits(['recognize', 'changed', 'invalid'])
 const full = { left: 0, right: 1, top: 0, bottom: 1 }
+const zoom = ref(1)
+
+let pinch
+function distance([a, b]) {
+  return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)
+}
+function beginPinch(event) {
+  if (event.touches.length !== 2) return
+  drag = null
+  pinch = distance(event.touches) / zoom.value
+}
+function scalePhoto(event) {
+  if (!pinch || event.touches.length !== 2) return
+  event.preventDefault()
+  zoom.value = clamp(distance(event.touches) / pinch, 1, 3)
+}
 const frameWidth = ref('100%')
 const photo = ref(),
   sample = ref(),
@@ -27,6 +43,7 @@ const style = computed(() => ({
   height: (box.value.bottom - box.value.top) * 100 + '%',
 }))
 function reset() {
+  zoom.value = 1
   const { width, height } = orientedSize(image, turns)
   frameWidth.value = Math.min((55 * width) / height, 5000) + 'vh'
   drawRegion(photo.value, image, turns, full, true)
@@ -98,22 +115,39 @@ function adjust(key, value) {
     <p v-if="!ready" role="status">正在載入相片…</p>
     <div class="stack" v-show="ready">
       <p>拖動框內移位，拉動角點調整大小。只框一行{{ target }}，避免其他文字入框。</p>
-      <div class="frame" :style="{ width: frameWidth }">
-        <canvas ref="photo" aria-label="原相片" />
-        <div
-          class="selection"
-          :style="style"
-          @pointerdown="start"
-          @pointermove="move"
-          @lostpointercapture="drag = null"
-        >
-          <span
-            v-for="handle in ['nw', 'ne', 'sw', 'se']"
-            :key="handle"
-            :data-handle="handle"
-            :class="handle"
-          ></span>
+      <div
+        class="zoom-window"
+        @touchstart="beginPinch"
+        @touchmove="scalePhoto"
+        @touchend="pinch = null"
+        @touchcancel="pinch = null"
+      >
+        <div class="frame" :style="{ width: 'calc(min(100%, ' + frameWidth + ') * ' + zoom + ')' }">
+          <canvas ref="photo" aria-label="原相片" />
+          <div
+            class="selection"
+            :style="style"
+            @pointerdown="start"
+            @pointermove="move"
+            @lostpointercapture="drag = null"
+          >
+            <span
+              v-for="handle in ['nw', 'ne', 'sw', 'se']"
+              :key="handle"
+              :data-handle="handle"
+              :class="handle"
+            ></span>
+          </div>
         </div>
+      </div>
+      <div class="flex justify-between items-center">
+        <button class="text-link" :disabled="zoom <= 1" @click="zoom = Math.max(1, zoom - 0.5)">
+          縮小相片
+        </button>
+        <span>{{ Math.round(zoom * 100) }}%</span>
+        <button class="text-link" :disabled="zoom >= 3" @click="zoom = Math.min(3, zoom + 0.5)">
+          放大相片
+        </button>
       </div>
       <div class="flex flex-wrap justify-between gap-2">
         <button class="text-link" :disabled="busy" @click="rotate">
@@ -150,10 +184,16 @@ function adjust(key, value) {
   </div>
 </template>
 <style scoped>
+.zoom-window {
+  width: 100%;
+  min-width: 0;
+  max-height: 55vh;
+  overflow: auto;
+  touch-action: pan-x pan-y;
+}
 .frame {
   position: relative;
-  align-self: center;
-  max-width: 100%;
+  margin-inline: auto;
   overflow: hidden;
   border-radius: 8px;
   line-height: 0;

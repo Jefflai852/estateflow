@@ -33,6 +33,13 @@ export function createMessageDraft(content, onGenerate) {
     reviewed.value = false
   }
 
+  function formatDraft(compact) {
+    if (stale.value || !draft.value?.form || Boolean(draft.value.form.compact) === compact) return
+    draft.value.form.compact = compact
+    draft.value.text = messageText(draft.value.form)
+    reviewed.value = false
+  }
+
   function fillAnswer(index, value) {
     if (stale.value || !draft.value?.form) return
     updateAnswer(draft.value, index, value)
@@ -40,7 +47,7 @@ export function createMessageDraft(content, onGenerate) {
   }
 
   return {
-    fields: { draft, reviewed, stale, proposed, canShare, fillAnswer, generate, edit },
+    fields: { draft, reviewed, stale, proposed, canShare, formatDraft, fillAnswer, generate, edit },
     invalidate,
     reset: () => replace(null),
   }

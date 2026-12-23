@@ -9,7 +9,7 @@ async function fits(page) {
       page.evaluate(() => {
         const dialog = document.querySelector('dialog[open]')
         const root = dialog || document.documentElement
-        const bar = document.querySelector('footer')
+        const bar = document.querySelector('footer, .dock') || document.documentElement
         return root.scrollWidth <= root.clientWidth + 1 && bar.scrollWidth <= bar.clientWidth + 1
       }),
     )
@@ -18,6 +18,7 @@ async function fits(page) {
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
+  await page.getByRole('button', { name: '直接核對' }).click()
   await expect(button(page, '港燈')).toBeVisible()
 })
 
@@ -190,6 +191,7 @@ test('lease calculator checks dates, split and stale drafts at narrow widths', a
   await button(page, '關閉').tap()
   await button(page, '結束工作').tap()
   await button(page, '確認結束工作').tap()
+  await page.getByRole('button', { name: '直接核對' }).click()
   await button(page, '釐印費').tap()
   await expect(page.getByLabel('租期開始日期')).toHaveValue('')
 })
@@ -247,6 +249,11 @@ test('reply table updates WhatsApp text without changing checklist progress', as
   expect(new URL(await link.getAttribute('href')).searchParams.get('text')).toBe(
     await draft.inputValue(),
   )
+  await button(page, '簡潔版').tap()
+  await expect(draft).toHaveValue(/：已核實/)
+  await expect(button(page, '開啟 WhatsApp')).toBeDisabled()
+  await button(page, '填寫版').tap()
+  await expect(first).toHaveValue('已核實')
   await first.fill('待核對')
   await expect(button(page, '開啟 WhatsApp')).toBeDisabled()
   await button(page, '關閉').tap()
@@ -295,6 +302,7 @@ test('photo can be rotated and adjusted before recognition', async ({ page }) =>
 
 test('reads a tilted name below clipped print on an envelope', async ({ page }) => {
   await page.goto('/')
+  await page.getByRole('button', { name: '直接核對' }).click()
   await page.locator('#row-name').tap()
   await page.getByText('本機 OCR 姓名核對').tap()
   const image = await page.evaluate(() => {
@@ -321,12 +329,16 @@ test('reads a tilted name below clipped print on an envelope', async ({ page }) 
     mimeType: 'image/jpeg',
     buffer: Buffer.from(image, 'base64'),
   })
+  await button(page, '放大相片').tap()
+  await expect(page.getByText('150%', { exact: true })).toBeVisible()
+  await fits(page)
   await button(page, '辨識框內姓名').tap()
   await expect(page.getByText(/辨識結果/)).toContainText('LAM MING', { timeout: 12000 })
 })
 
 test('intake previews numbered replies and requires explicit confirmation', async ({ page }) => {
   await page.goto('/')
+  await page.getByRole('button', { name: '直接核對' }).click()
   await button(page, '資料收集').tap()
   await page
     .getByLabel('貼上 WhatsApp 回覆')
@@ -342,16 +354,13 @@ test('intake previews numbered replies and requires explicit confirmation', asyn
   await expect(page.getByText('中文姓名 · 陳大文')).toBeVisible()
 })
 
-test('rental admin calculates a partial month and clears reminders on end', async ({ page }) => {
+test('rental admin shows the first paid day and clears reminders on end', async ({ page }) => {
   await page.goto('/')
-  await button(page, '租務行政').tap()
+  await page.getByRole('button', { name: /租期計算/ }).tap()
   await page.getByLabel('起租日', { exact: true }).fill('2028-02-01')
   await expect(page.getByText(/租約到期 2030-01-31/)).toBeVisible()
   await page.getByLabel('起租免租（日）').fill('2')
-  await page.getByLabel('月租（港元）').fill('2900')
-  await page.getByLabel('計租由').fill('2028-02-01')
-  await page.getByLabel('計租至').fill('2028-02-10')
-  await expect(page.getByText(/應付租金 HK\$ 800.00/)).toBeVisible()
+  await expect(page.getByText('開始計租 2028-02-03')).toBeVisible()
   await page.getByLabel(/租約簽立日/).fill('2028-02-01')
   await page.getByLabel(/電郵驗證時間/).fill('2028-02-10T12:00')
   await fits(page)
@@ -391,20 +400,17 @@ test('duplicate replies and date errors stay editable before applying', async ({
   await expect(checks).toHaveCount(0)
 })
 
-test('importing a total-rent lease does not reuse a previous monthly amount', async ({ page }) => {
+test('lease date import respects cancellation', async ({ page }) => {
   await button(page, '釐印費').tap()
   await page.getByLabel('租期開始日期').fill('2028-02-29')
   await button(page, '1 年').tap()
   await button(page, '關閉').tap()
   await button(page, '租務行政').tap()
-  const rent = page.getByLabel('月租（港元）')
-  await rent.fill('12000')
   page.once('dialog', (d) => d.dismiss())
   await button(page, '帶入釐印費資料').tap()
-  await expect(rent).toHaveValue('12000')
+  await expect(page.getByLabel('總租期（月）')).toHaveValue('24')
   page.once('dialog', (d) => d.accept())
   await button(page, '帶入釐印費資料').tap()
-  await expect(rent).toHaveValue('')
   await expect(page.getByLabel('總租期（月）')).toHaveValue('12')
   await expect(page.getByText(/租約到期 2029-02-28/)).toBeVisible()
 })
@@ -433,4 +439,26 @@ test('water opening routes distinguish first supply from takeover and reconnecti
   await page.locator('.situation select').selectOption('removed')
   await button(page, '水務資源').tap()
   await expect(dialog.getByRole('link', { name: /PDF/ })).toHaveAttribute('href', /wwo542c/)
+})
+
+test('home workflow keeps utility progress and lease documents separate', async ({ page }) => {
+  await page.goto('/')
+  await fits(page)
+  await page.getByRole('button', { name: /入住開戶/ }).tap()
+  await page.getByRole('button', { name: /水務署承接/ }).tap()
+  await page.getByRole('button', { name: /開始辦理/ }).tap()
+  await expect(page.getByLabel('水務署承接帳戶')).toBeChecked()
+  await button(page, '3 核對').tap()
+  await expect(page.locator('h1')).toContainText('水務')
+  await button(page, '‹ 工作台').tap()
+  await button(page, '工作進度').tap()
+  await expect(page.getByText(/入住 · 水務 · 供水地址/)).toBeVisible()
+  await button(page, '首頁').tap()
+  await page.getByRole('button', { name: /文件核對/ }).tap()
+  await page.getByLabel('租約草稿及雙方資料核對').check()
+  await button(page, '關閉').tap()
+  await expect(page.getByRole('button', { name: /文件核對/ })).toContainText('1 / 7')
+  await page.getByRole('button', { name: /相片辨識/ }).tap()
+  await expect(page.getByLabel('相片欄位')).toBeVisible()
+  await fits(page)
 })

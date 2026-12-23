@@ -11,7 +11,19 @@ import {
 } from '@/core/admin/intake'
 import BillScan from './BillScan.vue'
 const store = useTransfer()
-const scanOpen = ref(false)
+const props = defineProps({ scan: Boolean })
+const scanOpen = ref(props.scan)
+const manual = ref({})
+const groups = [
+  ['申請人', ['zh', 'en', 'phone', 'email']],
+  ['物業及生效日', ['address', 'date']],
+  ['服務資料', ['account', 'reading', 'billing']],
+]
+function previewManual() {
+  for (const [key, value] of Object.entries(manual.value)) if (value.trim()) add(key, value.trim())
+  manual.value = {}
+}
+
 let pasted = ''
 const source = ref('single'),
   input = ref(''),
@@ -26,6 +38,7 @@ const work = store.work
 const saved = computed(() =>
   Object.entries({ ...work.records, date: work.date, reading: work.reading }).filter(([, v]) => v),
 )
+const hasManual = computed(() => Object.values(manual.value).some((v) => v.trim()))
 const selected = computed(() => rows.value.filter((r) => r.selected))
 const errors = computed(() => {
   const issues = rowErrors(rows.value)
@@ -80,7 +93,7 @@ function reset() {
   status.value = ''
 }
 function apply() {
-  if (errors.value.size || input.value.trim()) return
+  if (hasManual.value || errors.value.size || input.value.trim()) return
   const values = {}
   for (const row of selected.value) {
     const v = normalize(row.key, row.value)
@@ -116,6 +129,7 @@ function apply() {
       {{ store.config.title }} ·
       只存於本次工作。請先取得同意，勿貼證件、銀行資料或驗證碼。日期及錶讀數可出現在交接草稿，其餘收集欄位不會自動分享。
     </p>
+    <BillScan v-if="scan" @add="add" />
     <div v-if="saved.length" class="stack">
       <strong>已收集 · 點選可修改或共用</strong>
       <button
@@ -127,39 +141,76 @@ function apply() {
         {{ fields[key] }} · {{ value }}
       </button>
     </div>
-    <label
-      >編號對照<select :value="source" @change="changeSource">
-        <option value="single">本服務追問表</option>
-        <option value="bundle">合併追問表</option>
-        <option value="none">自行配對</option>
-      </select></label
-    >
-    <p class="muted" v-if="draft?.stale">表格已過時，請重新產生或選「自行配對」。</p>
-    <ol v-else-if="items.length" class="list-decimal pl-6">
-      <li v-for="item in items" :key="item.question">{{ item.question }}</li>
-    </ol>
-    <p v-else class="muted">未有對照表，請核實自動建議欄位。</p>
-    <p class="muted">日期可填年/月/日或日/月/年，請核對預覽。重複編號須自行選擇。</p>
-    <label
-      >貼上 WhatsApp 回覆<textarea
-        v-model="input"
-        rows="4"
-        maxlength="6000"
-        placeholder="1. 陳大文&#10;2. CHAN TAI MAN&#10;3. 2027年1月15日"
-        autocomplete="off"
-        spellcheck="false"
-      ></textarea>
-    </label>
-    <div class="flex flex-wrap gap-2">
-      <button class="btn secondary" :disabled="!input.trim() || draft?.stale" @click="preview">
-        預覽配對
-      </button>
-      <button class="text-link" @click="add()">手動加一行</button>
-    </div>
-    <details @toggle="scanOpen = $event.target.open">
-      <summary class="text-link">賬單及錶讀數 OCR</summary>
-      <BillScan v-if="scanOpen" @add="add" />
-    </details>
+    <template v-if="!scan">
+      <details class="panel p-3">
+        <summary class="text-link">直接填寫資料表</summary>
+        <fieldset
+          v-for="[title, keys] in groups"
+          :key="title"
+          class="grid gap-3 sm:grid-cols-2 my-3"
+        >
+          <legend class="font-bold mb-2">{{ title }}</legend>
+          <template v-for="key in keys" :key="key">
+            <label v-if="key !== 'reading' || !store.pathInfo?.noMeter"
+              >{{ fields[key] }}{{ key === 'reading' ? '（選填）' : '' }}
+              <input
+                v-model="manual[key]"
+                :type="key === 'date' ? 'date' : 'text'"
+                :inputmode="
+                  key === 'phone'
+                    ? 'tel'
+                    : key === 'email'
+                      ? 'email'
+                      : key === 'reading'
+                        ? 'decimal'
+                        : 'text'
+                "
+                :placeholder="work.records[key] || '可稍後補填'"
+                maxlength="200"
+                autocomplete="off"
+                spellcheck="false"
+              />
+            </label>
+          </template>
+        </fieldset>
+        <button class="btn w-full" :disabled="!hasManual" @click="previewManual">
+          加入核對預覽
+        </button>
+      </details>
+      <label
+        >編號對照<select :value="source" @change="changeSource">
+          <option value="single">本服務追問表</option>
+          <option value="bundle">合併追問表</option>
+          <option value="none">自行配對</option>
+        </select></label
+      >
+      <p class="muted" v-if="draft?.stale">表格已過時，請重新產生或選「自行配對」。</p>
+      <ol v-else-if="items.length" class="list-decimal pl-6">
+        <li v-for="item in items" :key="item.question">{{ item.question }}</li>
+      </ol>
+      <p v-else class="muted">未有對照表，請核實自動建議欄位。</p>
+      <p class="muted">日期可填年/月/日或日/月/年，請核對預覽。重複編號須自行選擇。</p>
+      <label
+        >貼上 WhatsApp 回覆<textarea
+          v-model="input"
+          rows="4"
+          maxlength="6000"
+          placeholder="1. 陳大文&#10;2. CHAN TAI MAN&#10;3. 2027年1月15日"
+          autocomplete="off"
+          spellcheck="false"
+        ></textarea>
+      </label>
+      <div class="flex flex-wrap gap-2">
+        <button class="btn secondary" :disabled="!input.trim() || draft?.stale" @click="preview">
+          預覽配對
+        </button>
+        <button class="text-link" @click="add()">手動加一行</button>
+      </div>
+      <details @toggle="scanOpen = $event.target.open">
+        <summary class="text-link">賬單及錶讀數 OCR</summary>
+        <BillScan v-if="scanOpen" @add="add" />
+      </details>
+    </template>
     <template v-if="rows.length">
       <strong>待確認資料 · {{ selected.length }} 項</strong>
       <div v-for="(row, i) in rows" :key="i" class="entry">
@@ -196,13 +247,16 @@ function apply() {
         >
       </template>
       <p v-else class="muted">在交接總覽為各服務設定相同申請人後，可共用聯絡資料、地址及日期。</p>
-      <p v-if="input.trim()" class="notice">仍有未配對的文字，請先按「預覽配對」或清除輸入。</p>
+      <p v-if="hasManual" class="notice">請先將直接填寫的內容加入核對預覽。</p>
+      <p v-else-if="input.trim()" class="notice">
+        仍有未配對的文字，請先按「預覽配對」或清除輸入。
+      </p>
       <p v-else-if="errors.size" class="notice" role="alert">
         請先修正 {{ errors.size }} 項資料，或取消勾選。
       </p>
       <button
         class="btn"
-        :disabled="!selected.length || errors.size > 0 || !!input.trim()"
+        :disabled="hasManual || !selected.length || errors.size > 0 || !!input.trim()"
         @click="apply"
       >
         確認套用

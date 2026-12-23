@@ -12,7 +12,7 @@ function generate() {
   store.generate(true)
 }
 watch(
-  () => [store.draft, store.stale, store.recipient],
+  () => [store.draft?.text, store.stale, store.recipient],
   () => {
     feedback.value = ''
   },
@@ -39,6 +39,18 @@ async function copy() {
       <RefreshCw :size="16" />{{ store.draft ? '重新產生草稿' : '產生草稿' }}
     </button>
     <template v-if="store.draft">
+      <div v-if="store.draft.form && !store.stale" class="flex gap-2">
+        <button
+          v-for="compact in [false, true]"
+          :key="String(compact)"
+          class="btn flex-1"
+          :class="{ secondary: Boolean(store.draft.form.compact) !== compact }"
+          :aria-pressed="Boolean(store.draft.form.compact) === compact"
+          @click="store.formatDraft(compact)"
+        >
+          {{ compact ? '簡潔版' : '填寫版' }}
+        </button>
+      </div>
       <ReplyTable
         v-if="store.draft.form && !store.stale"
         :items="store.draft.form.items"

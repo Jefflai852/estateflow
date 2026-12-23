@@ -53,7 +53,10 @@ async function scan(canvas) {
       .replace(/\s+/gu, key === 'reading' ? '' : ' ')
       .replace(/(\p{Script=Han}) (?=\p{Script=Han})/gu, '$1')
     if (!value) error.value = '未讀到文字，請調整裁剪範圍。'
-    else emit('add', key, value)
+    else {
+      emit('add', key, value)
+      if (data.confidence < 80) error.value = '辨識信心偏低，請對照原圖逐字核實。'
+    }
   } catch {
     error.value = '本機辨識失敗，請重試或手動輸入。'
   } finally {
@@ -68,7 +71,7 @@ async function scan(canvas) {
     <label
       >相片欄位<select v-model="field" :disabled="busy" @change="error = ''">
         <option
-          v-for="key in ['account', 'address', 'zh', 'en', 'reading']"
+          v-for="key in ['account', 'address', 'zh', 'en', 'reading', 'email']"
           :key="key"
           :value="key"
         >
@@ -81,6 +84,14 @@ async function scan(canvas) {
         type="file"
         accept="image/jpeg,image/png,image/webp"
         :disabled="busy"
+        @change="select($event.target)"
+    /></label>
+    <label class="text-link" v-if="!busy"
+      >即時拍攝<input
+        class="sr-only"
+        type="file"
+        accept="image/*"
+        capture="environment"
         @change="select($event.target)"
     /></label>
     <NameCrop

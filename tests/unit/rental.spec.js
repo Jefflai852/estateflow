@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { termDates, rentalImport, partialRent, hkTime, dueLabel } from '@/core/admin/tenancy'
+import { termDates, rentalImport, hkTime, dueLabel } from '@/core/admin/tenancy'
 import { createPinia, setActivePinia } from 'pinia'
 import { useTransfer } from '@/stores/transfer'
 import { useRental } from '@/stores/rental'
@@ -17,17 +17,6 @@ it('anchors lease months, leap days and advance notice to commencement', () => {
   expect(termDates({ ...lease, fixed: 24 }).liveFrom).toBe('')
   expect(termDates({ ...lease, free: 800 }).error).toBeTruthy()
   expect(termDates({ ...lease, notice: '' }).error).toBeTruthy()
-})
-it('deducts free days, handles leap February and rounds only the final payment', () => {
-  const start = '2028-02-01',
-    t = termDates({ ...lease, start })
-  const calc = (opts) =>
-    partialRent({ rent: '2900', from: start, to: '2028-02-10', ...opts }, start, t)
-  expect(calc({}).amount).toBe(800)
-  expect(calc({ basis: 'thirty' }).amount).toBe(773.33)
-  expect(calc({ basis: 'annual' }).amount).toBe(762.74)
-  expect(calc({ to: '2028-02-02' }).amount).toBe(0)
-  expect(calc({ to: '2028-03-01' }).error).toBeTruthy()
 })
 it('checks HK local reminders, clears them on applicant change and resets document progress', () => {
   expect(hkTime(Date.parse('2027-01-01T16:05Z'))).toBe('2027-01-02T00:05')
@@ -49,30 +38,10 @@ it('checks HK local reminders, clears them on applicant change and resets docume
   expect(r.checked).toEqual([])
   expect(s.started).toBe(false)
 })
-it('transfers only exact lease months and never uses total rent as a monthly figure', () => {
-  const form = {
-    start: '2028-02-29',
-    end: '2030-02-28',
-    term: 'fixed',
-    method: 'monthly',
-    amount: '15,000',
-  }
-  expect(rentalImport(form)).toEqual({
-    start: form.start,
-    months: '24',
-    rent: '15000',
-    from: '',
-    to: '',
-  })
-  expect(rentalImport({ ...form, method: 'total', end: '2030-02-27' })).toMatchObject({
-    months: '',
-    rent: '',
-  })
-  expect(rentalImport({ ...form, term: 'open' })).toMatchObject({ months: '', rent: '' })
+it('imports exact calendar terms without financial fields', () => {
+  const form = { start: '2028-02-29', end: '2030-02-28', term: 'fixed' }
+  expect(rentalImport(form)).toEqual({ start: form.start, months: '24' })
+  expect(rentalImport({ ...form, end: '2030-02-27' }).months).toBe('')
+  expect(rentalImport({ ...form, term: 'open' }).months).toBe('')
   expect(rentalImport({ ...form, start: '2028-01-31', end: '2028-02-29' }).months).toBe('1')
-  expect(rentalImport({ ...form, amount: '15,00' }).rent).toBe('')
-})
-it('accepts correctly grouped rents in monthly calculations', () => {
-  const form = { start: '2028-02-01', from: '2028-02-01', to: '2028-02-10', rent: '2,900.00' }
-  expect(partialRent(form, form.start, termDates({ ...lease, ...form })).amount).toBe(800)
 })

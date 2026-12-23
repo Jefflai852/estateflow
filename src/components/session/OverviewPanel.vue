@@ -7,6 +7,7 @@ import { useTransfer } from '@/stores/transfer'
 import { services } from '@/modules/services'
 import { parties } from '@/modules/shared'
 import { validDate } from '@/core/rules/evaluate'
+defineProps({ guided: Boolean })
 const emit = defineEmits(['open'])
 const store = useTransfer()
 const b = store.bundle
@@ -53,16 +54,27 @@ function apply() {
       </div>
       <progress aria-label="整體進度" :max="sum('total') || 1" :value="sum('count')"></progress>
       <p class="muted">
-        {{
-          store.movingOut ? '只使用原登記人的資料。' : '只使用新住戶的資料。'
-        }}勾選同一物業的服務，電力只選一項。取消勾選會保留本次工作進度。
+        {{ store.movingOut ? '只使用原登記人的資料。' : '只使用新住戶的資料。'
+        }}{{
+          guided
+            ? '如需更改服務，請返回「選服務」。'
+            : '勾選同一物業的服務，電力只選一項。取消勾選會保留本次工作進度。'
+        }}
       </p>
       <div class="cards">
-        <div class="service" v-for="(s, id) in store.available" :key="id">
+        <div
+          class="service"
+          v-show="!guided || b.ids.includes(id)"
+          v-for="(s, id) in store.available"
+          :key="id"
+        >
           <label class="check"
-            ><input type="checkbox" :checked="b.ids.includes(id)" @change="b.toggle(id)" />{{
-              s.title
-            }}</label
+            ><input
+              type="checkbox"
+              :disabled="guided"
+              :checked="b.ids.includes(id)"
+              @change="b.toggle(id)"
+            />{{ s.title }}</label
           >
           <template v-if="b.ids.includes(id)">
             <template

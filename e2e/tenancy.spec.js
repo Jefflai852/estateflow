@@ -10,6 +10,7 @@ test('offline English name recognition stays local and requires manual verificat
     await navigator.serviceWorker.ready
   })
   await page.reload()
+  await page.getByRole('button', { name: '直接核對' }).click()
   await context.setOffline(true)
   await page.locator('#row-name').click()
   await page.getByText('本機 OCR 姓名核對').click()
@@ -61,6 +62,7 @@ test('offline English name recognition stays local and requires manual verificat
 
 test('print layout isolates the chosen move and excludes other screens', async ({ page }) => {
   await page.goto('/')
+  await page.getByRole('button', { name: '直接核對' }).click()
   await page.getByText('交接總覽', { exact: true }).click()
   await page.getByLabel('已簽租約').selectOption('已核對')
   await page.getByLabel('水務署承接帳戶').check()
@@ -82,6 +84,7 @@ test('print layout isolates the chosen move and excludes other screens', async (
 
 test('meter OCR keeps leading zeroes and waits for confirmation', async ({ page }) => {
   await page.goto('/')
+  await page.getByRole('button', { name: '直接核對' }).click()
   await page.getByRole('button', { name: '資料收集' }).click()
   await page.getByText('賬單及錶讀數 OCR').click()
   await page.getByLabel('相片欄位').selectOption('reading')
@@ -97,13 +100,11 @@ test('meter OCR keeps leading zeroes and waits for confirmation', async ({ page 
     ctx.fillText('001234', 90, 82)
     return c.toDataURL().split(',')[1]
   })
-  await page
-    .getByLabel('選擇賬單或錶面相片')
-    .setInputFiles({
-      name: 'meter.png',
-      mimeType: 'image/png',
-      buffer: Buffer.from(image, 'base64'),
-    })
+  await page.getByLabel('選擇賬單或錶面相片').setInputFiles({
+    name: 'meter.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(image, 'base64'),
+  })
   await page.getByText('辨識框內錶讀數').click()
   await expect(page.getByLabel('資料 1')).toHaveValue('001234', { timeout: 15000 })
   await expect(page.getByText('已收集 · 點選可修改或共用')).toHaveCount(0)
