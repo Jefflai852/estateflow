@@ -9,16 +9,77 @@ import {
   parseReplies,
   splitAddress,
 } from '@/core/admin/intake'
+import { contactGuide } from '@/core/admin/contact'
+import FieldCopies from './FieldCopies.vue'
 import BillScan from './BillScan.vue'
 const store = useTransfer()
 const props = defineProps({ scan: Boolean })
 const scanOpen = ref(props.scan)
 const manual = ref({})
-const groups = [
-  ['申請人', ['zh', 'en', 'phone', 'email']],
+const session = store.sessionFor(store.work.service)
+const work = computed(() => session.work)
+const water = work.value.service === 'water'
+const agent = work.value.service === 'clp' && work.value.path === 'agent'
+const hke = work.value.service === 'hke'
+const gas = work.value.service === 'gas'
+const groups = computed(() => [
+  ['申請人', water ? ['title', 'surname', 'given', 'zh'] : [...(hke ? ['title'] : []), 'zh', 'en']],
+  ['聯絡資料', ['phone', 'applicationPhone', ...(hke ? ['homePhone'] : []), 'email', 'postal']],
+  ...(agent || hke || gas
+    ? [['授權代辦時另填', agent ? ['agentEmail', 'agentPhone'] : ['agentPhone']]]
+    : []),
   ['物業及生效日', ['address', 'date']],
-  ['服務資料', ['account', 'reading', 'billing']],
-]
+  [
+    '服務資料',
+    [
+      'account',
+      ...(store.pathInfo?.noMeter
+        ? []
+        : water
+          ? [
+              'meter',
+              'reading',
+              ...(manual.value.reading || work.value.reading || manual.value.readOn
+                ? ['readOn']
+                : []),
+            ]
+          : ['reading']),
+      'billing',
+      ...(water ? ['billEmail'] : []),
+    ],
+  ],
+])
+const labels = {
+  ...fields,
+  ...(water
+    ? {
+        address: '用水樓宇地址',
+        date: '承接用水帳戶的生效日期',
+        reading: '自行報讀水錶度數',
+        billing: '接收帳單方式',
+        applicationPhone: '聯絡電話號碼',
+      }
+    : {}),
+  ...(gas || work.value.service === 'gasOut' ? { applicationPhone: '登記人電話號碼' } : {}),
+  ...(hke || agent
+    ? { applicationPhone: '客戶手提電話', agentPhone: hke ? '授權代表手提電話' : '代理手提電話' }
+    : {}),
+}
+const choices = computed(() => {
+  const keys = new Set([
+    ...groups.value.flatMap(([, items]) => items),
+    ...(water && !store.pathInfo?.noMeter ? ['readOn'] : []),
+    'en',
+    'note',
+    'time',
+    'visitPreference',
+    'block',
+    'estate',
+    'floor',
+    'unit',
+  ])
+  return Object.fromEntries([...keys].map((key) => [key, labels[key]]))
+})
 function previewManual() {
   for (const [key, value] of Object.entries(manual.value)) if (value.trim()) add(key, value.trim())
   manual.value = {}
@@ -34,25 +95,22 @@ const draft = computed(() =>
   source.value === 'single' ? store : source.value === 'bundle' ? store.bundle : null,
 )
 const items = computed(() => draft.value?.draft?.form?.items || [])
-const work = store.work
-const saved = computed(() =>
-  Object.entries({ ...work.records, date: work.date, reading: work.reading }).filter(([, v]) => v),
-)
 const hasManual = computed(() => Object.values(manual.value).some((v) => v.trim()))
 const selected = computed(() => rows.value.filter((r) => r.selected))
 const errors = computed(() => {
-  const issues = rowErrors(rows.value)
-  if (store.pathInfo?.noMeter)
-    for (const row of selected.value)
-      if (row.key === 'reading') issues.set(row, '首次供水未裝錶，請取消勾選讀數。')
+  const issues = rowErrors(rows.value, work.value)
+  for (const row of selected.value)
+    if (!Object.hasOwn(choices.value, row.key))
+      issues.set(row, '此欄不適用於目前服務，請改配對或取消勾選。')
   return issues
 })
 const eligible = computed(() =>
   Object.entries(store.available).filter(
     ([id]) =>
-      id !== work.service &&
-      work.applicant &&
-      store.sessionFor(id).work.applicant === work.applicant &&
+      id !== work.value.service &&
+      work.value.applicant &&
+      store.sessionFor(id).work.applicant === work.value.applicant &&
+      store.sessionFor(id).work.person === work.value.person &&
       store.available[id].utility !== store.config.utility,
   ),
 )
@@ -81,7 +139,7 @@ function changeSource(event) {
 }
 function preview() {
   pasted = [pasted, input.value].filter(Boolean).join('\n')
-  rows.value.push(...parseReplies(input.value, items.value))
+  rows.value.push(...parseReplies(input.value, items.value, work.value.service))
   input.value = ''
   status.value = '請逐行確認配對，取消勾選可略過。'
 }
@@ -104,6 +162,18 @@ function apply() {
     } else values[row.key] = v
   }
   const common = Object.fromEntries(Object.entries(values).filter(([key]) => shared.includes(key)))
+  if (
+    targets.value.some(
+      (id) =>
+        rowErrors(
+          Object.entries(common).map(([key, value]) => ({ key, value, selected: true })),
+          store.sessionFor(id).work,
+        ).size,
+    )
+  ) {
+    status.value = '共用資料與另一服務的聯絡人資料衝突，請分開核對。'
+    return
+  }
   if (targets.value.length && !Object.keys(common).length) {
     status.value = '請選擇可共用的欄位。'
     return
@@ -116,7 +186,7 @@ function apply() {
     )
   )
     return
-  store.sessionFor(work.service).receive(values)
+  session.receive(values)
   for (const [id] of eligible.value)
     if (targets.value.includes(id)) store.sessionFor(id).receive(common)
   reset()
@@ -130,20 +200,17 @@ function apply() {
       只存於本次工作。請先取得同意，勿貼證件、銀行資料或驗證碼。日期及錶讀數可出現在交接草稿，其餘收集欄位不會自動分享。
     </p>
     <BillScan v-if="scan" @add="add" />
-    <div v-if="saved.length" class="stack">
-      <strong>已收集 · 點選可修改或共用</strong>
-      <button
-        v-for="[key, value] in saved"
-        :key="key"
-        class="text-link break-all"
-        @click="add(key, value)"
-      >
-        {{ fields[key] }} · {{ value }}
-      </button>
-    </div>
+    <FieldCopies :work="work" editable @edit="add" />
     <template v-if="!scan">
       <details class="panel p-3">
         <summary class="text-link">直接填寫資料表</summary>
+        <p class="muted mt-2">
+          只填已知資料。日常電話可保留 +86 或其他區號，申請電話分開記錄，不會跨服務共用。
+        </p>
+        <p class="notice mt-2">{{ contactGuide(work) }}</p>
+        <p v-if="water" class="muted mt-2">
+          英文姓、名按證件分開填，保留原來字形。收取電子帳單仍須核對郵遞地址。
+        </p>
         <fieldset
           v-for="[title, keys] in groups"
           :key="title"
@@ -152,14 +219,14 @@ function apply() {
           <legend class="font-bold mb-2">{{ title }}</legend>
           <template v-for="key in keys" :key="key">
             <label v-if="key !== 'reading' || !store.pathInfo?.noMeter"
-              >{{ fields[key] }}{{ key === 'reading' ? '（選填）' : '' }}
+              >{{ labels[key] }}{{ key === 'reading' ? '（選填）' : '' }}
               <input
                 v-model="manual[key]"
-                :type="key === 'date' ? 'date' : 'text'"
+                :type="['date', 'readOn'].includes(key) ? 'date' : 'text'"
                 :inputmode="
-                  key === 'phone'
+                  /phone/i.test(key)
                     ? 'tel'
-                    : key === 'email'
+                    : /email/i.test(key)
                       ? 'email'
                       : key === 'reading'
                         ? 'decimal'
@@ -220,7 +287,7 @@ function apply() {
         >
         <p v-if="row.issue" class="warn">{{ row.issue }}</p>
         <select v-model="row.key" :aria-label="'欄位 ' + (i + 1)">
-          <option v-for="(label, key) in fields" :key="key" :value="key">{{ label }}</option>
+          <option v-for="(label, key) in choices" :key="key" :value="key">{{ label }}</option>
         </select>
         <input
           v-model="row.value"
@@ -241,7 +308,7 @@ function apply() {
         </button>
       </div>
       <template v-if="eligible.length">
-        <p>同步至同一申請人的服務（只共用姓名、電話、電郵、地址及日期）</p>
+        <p>同步至同一申請人的服務（只共用中英文全名、日常電話、聯絡電郵、物業地址及生效日期）</p>
         <label v-for="[id, service] in eligible" :key="id" class="check"
           ><input v-model="targets" type="checkbox" :value="id" />{{ service.label }}</label
         >

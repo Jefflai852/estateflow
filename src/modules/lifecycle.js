@@ -191,7 +191,12 @@ export function lifecycle(existing) {
                 最後賬單: ['已確認收取及清繳安排'],
                 按金退款: ['已確認退款途徑及收件安排', '已確認無款項可退'],
               }
-            : billing,
+            : {
+                賬單語言: billing.賬單語言,
+                收取方式: ['電子賬單', '郵寄賬單', '其他已確認安排'],
+                自動轉賬意向: billing.自動轉賬意向,
+                按金安排: billing.按金安排,
+              },
           messages: messagesFor({
             request: '你好，請確認以下' + title + '事項：',
             relay: '你好，麻煩向租客確認以下' + title + '事項：',

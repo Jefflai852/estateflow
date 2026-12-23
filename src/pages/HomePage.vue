@@ -3,6 +3,7 @@ import { services as allServices } from '@/modules/services'
 import AdminWorkbench from '@/components/session/AdminWorkbench.vue'
 import ServicePicker from '@/components/session/ServicePicker.vue'
 import { useRental, documents } from '@/stores/rental'
+import ProgressPanel from '@/components/session/ProgressPanel.vue'
 import AdminReminders from '@/components/session/AdminReminders.vue'
 import RentalPanel from '@/components/session/RentalPanel.vue'
 import IntakePanel from '@/components/session/IntakePanel.vue'
@@ -137,16 +138,23 @@ async function openItem(id, row) {
   switchService(id)
   if (row) {
     await nextTick()
-    panel.value.expand(row)
+    if (row === 'progress') tracker.value.expand()
+    else panel.value.expand(row)
   }
 }
 function choosePath(id, input) {
   const work = store.work
   if (
     ((work.path &&
-      (work.reading || Object.keys(work.records).length || Object.keys(work.bill).length)) ||
+      (work.tracking.stage !== 'draft' ||
+        work.tracking.issue ||
+        work.tracking.followOn ||
+        work.tracking.visit ||
+        work.reading ||
+        Object.keys(work.records).length ||
+        Object.keys(work.bill).length)) ||
       (store.config.paths[id]?.noMeter && work.reading)) &&
-    !window.confirm('轉換辦理方式會重設相關核對、收集資料、讀數及賬單。繼續？')
+    !window.confirm('轉換辦理方式會重設相關核對、申請電話、進度、預約、讀數及賬單。繼續？')
   ) {
     if (input) input.value = work.path
     return
@@ -170,6 +178,7 @@ watch(
 )
 const sheet = ref('')
 const dialog = ref()
+const tracker = ref()
 const panel = ref()
 const titles = {
   docs: '租約文件核對',
@@ -267,7 +276,8 @@ useAndroidBack(sheet, close, back)
     </button>
     <AdminReminders
       @open="
-        (id) => {
+        (id, row) => {
+          if (row) return fromDesk(id, row)
           if (id) fromDesk(id)
           show('rental')
         }
@@ -422,7 +432,11 @@ useAndroidBack(sheet, close, back)
                 <strong>相關人士</strong>
                 <span class="roles"
                   >{{ store.movingOut ? '原登記人' : '申請人'
-                  }}<span>{{ parties[store.work.applicant]?.zh || '未確認' }}</span>
+                  }}<span>{{
+                    store.work.person
+                      ? store.bundle.aliasFor(store.work.person)
+                      : parties[store.work.applicant]?.zh || '未確認'
+                  }}</span>
                   <span v-if="store.config.messages.verification" class="controller"
                     >電郵控制者<span>{{
                       parties[store.work.controller]?.zh || '未確認'
@@ -431,6 +445,7 @@ useAndroidBack(sheet, close, back)
                 </span>
                 <span class="action ml-auto">設定 <ChevronRight :size="17" /></span>
               </button>
+              <ProgressPanel ref="tracker" :key="store.work.service" />
             </aside>
             <ChecklistPanel
               :key="store.work.service + store.work.path"

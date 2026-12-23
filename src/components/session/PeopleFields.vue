@@ -15,21 +15,26 @@ function applicant(event) {
       store.result.rows.some((r) => r.status === 'received')) &&
     !window.confirm('更改申請人會重設相關核對資料，需要重新核對。是否繼續？')
   ) {
-    event.target.value = store.work.applicant
+    event.target.value = store.work.person || store.work.applicant
     return
   }
-  store.changeApplicant(value)
+  store.assign(store.work.service, value)
 }
 </script>
 <template>
   <div class="stack">
-    <p>同一人可兼任多個角色。只記錄角色，毋須輸入真實姓名。每項資料的提供者可在清單內更改。</p>
+    <p>
+      同一人可兼任多個角色。如有多名申請人，請在交接總覽新增代稱，再為每項服務選一人。每項資料的提供者可在清單內更改。
+    </p>
     <label
       >申請人
-      <select :value="store.work.applicant" @change="applicant">
+      <select :value="store.work.person || store.work.applicant" @change="applicant">
         <option value="">未確認</option>
         <option value="p1">租客</option>
         <option value="p2">業主</option>
+        <option v-for="p in store.bundle.people" :key="p.id" :value="p.id">
+          {{ p.alias }} · {{ p.role === 'p1' ? '租客' : '業主' }}
+        </option>
       </select>
     </label>
     <label v-if="store.config.messages.verification"

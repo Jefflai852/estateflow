@@ -16,7 +16,7 @@
     "provider": "p1",
     "subject": "applicant",
     "required": true,
-    "hint": "與租約或買賣合約日期核對，實際生效日期以中電確認為準。",
+    "hint": "網上可選 3 個工作天後的供電日期。核對租約或買賣合約生效日，實際日期以中電確認為準。",
     "request": "預計生效日期"
   },
   {
@@ -26,7 +26,7 @@
     "provider": "p1",
     "subject": "applicant",
     "required": true,
-    "hint": "按身份證明逐字核實英文姓名，由申請人直接向中電提交文件。",
+    "hint": "按證件核對英文姓名。網上指引列舉香港身份證、護照、通行證或中國身份證。證明文件交予中電。",
     "request": "英文姓名與身份證明是否相符"
   },
   {
@@ -36,8 +36,8 @@
     "provider": "p1",
     "subject": "applicant",
     "required": true,
-    "hint": "確認客戶可收取電郵及短訊。請勿在此輸入實際聯絡資料。",
-    "request": "能否收取中電電郵及短訊"
+    "hint": "按途徑分開核對客戶電郵及手機。代交須確認客戶能親自查收驗證電郵。",
+    "request": "按申請途徑核對客戶電郵及聯絡電話"
   },
   {
     "id": "lease",
@@ -46,7 +46,7 @@
     "provider": "p1",
     "subject": "applicant",
     "required": true,
-    "hint": "地址仍有客戶登記或用電非活躍時，按中電要求備妥最近期租約、買賣合約或退租書。確認不適用後亦可核對。",
+    "hint": "地址仍有客戶登記或用電非活躍時，備妥最近期臨時或正式租約、買賣合約或租約連退租書。網上可稍後補交，提交後 7 天內未交齊可被終止。",
     "request": "如適用，是否備妥中電要求的物業證明"
   },
   {
@@ -70,6 +70,28 @@
     "hint": "先確認客戶同意代交。代理使用自己的中電 One；代交後客戶仍須查收電郵、登入及完成身份驗證。",
     "request": "是否同意由地產代理代交，並能查收驗證電郵、登入及完成身份驗證",
     "path": "agent"
+  },
+  {
+    "id": "paper",
+    "path": "paper",
+    "zh": "紙本申請資料及簽署",
+    "en": "Paper application",
+    "provider": "p1",
+    "subject": "applicant",
+    "required": true,
+    "hint": "核對申請人證件、日期、手提電話、郵寄地址、帳單語言及簽署。現有編賬號碼及客戶名稱如有才填。",
+    "request": "紙本申請資料及簽署"
+  },
+  {
+    "id": "centre",
+    "path": "centre",
+    "zh": "電話或親身辦理安排",
+    "en": "Phone or service centre",
+    "provider": "p1",
+    "subject": "applicant",
+    "required": true,
+    "hint": "向中電確認所需證明、身份核實及交件方式。",
+    "request": "電話或親身辦理安排"
   },
   {
     "id": "billing",

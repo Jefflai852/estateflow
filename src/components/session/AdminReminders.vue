@@ -1,5 +1,6 @@
 <script setup>
 import { computed, onUnmounted, ref } from 'vue'
+import { followUps } from '@/core/admin/tracking'
 import { services } from '@/modules/services'
 import { useTransfer } from '@/stores/transfer'
 import { useStamp } from '@/stores/stamp'
@@ -26,7 +27,15 @@ const alerts = computed(() => {
   if (date && rental.stamped !== stamp.form.signed) list.push({ date, label: '釐印期限' })
   for (const [id, service] of Object.entries(services)) {
     const w = store.sessionFor(id).work
-    if (w.verifyAt && w.verification !== 'verified')
+    for (const task of followUps(w))
+      if (task.date)
+        list.push({
+          date: task.date,
+          label: service.title + ' · ' + task.label,
+          id,
+          row: 'progress',
+        })
+    if (w.tracking.stage !== 'cancelled' && w.verifyAt && w.verification !== 'verified')
       list.push({ date: w.verifyAt, label: service.title + ' · 電郵驗證', id })
   }
   return list.sort((a, b) => a.date.localeCompare(b.date))
@@ -38,7 +47,7 @@ const alerts = computed(() => {
       class="text-link flex-wrap"
       v-for="item in alerts"
       :key="item.label"
-      @click="$emit('open', item.id)"
+      @click="$emit('open', item.id, item.row)"
     >
       {{ item.label }} · {{ item.date.replace('T', ' ') }} · {{ dueLabel(item.date, now) }}
     </button>

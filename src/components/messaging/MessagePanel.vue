@@ -1,4 +1,5 @@
 <script setup>
+import { trackingError } from '@/core/admin/tracking'
 import { computed } from 'vue'
 import DraftEditor from './DraftEditor.vue'
 
@@ -22,6 +23,8 @@ function selectMode(mode) {
   if (!recipients.value.includes(store.recipient)) store.recipient = recipients.value[0]
 }
 const reason = computed(() => {
+  if (store.work.tracking.stage === 'cancelled') return '申請已取消。如要重辦，請先更新辦理進度。'
+  if (store.mode === 'handoff' && trackingError(store.work)) return trackingError(store.work)
   if (store.mode === 'relay')
     return store.work.applicant !== 'p1'
       ? '只有申請人為租客時，才可經業主轉達。'
@@ -56,7 +59,10 @@ const reason = computed(() => {
       </label>
     </div>
     <p class="muted" aria-live="polite">
-      {{ store.config.label }} · 收件人為{{ parties[store.recipient]?.zh }}。{{
+      {{ store.config.label }} ·
+      <template v-if="store.work.person"
+        >申請人 {{ store.bundle.aliasFor(store.work.person) }} · </template
+      >收件人為{{ parties[store.recipient]?.zh }}。{{
         store.mode === 'relay' ? '只列出已獲同意的租客待辦事項。' : '請在 WhatsApp 選擇相符的對話。'
       }}
     </p>
@@ -67,6 +73,10 @@ const reason = computed(() => {
       </label>
     </fieldset>
     <p v-if="!store.proposed" class="notice">{{ reason }}</p>
-    <DraftEditor :store="store" v-model:reviewed="store.reviewed" />
+    <DraftEditor
+      v-model:language="store.language"
+      :store="store"
+      v-model:reviewed="store.reviewed"
+    />
   </div>
 </template>

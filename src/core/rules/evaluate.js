@@ -68,8 +68,7 @@ export function evaluate(work) {
   const ready = !remaining && blockers.length === 0
   const action =
     remaining?.status === 'missing' ? '向' + parties[remaining.provider].zh + '確認' : '核對'
-  const title =
-    work.service === 'hke' && remaining?.id === 'account' ? '現有賬戶號碼' : remaining?.zh
+  const title = remaining?.zh
   const next =
     blockers[0]?.target === 'path'
       ? blockers[0].text

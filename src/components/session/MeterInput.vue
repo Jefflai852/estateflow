@@ -26,6 +26,19 @@ function update(input) {
       >數字格式未完整，不會加入交接訊息。</span
     ></label
   >
+  <label
+    v-if="
+      service === 'water' &&
+      session.work.reading &&
+      !services.water.paths[session.work.path]?.noMeter
+    "
+  >
+    讀錶日期（選填）<input
+      type="date"
+      :value="session.work.records.readOn || ''"
+      @change="session.receive({ readOn: $event.target.value })"
+    />
+  </label>
 </template>
 <style scoped>
 input {

@@ -8,11 +8,31 @@
 
 [Android APK 下載及安裝、iPhone 試裝與 TestFlight 說明](docs/native.md)
 
-## v1.8 行政工作台
+## v1.8.3 行政工作台
+
+- 選「入住開戶」或「遷出結戶」。在交接總覽輸入共用物業地址，確認後套用至所選服務。郵遞地址、錶號及申請電話分開保存。
+- 展開「管理多名申請人」，為每位租客或業主加代稱，再在快速填寫為每項服務指定一人。切換人士時會清除該服務原有個人資料及預約。選用後各服務有獨立資料副本。港燈轉名不接受聯名登記。
+- 資料收集及快速填寫內的「賬單及跟進狀態」可逐項複製資料。剪貼簿由裝置管理，結束工作不會清除已複製的文字。海外號碼保留完整區號作日常聯絡，不能截短或借用代理電話。
+- 客戶追問支援繁體中文（廣東話）及英文，按收件人、已填資料、核對狀態和補交原因產生。更換語言會重建草稿，編輯過會先提示。按原題或編號預覽客戶回覆，確認後只標示收到，核對須另行完成。
+- 展開「辦理進度及上門預約」記錄階段、異常、負責人及日期。先記首選及後備時間，有機構確認才記錄實際日期及起止時間。從「工作進度」按待辦即可返回。參考編號僅供本次工作查看。進度由使用者更新，沒有接駁機構預約或查詢系統。
+- 中電網上申請填提交日期並選「待補交文件」，以提交日加 7 個曆日作提醒。中電可按證明調整生效日期，網上選日要預至少 3 個工作天。請依實際通知為準。提醒隨重新載入或結束工作清除。
+
+### 工作流程
 
 首頁選「入住開戶」或「遷出結戶」，按「選服務 → 填資料 → 核對 → 交接」處理同一物業。電力服務只選一項，水務和煤氣可同時選。「直接核對」保留原有操作。「工作進度」可按負責人查找待辦項目。返回首頁保留本次資料，重新載入或結束工作會清空。
 
 「資料整理」可直接填表或貼上客戶回覆。「相片辨識」可拍攝或選圖，放大後裁剪單行文字。請先核對預覽再套用。追問訊息可切換「填寫版」和「簡潔版」，保留已填答案，重新覆核後才可分享。
+
+### 已核對的電話欄位
+
+| 適用途徑 | 核對結果 |
+| --- | --- |
+| [煤氣網上開戶及結戶](https://eservice.towngas.com/zh-HK/Home/Index) | 登記人電話及開戶代辦人電話為 8 位。只得外地號碼可致電 2880 6988 核實。 |
+| [中電網上代理代交](https://www.clp.com.hk/zh/help-support/open-close-electricity-account/agents-move-in) | 代理與客戶的電郵各自填寫。代交資料頁手機可留空，填寫時限 +852、4 至 9 字頭共 8 位，兩人號碼不能相同。紙本手提電話必填。未確認僅靠 +86 能否完成申請，請致電 2678 2678。 |
+| 港燈 | 代理轉名手機 8 至 18 位，不接受 2 或 3 字頭。結戶聯絡電話 8 至 30 位。客戶本人轉名電話另行核實。 |
+| 水務署 | 未確認外地區號限制，請向 2824 5000 核實。 |
+
+核對範圍為官方指引、紙本表格、公開網頁格式及港燈和水務申請畫面。沒有以客戶名義登入或遞交。格式通過仍須按機構要求完成驗證。
 
 ## 水務開戶及轉名
 
@@ -83,8 +103,8 @@
 
 ## 入住清單
 
-- 港燈電力賬戶轉名保留電郵驗證及延後安排。
-- [中電住宅轉名](https://www.clp.com.hk/zh/residential/open-electricity-account-residential/apply-electricity-name-transfer)支援自行申請及[代理代交](https://www.clp.com.hk/zh/help-support/open-close-electricity-account/agents-move-in.html)。已登記或非活躍用電地址須按中電要求準備物業證明。代理代交後，客戶仍須確認電郵、登入及完成身份驗證。
+- [港燈轉名](https://aol.hkelectric.com/eform/aol#/eforms/appl?lang=zh-HK)可核對原賬戶號碼、註冊客戶姓名或按要求提交證明。電子賬單可同時加寄紙本，電郵顯示地址另行確認。
+- [中電住宅轉名](https://www.clp.com.hk/zh/residential/open-electricity-account-residential/apply-electricity-name-transfer)支援自行申請及[代理代交](https://www.clp.com.hk/zh/help-support/open-close-electricity-account/agents-move-in)。[住宅紙本表格](https://www.clp.com.hk/content/dam/clphk/documents/customer-service-site/download-forms-site/zh-electricity-supply-application-form-residential.pdf)可郵寄或交回服務中心。[供電則例第 203（五）條](https://www.clp.com.hk/content/dam/clphk/documents/customer-service-site/open-and-close-account-site/supply-rules-site/supplyrules_chi_aug26_R3.pdf#page=11)亦列明電話及親身申請。已登記或非活躍用電地址須按中電要求準備物業證明。代理代交後，客戶仍須確認電郵、登入及完成身份驗證。
 - [水務署承接帳戶](https://www.wsd.gov.hk/tc/customer-services/manage-account-and-water-bills/taking-up-or-closure-of-accounts/change-of-consumership/index.html)支援個人網上申請、與前戶共同轉名（WWO 1145）、前戶已申請結束而水錶仍在（WWO 1）及無供水或已拆錶（WWO 542）。獨立水錶分間單位、公司和非住宅申請請先查閱官方指引。
 - [住宅煤氣開戶](https://www.towngas.com/tc/household/customer-services/open-close-account/)按接駁狀況核對最新錶讀照片或技術員上門安排。申請人直接向煤氣公司提供證明。
 - 上方服務選單可切換清單。同一分頁內各服務獨立保留角色、進度及草稿，切換後須重新覆核分享內容。變更供應情況會重設受影響項目。結束工作或重新載入時清空全部服務。處理另一物業前請先結束工作。
@@ -114,6 +134,6 @@ npm run preview
 
 ## 正式發布前
 
-- 參照[港燈遷入指引](https://www.hkelectric.com/zh/customer-services/electricity-account-management/move-in)及[紙本表格](https://www.hkelectric.com/documents/en/CustomerServices/Documents/Application%20for%20Supply%20Transfer%20Form.pdf)。紙本現有賬戶號碼如可提供才填寫，本清單按交接要求仍列作核對項目。
-- 仍須核實實際網上申請的條件式欄位、欠缺號碼時的處理方式和電郵驗證步驟。請用虛構資料試用。
+- 參照[港燈遷入指引](https://www.hkelectric.com/zh/customer-services/electricity-account-management/move-in)及[紙本表格](https://www.hkelectric.com/documents/en/CustomerServices/Documents/Application%20for%20Supply%20Transfer%20Form.pdf)。現有賬戶號碼如可提供才填寫，另可按網上表格要求核對註冊客戶姓名或提交證明文件。
+- 仍須按個案核實登入後的條件式欄位、海外電話可用性和電郵驗證步驟。請用虛構資料試用。
 - 覆核各收件人訊息及轉達範圍，確認賬單及自動轉賬安排。系統不預設客戶授權。

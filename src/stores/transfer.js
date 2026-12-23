@@ -1,3 +1,4 @@
+import { newTracking } from '@/core/admin/tracking'
 import { useRental } from './rental'
 import { useFees } from './fees'
 import { computed, reactive, ref, watch, shallowRef, toRaw } from 'vue'
@@ -14,8 +15,10 @@ function createWork(service) {
   return {
     service,
     records: {},
+    tracking: newTracking(),
     path: '',
     applicant: '',
+    person: '',
     controller: '',
     arranged: false,
     verifyAt: '',
@@ -32,19 +35,27 @@ function createWork(service) {
 function createSession(service) {
   const work = ref(createWork(service))
   const result = computed(() => evaluate(work.value))
+  const language = ref('zh')
   const mode = ref('request')
   const recipient = ref('p2')
   const scope = ref([])
   const started = ref(false)
   const content = computed(() =>
-    composeContent(work.value, mode.value, recipient.value, scope.value, result.value),
+    composeContent(
+      work.value,
+      mode.value,
+      recipient.value,
+      scope.value,
+      result.value,
+      language.value,
+    ),
   )
   const message = createMessageDraft(content, () => {
     started.value = true
   })
 
   watch(
-    [work, mode, recipient, scope],
+    [work, mode, recipient, scope, language],
     () => {
       started.value = true
       message.invalidate()
@@ -75,22 +86,28 @@ function createSession(service) {
     if (rows.length) record(() => rows.forEach((row) => setStatus(row.id, 'checked')))
   }
 
-  function changeApplicant(id) {
+  function changeApplicant(id, person = '') {
     const data = work.value
-    if (id === data.applicant) return
+    if (id === data.applicant && data.person === person) return
+    const newPerson = person !== data.person
+    data.person = person
     const previous = data.applicant
     data.applicant = id
     for (const config of services[service].checklist) {
       if (config.subject !== 'applicant') continue
       const item = data.items[config.id]
       if (item.provider === (previous || config.provider)) item.provider = id || config.provider
-      if (previous || id !== config.provider) {
+      if (previous || newPerson || id !== config.provider) {
         item.status = 'missing'
         item.reason = ''
       }
     }
-    if (previous || id !== 'p1') {
-      data.records = {}
+    if (previous || newPerson || id !== 'p1') {
+      const { address, estate, block, floor, unit, meter } = data.records
+      data.records = Object.fromEntries(
+        Object.entries({ address, estate, block, floor, unit, meter }).filter(([, v]) => v),
+      )
+      data.tracking = newTracking()
       data.date = ''
       data.reading = ''
       data.bill = {}
@@ -136,11 +153,27 @@ function createSession(service) {
       const groups = {
         zh: 'name',
         en: 'name',
+        title: 'name',
+        surname: 'name',
+        given: 'name',
         phone: 'contact',
+        applicationPhone: 'contact',
+        homePhone: 'contact',
+        agentPhone: 'contact',
+        agentEmail: 'contact',
+        postal: service === 'hke' ? 'address' : 'contact',
+        billEmail: 'billing',
         email: 'contact',
         billing: 'billing',
       }
+      if (values.reading && values.reading !== data.reading) delete data.records.readOn
       for (const [key, value] of Object.entries(values)) {
+        if (key === 'readOn' && !(values.reading || data.reading)) continue
+        if (
+          ['readOn', 'meter'].includes(key) &&
+          (service !== 'water' || services[service].paths?.[data.path]?.noMeter)
+        )
+          continue
         if (key === 'date') {
           if (value !== data.date) changeDate(value)
         } else if (key === 'reading') {
@@ -151,7 +184,7 @@ function createSession(service) {
           if (data.records[key] === value) continue
           data.records[key] = value
           if (key === 'email' || key === 'time') resetVerification()
-          if (key === 'time' || key === 'note') continue
+          if (key === 'time' || key === 'note' || key === 'visitPreference') continue
           const id = groups[key] || 'account'
           if (data.items[id]) setStatus(id, 'received')
         }
@@ -161,6 +194,7 @@ function createSession(service) {
 
   function reset() {
     work.value = createWork(service)
+    language.value = 'zh'
     mode.value = 'request'
     recipient.value = 'p2'
     scope.value = []
@@ -172,6 +206,32 @@ function createSession(service) {
     result,
     receive,
     started,
+    track: (key, value) =>
+      record(() => {
+        const t = work.value.tracking
+        if (key === 'stage') {
+          if (value === 'draft' || value === 'cancelled')
+            work.value.tracking = { ...newTracking(), stage: value }
+          else {
+            t.stage = value
+            if (value !== 'effective') t.effective = ''
+            else if (!t.issue) t.followOn = ''
+          }
+        }
+        if (key === 'visit') {
+          t.visit = value
+          if (value !== 'booked') {
+            t.visitDay = ''
+            t.start = ''
+            t.end = ''
+          }
+          if (!value || value === 'none') {
+            t.first = ''
+            t.backup = ''
+            t.access = ''
+          }
+        }
+      }),
     followUp: (id, status, reason) =>
       record(() => {
         setStatus(id, status)
@@ -200,12 +260,14 @@ function createSession(service) {
     changeReading: (value) =>
       record(() => {
         if (services[service].paths?.[work.value.path]?.noMeter) return
+        if (work.value.reading !== value) delete work.value.records.readOn
         work.value.reading = value
         if (work.value.items.reading) setStatus('reading', value ? 'received' : 'missing')
       }),
     changeApplicant,
     changeController,
     resetVerification,
+    language,
     mode,
     recipient,
     scope,
@@ -255,12 +317,35 @@ export const useTransfer = defineStore('transfer', () => {
     const session = sessions[service]
     if (session.work.path === id || (id && !Object.hasOwn(services[service].paths, id))) return
     if (session.work.path) {
-      session.work.records = {}
+      const w = session.work
+      w.tracking = newTracking()
+      // Keep the property and applicant across routes. Discard route-specific contacts.
+      for (const field of [
+        'agentEmail',
+        'agentPhone',
+        'applicationPhone',
+        'readOn',
+        'time',
+        'visitPreference',
+        'note',
+        'billing',
+        'billEmail',
+      ])
+        delete w.records[field]
+      session.setStatus('contact', 'missing')
       session.work.reading = ''
       session.work.bill = {}
       session.setStatus('billing', 'missing')
     }
-    if (services[service].paths?.[id]?.noMeter) session.work.reading = ''
+    if (services[service].paths?.[id]?.noMeter) {
+      session.work.reading = ''
+      delete session.work.records.meter
+      delete session.work.records.readOn
+    }
+    if (service === 'clp' && session.work.path === '' && id === 'agent') {
+      delete session.work.records.applicationPhone
+      session.setStatus('contact', 'missing')
+    }
     session.work.path = id
     session.scope = []
     for (const row of services[service].checklist) {
@@ -269,6 +354,20 @@ export const useTransfer = defineStore('transfer', () => {
         session.work.items[row.id].reason = ''
       }
     }
+  }
+  function assign(service, key) {
+    const person = bundle.value.people.find((p) => p.id === key)
+    const session = sessions[service]
+    if (
+      !session ||
+      !Object.hasOwn(available.value, service) ||
+      (!person && !['', 'p1', 'p2'].includes(key))
+    )
+      return
+    if (person) {
+      session.changeApplicant(person.role, person.id)
+      session.receive(person.records)
+    } else session.changeApplicant(key)
   }
   function reset() {
     for (const session of Object.values(sessions)) session.reset()
@@ -289,6 +388,7 @@ export const useTransfer = defineStore('transfer', () => {
   }
   return {
     config,
+    assign,
     pathInfo,
     select,
     choose,
@@ -297,6 +397,8 @@ export const useTransfer = defineStore('transfer', () => {
     movingOut,
     direction,
     available,
+    personLabel: (id) =>
+      (services[id].outbound ? outbound : inbound).aliasFor(sessions[id].work.person),
     included: (id) => inbound.ids.includes(id) || outbound.ids.includes(id),
     sessionFor: (id) => sessions[id],
     followUp: (...args) => active.value.followUp(...args),
@@ -308,7 +410,16 @@ export const useTransfer = defineStore('transfer', () => {
         rental.started ||
         fees.started ||
         stamp.started ||
-        Boolean(inbound.ids.length || inbound.draft || outbound.ids.length || outbound.draft) ||
+        Boolean(
+          inbound.people.length ||
+          outbound.people.length ||
+          inbound.address ||
+          outbound.address ||
+          inbound.ids.length ||
+          inbound.draft ||
+          outbound.ids.length ||
+          outbound.draft,
+        ) ||
         Object.values(sessions).some((s) => s.started),
     ),
     work: computed(() => active.value.work),
@@ -317,6 +428,7 @@ export const useTransfer = defineStore('transfer', () => {
     stale: computed(() => active.value.stale),
     proposed: computed(() => active.value.proposed),
     canShare: computed(() => active.value.canShare),
+    language: field('language'),
     mode: field('mode'),
     recipient: field('recipient'),
     scope: field('scope'),

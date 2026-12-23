@@ -1,9 +1,11 @@
 <script setup>
 import { ref, shallowRef, onBeforeUnmount } from 'vue'
 import NameCrop from '../checklist/NameCrop.vue'
+import { useTransfer } from '@/stores/transfer'
 import { fields } from '@/core/admin/intake'
 import { localWorker } from '@/core/ocr/worker'
 import { straighten } from '@/core/ocr/line'
+const store = useTransfer()
 const emit = defineEmits(['add'])
 const field = ref('account'),
   file = shallowRef(null),
@@ -71,7 +73,15 @@ async function scan(canvas) {
     <label
       >相片欄位<select v-model="field" :disabled="busy" @change="error = ''">
         <option
-          v-for="key in ['account', 'address', 'zh', 'en', 'reading', 'email']"
+          v-for="key in [
+            'account',
+            ...(store.work.service === 'water' && !store.pathInfo?.noMeter ? ['meter'] : []),
+            'address',
+            'zh',
+            'en',
+            ...(store.pathInfo?.noMeter ? [] : ['reading']),
+            'email',
+          ]"
           :key="key"
           :value="key"
         >

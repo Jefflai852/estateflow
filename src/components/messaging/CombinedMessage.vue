@@ -23,6 +23,16 @@ function choose(mode) {
         <option value="p2">業主</option>
       </select></label
     >
+    <label v-if="b.audience.length > 1"
+      >本次對應申請人
+      <select v-model="b.person">
+        <option value="">請選一人，分開追問</option>
+        <option v-for="p in b.audience" :value="p.id" :key="p.id">{{ p.name }}</option>
+      </select>
+    </label>
+    <p v-else-if="b.audience.length === 1 && b.audience[0].id !== 'default'" class="notice">
+      本次對應申請人 · {{ b.audience[0].name }}
+    </p>
     <template v-if="b.mode === 'relay'">
       <p class="notice">只勾選已獲租客同意由業主轉達的項目。</p>
       <label v-for="row in b.relayRows" :key="row.key" class="check"
@@ -39,6 +49,6 @@ function choose(mode) {
           : '暫無可分享的項目，請確認申請人、提供者及轉達範圍。'
       }}
     </p>
-    <DraftEditor :store="b" v-model:reviewed="b.reviewed" />
+    <DraftEditor v-model:language="b.language" :store="b" v-model:reviewed="b.reviewed" />
   </div>
 </template>

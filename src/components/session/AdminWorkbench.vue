@@ -18,6 +18,7 @@ import {
   CheckCircle2,
 } from '@lucide/vue'
 import { useTransfer } from '@/stores/transfer'
+import { followUps, stages, trackingError } from '@/core/admin/tracking'
 import { services } from '@/modules/services'
 import { useRental, documents } from '@/stores/rental'
 import { parties } from '@/modules/shared'
@@ -51,13 +52,27 @@ const count = computed(() => entries.value.reduce((n, { session }) => n + sessio
 const next = computed(() => entries.value.find((e) => !e.session.result.ready) || entries.value[0])
 const pending = computed(() => {
   const groups = new Map()
-  for (const { id, session } of entries.value)
+  for (const { id, session } of entries.value) {
+    if (session.work.tracking.stage === 'cancelled') continue
+    for (const task of followUps(session.work)) {
+      if (!groups.has(task.owner)) groups.set(task.owner, [])
+      groups.get(task.owner).push({
+        id,
+        row: { id: 'progress', zh: [task.label, task.date].filter(Boolean).join(' · ') },
+      })
+    }
     for (const row of session.result.rows) {
       if (!row.required || row.complete) continue
-      const who = parties[row.provider]?.zh || '待指定'
+      const who =
+        session.work.person &&
+        row.subject === session.work.applicant &&
+        row.provider === row.subject
+          ? store.personLabel(id)
+          : parties[row.provider]?.zh || '待指定'
       if (!groups.has(who)) groups.set(who, [])
       groups.get(who).push({ id, row })
     }
+  }
   return [...groups]
 })
 </script>
@@ -146,7 +161,12 @@ const pending = computed(() => {
           >
             <span
               >{{ services[id].title
-              }}<small>{{ session.result.ready ? '準備完成' : session.result.next }}</small></span
+              }}<small
+                >{{
+                  trackingError(session.work) || stages(session.work)[session.work.tracking.stage]
+                }}
+                · {{ session.result.ready ? '已核對' : session.result.next }}</small
+              ></span
             >
             <strong class="ml-auto shrink-0"
               >{{ session.result.count }} / {{ session.result.total }}</strong
@@ -157,7 +177,7 @@ const pending = computed(() => {
           <h2>{{ who }} · {{ tasks.length }} 項待辦</h2>
           <button
             v-for="{ id, row } in tasks"
-            :key="id + row.id"
+            :key="id + row.id + row.zh"
             class="jump"
             @click="emit('open', id, row.id)"
           >
@@ -183,7 +203,7 @@ const pending = computed(() => {
         <strong>本次工作資料</strong>
         <p>工作內容只保留於本次使用期間，重新載入或結束工作即清除。已發出的訊息由通訊平台管理。</p>
         <button class="btn danger" @click="emit('tool', 'end')">清除本次工作</button>
-        <small>EstateFlow · v1.8.0</small>
+        <small>EstateFlow · v1.8.3</small>
       </div>
     </section>
   </div>

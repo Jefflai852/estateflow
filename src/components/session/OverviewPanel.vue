@@ -1,6 +1,7 @@
 <script setup>
 import HandoverDocuments from './HandoverDocuments.vue'
 import { computed, ref } from 'vue'
+import ProfileEditor from './ProfileEditor.vue'
 import QuickForm from './QuickForm.vue'
 import { ChevronRight } from '@lucide/vue'
 import { useTransfer } from '@/stores/transfer'
@@ -11,6 +12,7 @@ defineProps({ guided: Boolean })
 const emit = defineEmits(['open'])
 const store = useTransfer()
 const b = store.bundle
+const property = ref('')
 const applicant = ref(''),
   date = ref(''),
   feedback = ref('')
@@ -29,17 +31,21 @@ function apply() {
     b.entries.some(
       ({ work }) =>
         (applicant.value &&
-          applicant.value !== work.applicant &&
+          (applicant.value !== work.applicant || work.person) &&
           (work.applicant ||
             work.date ||
             work.reading ||
             Object.values(work.items).some((i) => i.status !== 'missing'))) ||
+        (property.value.trim() &&
+          work.records.address &&
+          work.records.address !== property.value.trim()) ||
         (date.value && work.date && work.date !== date.value),
     ) &&
     !window.confirm('套用會覆蓋已有設定。更改申請人會清除相關核對資料。繼續？')
   )
     return
-  b.apply(applicant.value, date.value)
+  b.apply(applicant.value, date.value, property.value)
+  property.value = ''
   applicant.value = ''
   date.value = ''
   feedback.value = '已套用，請進入各服務逐項核對。'
@@ -82,7 +88,12 @@ function apply() {
               :key="work.service"
             >
               <p>
-                {{ parties[work.applicant]?.zh || '申請人未定' }} · {{ work.date || '日期未定' }}
+                {{
+                  work.person
+                    ? b.aliasFor(work.person)
+                    : parties[work.applicant]?.zh || '申請人未定'
+                }}
+                · {{ work.date || '日期未定' }}
               </p>
               <p class="muted">{{ result.ready ? '準備完成' : result.next }}</p>
               <button class="text-link" @click="emit('open', id)">
@@ -94,8 +105,16 @@ function apply() {
       </div>
     </section>
     <template v-if="b.ids.length">
-      <section class="panel stack">
+      <section class="panel stack admin-form">
         <h2>共用資料</h2>
+        <label
+          >共用物業地址<input
+            v-model="property"
+            maxlength="200"
+            autocomplete="off"
+            :placeholder="b.address || '填一次，套用至所選服務'"
+        /></label>
+        <p v-if="b.address" class="muted break-all">上次套用 · {{ b.address }}</p>
         <div class="cards">
           <label
             >共用申請人<select v-model="applicant">
@@ -107,7 +126,9 @@ function apply() {
           <label>共用生效日期<input type="date" v-model="date" /></label>
           <button
             class="btn secondary self-end"
-            :disabled="(!date && !applicant) || (date && !validDate(date))"
+            :disabled="
+              (!date && !applicant && !property.trim()) || (Boolean(date) && !validDate(date))
+            "
             @click="apply"
           >
             套用至已選服務
@@ -117,6 +138,7 @@ function apply() {
           {{ feedback || '可在各服務另行修改。更改申請人後須重新核對相關資料。' }}
         </p>
       </section>
+      <section class="panel admin-form"><ProfileEditor /></section>
       <QuickForm />
       <section class="panel stack">
         <h2>{{ b.ready ? '全部準備完成，可交接行政人員' : '按提供者跟進' }}</h2>
