@@ -16,6 +16,7 @@ async function checkDate(page, value) {
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
+  await page.getByRole('button', { name: '直接核對' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('港燈電力賬戶轉名')
 })
 
@@ -123,6 +124,7 @@ test('AC-07 switching tabs keeps state, reload and end each clear the work', asy
     expect(position).toEqual({ left: expect.any(Number), top: expect.any(Number) })
   }
   await page.reload()
+  await page.getByRole('button', { name: '直接核對' }).click()
   await expect(progress(page)).toHaveAttribute('value', '0')
   await button(page, '產生訊息').click()
   await expect(page.locator('textarea')).not.toHaveValue(/測試字串/)
@@ -131,6 +133,7 @@ test('AC-07 switching tabs keeps state, reload and end each clear the work', asy
   await button(page, '核對通訊地址').click()
   await button(page, '結束工作').click()
   await button(page, '確認結束工作').click()
+  await page.getByRole('button', { name: '直接核對' }).click()
   await expect(progress(page)).toHaveAttribute('value', '0')
   await expect(page.locator('.roles')).toContainText('申請人未確認')
 })
@@ -213,6 +216,7 @@ test('water and gas isolate drafts, scope and conditional requirements', async (
   await expect(path).toHaveValue('removed')
   await button(page, '結束工作').click()
   await button(page, '確認結束工作').click()
+  await page.getByRole('button', { name: '直接核對' }).click()
   await button(page, '煤氣').click()
   await expect(progress(page)).toHaveAttribute('value', '0')
   await expect(path).toHaveValue('')

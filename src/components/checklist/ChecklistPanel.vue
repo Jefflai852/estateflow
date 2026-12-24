@@ -1,4 +1,5 @@
 <script setup>
+import { contactGuide } from '@/core/admin/contact'
 import NameCheck from './NameCheck.vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import {
@@ -249,6 +250,7 @@ defineExpose({ reset, expand })
       </div>
       <div v-if="opened === row.id" :id="'detail-' + row.id" class="detail stack">
         <p>{{ row.hint }}</p>
+        <p v-if="row.id === 'contact'" class="notice">{{ contactGuide(store.work) }}</p>
         <NameCheck
           @mismatch="store.followUp(row.id, 'resubmit', '姓名不符')"
           v-if="row.id === 'name'"

@@ -1,4 +1,5 @@
 <script setup>
+import { progressLines, trackingError } from '@/core/admin/tracking'
 import { useTransfer } from '@/stores/transfer'
 import { services } from '@/modules/services'
 import { parties } from '@/modules/shared'
@@ -21,7 +22,14 @@ const store = useTransfer()
           services[work.service].paths?.[work.path]?.label
         }}
       </p>
-      <p>{{ result.ready ? '已可交接，仍須按官方指引辦理' : result.next }}</p>
+      <p>
+        {{
+          work.tracking.stage === 'cancelled'
+            ? '已停止跟進'
+            : trackingError(work) || (result.ready ? '資料已核對，辦理情況見下方' : result.next)
+        }}
+      </p>
+      <p v-for="line in progressLines(work)" :key="line">{{ line }}</p>
       <p v-if="result.scheduled">電郵待驗證 · 已安排{{ parties[work.controller]?.zh }}配合</p>
       <p v-for="row in result.rows.filter((r) => r.required && !r.complete)" :key="row.id">
         {{ row.zh }}　{{ parties[row.provider]?.zh || '待指定' }}　{{

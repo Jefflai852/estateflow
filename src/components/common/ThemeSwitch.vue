@@ -21,12 +21,16 @@ watchEffect(() => {
     .querySelector('meta[name="theme-color"]')
     ?.setAttribute('content', night ? '#10242b' : '#0f766e')
 })
+function cycle() {
+  index.value = (index.value + 1) % settings.length
+}
+defineExpose({ cycle })
 </script>
 <template>
   <button
     class="theme-switch icon-btn ml-auto"
     :aria-label="'外觀：' + settings[index].label + '，切換至' + settings[(index + 1) % 3].label"
-    @click="index = (index + 1) % 3"
+    @click="cycle"
   >
     <component :is="settings[index].icon" :size="18" />
     <span>{{ settings[index].label }}</span>

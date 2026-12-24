@@ -16,7 +16,9 @@ export const services = {
     company: '港燈',
     billing: {
       賬單語言: ['中文', '英文', '其他已確認安排'],
-      收取方式: ['電子賬單', '郵寄賬單', '其他已確認安排'],
+      電子賬單: ['電郵收取', '另按港燈確認安排'],
+      加寄紙本電費單: ['需要', '不需要'],
+      電郵內的供電地址: ['顯示', '隱藏', '不適用'],
       自動轉賬意向: ['有意申請，另辦授權', '不需要'],
       按金安排: ['已了解按金及繳付安排', '已確認不適用'],
     },
@@ -32,6 +34,9 @@ export const services = {
     checklist: clp,
     messages: messagesFor(clpMessages),
     question: '中電轉名辦理方式',
+    apply: 'https://www.clp.com.hk/services/zh/move-in-landing',
+    applyPaths: ['self', 'agent'],
+    applyLabel: '中電網上申請',
     guide:
       'https://www.clp.com.hk/zh/residential/open-electricity-account-residential/apply-electricity-name-transfer',
     description:
@@ -39,35 +44,48 @@ export const services = {
     paths: {
       self: {
         label: '客戶自行申請',
-        hint: '客戶自行登入中電 One，完成身份驗證及申請。請勿代收密碼或驗證碼。',
+        hint: '客戶自行用網站或 App 登入中電 One，完成身份驗證及申請。毋須安裝 App。',
       },
       agent: {
         label: '地產代理代交',
-        hint: '代理獲同意後以自己的中電 One 代交。客戶仍須查收驗證電郵、登入並完成身份驗證及餘下申請。',
+        hint: '獲同意後以代理自己的中電 One 代交。客戶要查收驗證電郵並登入完成申請。一次性電郵不能重發，如確實未收到須重新申請。',
         guide:
-          'https://www.clp.com.hk/zh/help-support/open-close-electricity-account/agents-move-in.html',
+          'https://www.clp.com.hk/zh/help-support/open-close-electricity-account/agents-move-in',
+      },
+      paper: {
+        label: '紙本申請 · 郵寄或交回服務中心',
+        hint: '按住宅表格星號填寫，簽署後按第 2 頁指示交回。手提電話必填。',
+        form: 'https://www.clp.com.hk/content/dam/clphk/documents/customer-service-site/download-forms-site/zh-electricity-supply-application-form-residential.pdf',
+      },
+      centre: {
+        label: '電話或親臨客戶服務中心',
+        hint: '致電 2678 2678 或到客戶服務中心提出申請，按中電要求核實身份及補交證明。',
       },
     },
   },
   water: {
     utility: 'water',
     description:
-      '適用於一般住宅承接帳戶。獨立水錶分間單位、公司或非住宅申請請先參閱水務署指引。如未能聯絡前戶，請直接向水務署查詢。',
+      '一般住宅開戶先分清新住戶承接、首次供水或重新接駁。獨立水錶分間單位、公司或非住宅申請請先參閱水務署指引。如未能聯絡前戶，請直接向水務署查詢。',
     applyLabel: '水務署網上承接帳戶',
     applyPaths: ['online', 'closed'],
     label: '水務',
-    title: '水務署承接帳戶',
+    title: '水務署承接帳戶（開戶／轉名）',
     company: '水務署',
-    billing: { 保證書及按金: ['已確認適用安排', '已確認不適用'] },
+    billing: {
+      接收帳單方式: ['電郵', '其他已確認安排'],
+      帳單語言: ['中文', '英文'],
+      保證書及按金: ['已確認適用安排', '已確認不適用'],
+    },
     checklist: water,
     messages: messagesFor(waterMessages),
-    question: '供水及前戶狀況',
+    question: '水務開戶或轉名方式',
     guide:
       'https://www.wsd.gov.hk/tc/customer-services/manage-account-and-water-bills/taking-up-or-closure-of-accounts/change-of-consumership/index.html',
     apply: 'https://www.esd.wsd.gov.hk/esd/aws/takeUp/init.do?pageFlag=1&USER_LANG=LANG_TC',
     paths: {
       online: {
-        label: '已有食水供應，個人網上申請',
+        label: '新住戶開戶 · 已供水，個人網上申請',
         hint: '網上承接限個人名義申請住宅用水或沖廁用水，請先確認資格。',
       },
       joint: {
@@ -76,12 +94,17 @@ export const services = {
         form: 'https://www.wsd.gov.hk/filemanager/tc/content_1665/wwo1145.pdf',
       },
       closed: {
-        label: '前戶已申請結束，水錶尚在',
+        label: '開戶 · 前戶已申請結束，水錶尚在',
         hint: '可用 WWO 1。已有食水供應的個人住宅或沖廁用戶亦可網上申請。',
         form: 'https://www.wsd.gov.hk/filemanager/tc/content_1285/WWO1%20C%20Rev%20202509.pdf',
       },
+      first: {
+        noMeter: true,
+        label: '首次開戶 · 未曾供水或裝錶',
+        hint: '請先向管理處或發展商確認是否已裝錶及供水，再向水務署確認首次申請途徑、文件及費用。已供水請改選承接。',
+      },
       removed: {
-        label: '無供水或水錶已拆除',
+        label: '重新接駁 · 曾供水，現已停水或拆錶',
         hint: '使用 WWO 542 申請供水，向水務署確認接駁及費用。',
         form: 'https://www.wsd.gov.hk/filemanager/tc/share/pdf/wwo542c.pdf',
       },
@@ -104,7 +127,7 @@ export const services = {
     paths: {
       connected: {
         label: '已接駁煤氣',
-        hint: '交接可留空錶讀數。正式申請時請按煤氣公司要求附上最新煤氣錶度數照片。',
+        hint: '交接可留空錶讀數。有照片請按要求上載最新煤氣錶度數照片，沒有照片請查看可用的上門安排。',
       },
       connect: { label: '尚未接駁煤氣', hint: '先確認能否接駁煤氣，按需要預約技術員上門。' },
     },

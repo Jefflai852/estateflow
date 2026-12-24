@@ -48,6 +48,13 @@ export function evaluate(work) {
       const subject = config.subject === 'owner' ? 'p2' : work.applicant
       return {
         ...config,
+        ...(paths?.[work.path]?.noMeter && config.id === 'account'
+          ? {
+              zh: '首次供水地址',
+              hint: '確認屋苑、座數、樓層和單位，未裝錶毋須提供讀數。',
+              request: '供水地址是否已確認',
+            }
+          : {}),
         reason: item.reason,
         subject,
         status,
@@ -61,8 +68,7 @@ export function evaluate(work) {
   const ready = !remaining && blockers.length === 0
   const action =
     remaining?.status === 'missing' ? '向' + parties[remaining.provider].zh + '確認' : '核對'
-  const title =
-    work.service === 'hke' && remaining?.id === 'account' ? '現有賬戶號碼' : remaining?.zh
+  const title = remaining?.zh
   const next =
     blockers[0]?.target === 'path'
       ? blockers[0].text

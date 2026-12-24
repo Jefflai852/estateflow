@@ -28,6 +28,7 @@ it('keeps drafts and progress separate until ending all work', () => {
   expect(store.started).toBe(false)
 })
 it.each([
+  ['water', 'first', '首次供水及裝錶安排'],
   ['water', 'online', '網上申請資格'],
   ['water', 'joint', 'WWO 1145'],
   ['water', 'closed', 'WWO 1'],
@@ -111,4 +112,18 @@ it.each([
   expect(store.canShare).toBe(false)
   expect(store.result.ready).toBe(false)
   expect(store.work.items[path].status).toBe('missing')
+})
+
+it('first supply asks about installation without borrowing prior account or meter details', () => {
+  store.select('water')
+  store.changeApplicant('p1')
+  store.sessionFor('water').changeReading('123')
+  store.choose('first')
+  expect(store.work.reading).toBe('')
+  store.sessionFor('water').receive({ reading: '123' })
+  expect(store.work.reading).toBe('')
+  expect(store.proposed).toContain('首次開戶')
+  expect(store.proposed).not.toMatch(/水錶編號|前戶|WWO 542/)
+  store.choose('closed')
+  expect(store.proposed).toContain('前戶')
 })

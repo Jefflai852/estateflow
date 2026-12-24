@@ -1,17 +1,27 @@
 <script setup>
+import ReplyTable from './ReplyTable.vue'
 import { ref, watch } from 'vue'
 import { native, shareDraft } from '@/composables/useNative'
 import { Share2, Copy, MessageCircle, RefreshCw } from '@lucide/vue'
 import { parties } from '@/modules/shared'
 const { store } = defineProps({ store: { type: Object, required: true } })
+const language = defineModel('language', { type: String, required: true })
 const reviewed = defineModel('reviewed', { type: Boolean, required: true })
 const feedback = ref('')
+function switchLanguage(event) {
+  if (store.draft?.edited && !window.confirm('切換語言會重新產生追問並清除已填答案，繼續？')) {
+    event.target.value = store.language
+    return
+  }
+  language.value = event.target.value
+  store.generate(true)
+}
 function generate() {
   if (store.draft?.edited && !window.confirm('重新產生會取代手動修改的內容。確定繼續？')) return
   store.generate(true)
 }
 watch(
-  () => [store.draft, store.stale, store.recipient],
+  () => [store.draft?.text, store.stale, store.recipient],
   () => {
     feedback.value = ''
   },
@@ -31,6 +41,13 @@ async function copy() {
 </script>
 <template>
   <div class="stack">
+    <label v-if="store.language && store.mode !== 'handoff'"
+      >對客訊息語言
+      <select :value="store.language" @change="switchLanguage">
+        <option value="zh">廣東話（繁體中文）</option>
+        <option value="en">English</option>
+      </select></label
+    >
     <p v-if="store.stale" class="notice" role="alert">
       草稿已過時。請按目前收件人及最新資料重新產生，覆核後才可分享。
     </p>
@@ -38,6 +55,23 @@ async function copy() {
       <RefreshCw :size="16" />{{ store.draft ? '重新產生草稿' : '產生草稿' }}
     </button>
     <template v-if="store.draft">
+      <div v-if="store.draft.form && !store.stale" class="flex gap-2">
+        <button
+          v-for="compact in [false, true]"
+          :key="String(compact)"
+          class="btn flex-1"
+          :class="{ secondary: Boolean(store.draft.form.compact) !== compact }"
+          :aria-pressed="Boolean(store.draft.form.compact) === compact"
+          @click="store.formatDraft(compact)"
+        >
+          {{ compact ? '簡潔版' : '填寫版' }}
+        </button>
+      </div>
+      <ReplyTable
+        v-if="store.draft.form && !store.stale"
+        :items="store.draft.form.items"
+        @answer="store.fillAnswer"
+      />
       <label
         >訊息草稿
         <textarea

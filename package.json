@@ -1,6 +1,6 @@
 {
   "name": "estateflow",
-  "version": "1.4.0",
+  "version": "1.8.3",
   "private": true,
   "type": "module",
   "scripts": {
@@ -24,6 +24,7 @@
     "@capacitor/share": "^8.0.3",
     "@lucide/vue": "^1.94.0",
     "@tailwindcss/vite": "^4.3.5",
+    "@tesseract.js-data/chi_sim": "^1.0.0",
     "@tesseract.js-data/chi_tra": "^1.0.0",
     "@tesseract.js-data/eng": "^1.0.0",
     "pinia": "^4.1.0",

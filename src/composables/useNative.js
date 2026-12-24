@@ -5,13 +5,13 @@ import { onMounted, onUnmounted } from 'vue'
 
 export const native = Capacitor.isNativePlatform()
 
-export function useAndroidBack(sheet, close) {
+export function useAndroidBack(sheet, close, goBack) {
   if (Capacitor.getPlatform() !== 'android') return
   let listener
   onMounted(() => {
     listener = App.addListener('backButton', () => {
       if (sheet.value) close()
-      else App.minimizeApp()
+      else if (!goBack?.()) App.minimizeApp()
     })
   })
   onUnmounted(async () => (await listener)?.remove())

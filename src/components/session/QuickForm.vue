@@ -1,6 +1,7 @@
 <script setup>
 import { useTransfer } from '@/stores/transfer'
 import { services } from '@/modules/services'
+import FieldCopies from './FieldCopies.vue'
 import MeterInput from './MeterInput.vue'
 const store = useTransfer()
 function person(work, input) {
@@ -11,13 +12,16 @@ function person(work, input) {
       Object.values(work.items).some((i) => i.status !== 'missing')) &&
     !window.confirm('更改申請人會重設相關核對資料，繼續？')
   ) {
-    input.value = work.applicant
+    input.value = work.person || work.applicant
     return
   }
-  store.sessionFor(work.service).changeApplicant(input.value)
+  store.assign(work.service, input.value)
 }
 function route(work, input) {
-  if (work.path && !window.confirm('變更情況會重設相關核對、賬單及讀數，繼續？')) {
+  if (
+    (work.path || (work.reading && services[work.service].paths[input.value]?.noMeter)) &&
+    !window.confirm('變更情況會重設相關核對、申請電話、進度、預約、賬單及讀數，繼續？')
+  ) {
     input.value = work.path
     return
   }
@@ -47,10 +51,16 @@ function route(work, input) {
             <td>
               <label
                 ><span>{{ store.movingOut ? '原登記人' : '申請人' }}</span>
-                <select :value="work.applicant" @change="person(work, $event.target)">
+                <select
+                  :value="work.person || work.applicant"
+                  @change="person(work, $event.target)"
+                >
                   <option value="">未確認</option>
                   <option value="p1">租客</option>
                   <option value="p2">業主</option>
+                  <option v-for="p in store.bundle.people" :key="p.id" :value="p.id">
+                    {{ p.alias }} · {{ p.role === 'p1' ? '租客' : '業主' }}
+                  </option>
                 </select></label
               >
             </td>
@@ -84,6 +94,7 @@ function route(work, input) {
             <td colspan="5">
               <details>
                 <summary>賬單及跟進狀態</summary>
+                <FieldCopies :work="work" />
                 <div class="fields">
                   <label v-for="(choices, key) in services[work.service].billing" :key="key"
                     >{{ key

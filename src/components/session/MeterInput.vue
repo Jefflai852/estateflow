@@ -10,7 +10,10 @@ function update(input) {
 }
 </script>
 <template>
-  <label
+  <span class="muted" v-if="services[service].paths?.[session.work.path]?.noMeter"
+    >未裝錶，毋須提供讀數。</span
+  >
+  <label v-else
     >{{ label }}讀數（選填）<input
       type="text"
       inputmode="decimal"
@@ -23,6 +26,19 @@ function update(input) {
       >數字格式未完整，不會加入交接訊息。</span
     ></label
   >
+  <label
+    v-if="
+      service === 'water' &&
+      session.work.reading &&
+      !services.water.paths[session.work.path]?.noMeter
+    "
+  >
+    讀錶日期（選填）<input
+      type="date"
+      :value="session.work.records.readOn || ''"
+      @change="session.receive({ readOn: $event.target.value })"
+    />
+  </label>
 </template>
 <style scoped>
 input {

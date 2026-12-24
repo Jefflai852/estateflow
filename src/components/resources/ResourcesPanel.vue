@@ -26,7 +26,15 @@ import { official } from '@/modules/hke/transfer'
     <p class="notice">
       {{ store.pathInfo?.hint || '請先在清單選擇申請情況，確認適用的辦理途徑。' }}
     </p>
-    <a class="jump" :href="store.config.guide" target="_blank" rel="noreferrer"
+    <a
+      v-if="store.pathInfo?.noMeter"
+      class="jump"
+      href="https://www.wsd.gov.hk/"
+      target="_blank"
+      rel="noreferrer"
+      >水務署首頁（查詢首次供水）<ArrowUpRight class="ml-auto" :size="18"
+    /></a>
+    <a v-else class="jump" :href="store.config.guide" target="_blank" rel="noreferrer"
       ><BookOpen :size="19" />{{ store.config.company }}申請指引<ArrowUpRight
         class="ml-auto"
         :size="18"
@@ -51,6 +59,23 @@ import { official } from '@/modules/hke/transfer'
       ><SquarePen :size="19" />{{ store.config.applyLabel
       }}<ArrowUpRight class="ml-auto" :size="18"
     /></a>
+    <template v-if="store.work.service === 'clp'">
+      <a
+        class="jump"
+        href="https://www.clp.com.hk/services/zh/application-progress-tracking"
+        target="_blank"
+        rel="noreferrer"
+        >中電申請進度追蹤<ArrowUpRight :size="18"
+      /></a>
+      <a
+        class="jump"
+        href="https://www.clp.com.hk/zh/help-support/open-close-electricity-account/documents-for-move-in-application"
+        target="_blank"
+        rel="noreferrer"
+        >供電及轉名文件清單<ArrowUpRight :size="18"
+      /></a>
+      <a class="jump" href="tel:+85226782678"><Phone :size="19" />中電客服 2678 2678</a>
+    </template>
     <p class="muted">本清單只協助交接。申請條件、文件及收費以官方最新指引為準。</p>
   </div>
   <div v-else class="stack">
