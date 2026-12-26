@@ -1,4 +1,5 @@
 <script setup>
+// 首頁、工作進度與設定共用這個工作台。待辦按負責人分組，點選後把服務及項目交回首頁定位。
 import { computed } from 'vue'
 import {
   HousePlus,

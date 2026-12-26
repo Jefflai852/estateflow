@@ -1,4 +1,5 @@
 <script setup>
+// 輸入按金、上期及分攤安排。金額由費用狀態推算，連動釐印費時沿用計算機結果。
 import { onUnmounted } from 'vue'
 import { useFees } from '@/stores/fees'
 import { useStamp } from '@/stores/stamp'

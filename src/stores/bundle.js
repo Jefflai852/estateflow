@@ -1,3 +1,4 @@
+// 同一交接方向的服務組合。ids 決定納入哪些服務，entries 讀取各自的最新資料，毋須另存一份清單。
 import { reactive, computed, ref } from 'vue'
 import { trackingError } from '@/core/admin/tracking'
 import { services } from '@/modules/services'
@@ -50,6 +51,7 @@ export function createBundle(sessions, options) {
     )
     return Array.from(keys, (id) => ({ id: id || 'default', name: aliasFor(id) }))
   })
+  // 多位同角色人士共用物業時，未選定對象就回傳空清單，避免把兩人的問題合成一則。
   const addressed = computed(() => {
     if (mode.value === 'handoff' || audience.value.length < 2) return entries.value
     if (!person.value) return []
@@ -69,6 +71,7 @@ export function createBundle(sessions, options) {
         .map((r) => ({ ...r, key: work.service + ':' + r.id, service: work.service })),
     ),
   )
+  // 按 utility 排他選取。例如改選中電會移除港燈，但保留水務和煤氣。
   function toggle(id) {
     if (!options.includes(id)) return
     if (ids.value.includes(id)) ids.value = ids.value.filter((key) => key !== id)
@@ -87,6 +90,7 @@ export function createBundle(sessions, options) {
       if (date && date !== s.work.date) s.changeDate(date)
     }
   }
+  // 工作、用途或收件人有變，原本的個人選擇與獲准轉達範圍都要重新確認。
   channel.invalidateOn([() => entries.value.map((e) => e.work), mode, recipient], () => {
     person.value = ''
     scope.value = []

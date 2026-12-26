@@ -1,3 +1,4 @@
+// 跨服務的操作入口。畫面讀取目前服務的資料，總覽則透過 sessionFor(id) 直接操作指定服務。
 import { newTracking } from '@/core/admin/tracking'
 import { useRental } from './rental'
 import { useFees } from './fees'
@@ -20,12 +21,14 @@ export const useTransfer = defineStore('transfer', () => {
     { flush: 'sync' },
   )
   const selected = ref('hke')
+  // 預先為每項服務建立獨立狀態，切換分頁只更改 selected，返回時仍能接續核對。
   const sessions = reactive(
     Object.fromEntries(Object.keys(services).map((id) => [id, createSession(id)])),
   )
   function options(out) {
     return Object.keys(services).filter((id) => Boolean(services[id].outbound) === out)
   }
+  // 入住與遷出分開保存人員、文件和合併草稿，避免將新租客的資料用於原登記人結戶。
   const inbound = createBundle(sessions, options(false))
   const outbound = createBundle(sessions, options(true))
   const movingOut = computed(() => Boolean(services[selected.value].outbound))
@@ -46,6 +49,7 @@ export const useTransfer = defineStore('transfer', () => {
     bundle.value.reviewed = false
     selected.value = id
   }
+  // 快速表格可傳入另一項服務的鍵，所以要從 sessions[service] 取資料，不能假設是目前分頁。
   function choose(id, service = selected.value) {
     const session = sessions[service]
     if (session.work.path === id || (id && !Object.hasOwn(services[service].paths, id))) return
@@ -88,6 +92,7 @@ export const useTransfer = defineStore('transfer', () => {
       }
     }
   }
+  // key 可以是一般角色 p1、p2，也可以是指定人士的代號。只有後者附帶可複製的個人資料。
   function assign(service, key) {
     const person = bundle.value.people.find((p) => p.id === key)
     const session = sessions[service]
@@ -111,6 +116,7 @@ export const useTransfer = defineStore('transfer', () => {
     outbound.reset()
     if (movingOut.value || selected.value === 'hkeNew') selected.value = 'hke'
   }
+  // 雙向代理讓 v-model 每次讀寫都指向當前服務，避免切換後仍修改上一個服務。
   function field(key) {
     return computed({
       get: () => active.value[key],
@@ -156,6 +162,7 @@ export const useTransfer = defineStore('transfer', () => {
     included: (id) => inbound.ids.includes(id) || outbound.ids.includes(id),
     sessionFor: (id) => sessions[id],
     ...actions,
+    // 更新提示會讀取這個旗標。即使未展開清單，單獨填過租務或費用工具也需要保護。
     started: computed(
       () =>
         Object.keys(inbound.documents).length > 0 ||

@@ -1,3 +1,4 @@
+// 日常聯絡電話可包含海外區號。申請電話及代辦人電話另按機構和辦理途徑驗證，不能直接截取末八位。
 // Only a local number or an explicit HK prefix can be used in a fixed +852 field.
 const compact = (value) => value.replace(/[ -]/g, '')
 function local(value) {

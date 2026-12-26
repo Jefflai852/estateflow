@@ -1,3 +1,4 @@
+// 填寫版和簡潔版共用同一組問題與答案。轉成 WhatsApp 純文字時才決定分隔符和空白提示。
 export function replyForm(intro, items, language = 'zh') {
   if (!items.length) return ''
   return {
@@ -34,6 +35,7 @@ export function messageText(content) {
       : '證明文件請直接交予相關機構，請勿傳送證件號碼、銀行資料或驗證碼。',
   ].join('\n')
 }
+// 逐項複製問題，讓使用者填答案時不會改到由規則產生的原始建議。
 export function newDraft(content) {
   const text = messageText(content)
   return typeof content === 'string'

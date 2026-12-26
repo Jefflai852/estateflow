@@ -1,3 +1,4 @@
+// 釐印費及簽約費用共用的表單狀態。額外依賴也會觸發草稿失效，例如連動的釐印費改變。
 import { computed, ref, watch } from 'vue'
 import { createMessageDraft } from './messageDraft'
 

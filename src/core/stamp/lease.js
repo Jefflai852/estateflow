@@ -1,3 +1,4 @@
+// 租約釐印費依租期挑選稅率，再處理租金基數、向上取整和複本費。顯示格式由 money 統一處理。
 // IRD lease calculator (csdta.htm). Use UTC civil dates and inclusive lease ends.
 const day = 86400000
 const iso = (time) => new Date(time).toISOString().slice(0, 10)
@@ -54,6 +55,7 @@ export function calculateLease(form) {
   )
     return { error: '請輸入大於零、少於一萬億元的租金，最多兩位小數。' }
   const [whole, fraction = ''] = raw.replaceAll(',', '').split('.')
+  // 先將港元字串精確轉為港仙，再把 base 擴至萬分之一元，避免浮點誤差跨過百元進位界線。
   const cents = BigInt(whole + fraction.padEnd(2, '0'))
   let base = cents * 100n
   let period

@@ -1,4 +1,5 @@
 <script setup>
+// 按單項訊息用途限制收件人。例如電郵驗證已選控制者時，只列出能查收電郵的角色。
 import { trackingError } from '@/core/admin/tracking'
 import { computed } from 'vue'
 import DraftEditor from './DraftEditor.vue'

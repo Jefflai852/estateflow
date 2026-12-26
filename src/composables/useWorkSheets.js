@@ -1,3 +1,4 @@
+// 用 sheet 名稱查找彈窗內容。props 把資料交給子元件，on 把子元件事件接回首頁操作。
 import { computed } from 'vue'
 import AppleInstallGuide from '@/components/home/AppleInstallGuide.vue'
 import BlockersSheet from '@/components/home/BlockersSheet.vue'

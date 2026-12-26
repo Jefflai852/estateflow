@@ -1,4 +1,5 @@
 <script setup>
+// 只收集取消或確認的決定。實際清空所有服務及租務工具由導航的 end() 呼叫 store.reset()。
 const emit = defineEmits(['cancel', 'confirm'])
 </script>
 

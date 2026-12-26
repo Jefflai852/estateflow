@@ -1,3 +1,4 @@
+// 將目前工作與機構清單合併成畫面所需的列、進度及下一步。只推算結果，不回寫原始狀態。
 import { services } from '@/modules/services'
 import { parties } from '@/modules/shared'
 
@@ -20,6 +21,7 @@ export function evaluate(work) {
     blockers.push({ target: 'path', text: '請確認' + question, short: '未選申請情況' })
   if (!work.applicant)
     blockers.push({ target: 'people', text: '未確認申請人', short: '申請人未定' })
+  // 延後驗證須同時選定能收信的人並確認已安排配合。交接時仍要提醒驗證尚未完成。
   const scheduled = work.verification === 'later' && Boolean(work.controller) && work.arranged
   const verified = work.verification === 'verified'
   if (messages.verification && !scheduled && !verified) {
@@ -45,6 +47,7 @@ export function evaluate(work) {
       if (config.id === 'date' && status === 'checked' && !validDate(work.date)) status = 'received'
       if (config.id === 'billing' && status === 'checked' && !billingConfirmed(work))
         status = 'received'
+      // subject 是資料所屬的人，provider 是提供資料的人。代為提供資料不代表獲准接收所有問題。
       const subject = config.subject === 'owner' ? 'p2' : work.applicant
       return {
         ...config,
@@ -62,6 +65,7 @@ export function evaluate(work) {
         complete: status === 'checked' || status === 'later',
       }
     })
+  // 只計算目前途徑適用的必填項。即使全部完成，仍要檢查申請人等清單以外的條件。
   const required = rows.filter((row) => row.required)
   const count = required.filter((row) => row.complete).length
   const remaining = required.find((row) => !row.complete)

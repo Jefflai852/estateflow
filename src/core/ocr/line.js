@@ -1,9 +1,11 @@
+// 估算單行文字的位置與傾斜角度，讓辨識元件可比較校正圖與原裁剪圖。
 // Project the ink onto rows. A level line of print has the sharpest peaks.
 export function locateLine(xs, ys, width, height) {
   if (xs.length < 20 || xs.length > width * height * 0.4) return null
   const offset = Math.ceil(width * 0.22)
   let best = 0,
     line
+  // 逐個角度試算墨點落在哪一行。行內墨點越集中，平方和越大，越可能是文字水平的角度。
   for (let degrees = -12; degrees <= 12; degrees++) {
     const slope = Math.tan((degrees * Math.PI) / 180)
     const rows = new Uint16Array(height + 2 * offset)

@@ -1,4 +1,5 @@
 <script setup>
+// 租期試算可帶入釐印費表單的日期。先讓使用者確認推算的整月數，再更新租務表單。
 import { rentalImport } from '@/core/admin/tenancy'
 import { computed } from 'vue'
 import { useRental } from '@/stores/rental'

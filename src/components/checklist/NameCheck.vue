@@ -1,4 +1,5 @@
 <script setup>
+// 把相片辨識結果與待核對姓名分開保存。只有使用者確認不符才發出 mismatch 事件。
 import { localWorker } from '@/core/ocr/worker'
 import { useTransfer } from '@/stores/transfer'
 const store = useTransfer()
@@ -83,6 +84,7 @@ function select(input) {
   photo.value = file
 }
 async function read(crop) {
+  // 每次辨識有獨立編號。等待模型期間若已清除相片，舊工作返回後不能再更新畫面。
   const current = ++job
   invalidate()
   busy.value = true

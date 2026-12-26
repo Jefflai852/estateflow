@@ -1,3 +1,4 @@
+// 簽約費用以港仙整數計算。先扣除已付訂金，再按分攤方式算出雙方金額，最後按收件人挑選摘要欄位。
 import { money } from './lease'
 
 export function cents(input) {
@@ -16,6 +17,7 @@ export function settlement(form, stamp) {
   const duty = form.linked ? stamp.total * 100 : cents(form.duty)
   if (duty === null || !['equal', 'tenant', 'owner'].includes(form.share))
     return { error: '請確認釐印費及分攤方式。' }
+  // 平分出現單數港仙時，租客份額向上取整，業主取餘額，兩者相加必須等於原稅款。
   const tenant = form.share === 'equal' ? Math.ceil(duty / 2) : form.share === 'tenant' ? duty : 0
   const owner = duty - tenant
   const balance = deposit + advance - paid

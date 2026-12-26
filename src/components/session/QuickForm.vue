@@ -1,4 +1,5 @@
 <script setup>
+// 每列綁定自己的服務，操作時用 work.service 找到對應狀態，避免改到目前開啟的另一張清單。
 import { useTransfer } from '@/stores/transfer'
 import { services } from '@/modules/services'
 import FieldCopies from './FieldCopies.vue'

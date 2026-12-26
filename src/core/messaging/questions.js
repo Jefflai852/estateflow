@@ -1,3 +1,4 @@
+// 清單的一項可拆成多條中英文問題。field 連接到資料收集欄位，改文案時要保留正確的配對鍵。
 export const englishNames = {
   hke: 'HK Electric',
   hkeNew: 'HK Electric new supply',

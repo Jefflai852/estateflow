@@ -1,3 +1,4 @@
+// 管理瀏覽器提供的安裝提示和已安裝狀態。iPhone 手動加入主畫面的步驟見 AppleInstallGuide。
 import { onMounted, onUnmounted, ref, shallowRef } from 'vue'
 
 export function useInstall() {

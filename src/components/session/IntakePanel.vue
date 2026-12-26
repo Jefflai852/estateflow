@@ -1,4 +1,5 @@
 <script setup>
+// 手填、貼上回覆和相片辨識匯入同一個預覽。確認時只將允許共用的欄位同步給同一申請人的其他服務。
 import { computed, ref } from 'vue'
 import { useTransfer } from '@/stores/transfer'
 import { shared, normalize, rowErrors, parseReplies, splitAddress } from '@/core/admin/intake'
@@ -49,6 +50,7 @@ const errors = computed(() => {
       issues.set(row, '此欄不適用於目前服務，請改配對或取消勾選。')
   return issues
 })
+// 只有同方向、同角色、同一申請人且不同公用服務類別的資料才可同步。
 const eligible = computed(() =>
   Object.entries(store.available).filter(
     ([id]) =>
@@ -106,6 +108,7 @@ function apply() {
         .join('；')
     } else values[row.key] = v
   }
+  // 本服務接收全部已選值，其他服務只接收共用欄位。先檢查所有目標再寫入，避免只更新一半。
   const common = Object.fromEntries(Object.entries(values).filter(([key]) => shared.includes(key)))
   if (
     targets.value.some(

@@ -6,6 +6,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { validateModule } from './scripts/validate-module.js'
 
+// 網頁版輸出至 dist 並註冊 PWA。原生版由 Capacitor 打包 dist-native，停用網頁更新機制。
 export default defineConfig(({ mode }) => ({
   build: { outDir: mode === 'native' ? 'dist-native' : 'dist' },
   plugins: [

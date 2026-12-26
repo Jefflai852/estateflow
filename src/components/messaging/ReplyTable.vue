@@ -1,4 +1,5 @@
 <script setup>
+// 答案透過索引交回草稿編輯器，填寫草稿內的空格不會直接改變服務核對狀態。
 defineProps({ items: { type: Array, required: true } })
 defineEmits(['answer'])
 </script>

@@ -1,4 +1,5 @@
 <script setup>
+// 姓名與賬單共用的裁剪介面。這裏處理相片操作，座標限制和畫布輸出見 core/ocr/crop.js。
 import { onBeforeUnmount, onMounted, ref, watch, computed } from 'vue'
 import { RotateCw } from '@lucide/vue'
 import { initialBox, orientedSize, drawRegion, dragBox, clamp } from '@/core/ocr/crop'

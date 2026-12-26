@@ -1,3 +1,4 @@
+// 辦理進度與清單核對分開記錄。由同一組提交日期、異常和預約資料推算待辦及行政交接文字。
 import { validDate } from '../rules/evaluate'
 import { hkTime } from './tenancy'
 
@@ -53,6 +54,7 @@ export function visitRequired({ service, path }) {
 export function booked(t) {
   return t.visit === 'booked' && validDate(t.visitDay) && t.start && t.end && t.start < t.end
 }
+// 中電網上補件提醒從實際提交日計算，不能借用客戶希望生效的日期。
 export function deadlineFor(work) {
   const t = work.tracking
   if (
@@ -85,6 +87,7 @@ export function trackingError(work, now = hkTime().slice(0, 10)) {
   }
   return ''
 }
+// 工作台與交接文字共用這份待辦。沒有指定日期的任務仍可顯示在工作進度。
 export function followUps(work) {
   const t = work.tracking
   if (!t || t.stage === 'cancelled') return []

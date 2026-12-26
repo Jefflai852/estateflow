@@ -1,3 +1,4 @@
+// 服務總表。鍵名識別辦理流程，utility 識別水、電或煤氣，paths 則列出同一流程可選的申請途徑。
 import { lifecycle } from './lifecycle.js'
 import { messagesFor } from './shared/index.js'
 import * as electric from './hke/transfer/index.js'
@@ -133,4 +134,5 @@ export const services = {
     },
   },
 }
+// 先建立四個基本服務，再讓衍生流程沿用供應商名稱、類別及相關設定。
 Object.assign(services, lifecycle(services))

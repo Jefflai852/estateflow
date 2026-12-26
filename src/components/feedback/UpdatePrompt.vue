@@ -1,4 +1,5 @@
 <script setup>
+// 更新網頁會清空記憶體內的工作。已有工作時延後重新載入，讓使用者先完成交接。
 import { ref } from 'vue'
 import { useRegisterSW } from 'virtual:pwa-register/vue'
 import { useTransfer } from '@/stores/transfer'

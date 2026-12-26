@@ -1,4 +1,5 @@
 <script setup>
+// 安排查收電郵與完成驗證是兩個狀態。按預約按鈕只要求首頁開啟訊息草稿。
 import { parties } from '@/modules/shared'
 import { useTransfer } from '@/stores/transfer'
 import { MessageCircle } from '@lucide/vue'

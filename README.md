@@ -2,6 +2,8 @@
 
 為香港地產經紀準備公用服務交接。沿用 PRD V1.1 的核對、訊息及私隱規則，支援港燈、中電、水務和住宅煤氣。
 
+[開發者程式碼閱讀指南](docs/code-guide.md) · 從港燈轉名追查畫面、資料、核對規則與訊息草稿
+
 [查看更改紀錄及申請情況對照表](CHANGELOG.md)
 
 [手機運行與安裝指南](docs/mobile.md) · Android、iPhone、iPad、WebStorm 同一 Wi-Fi 預覽及 HTTPS 部署

@@ -1,3 +1,4 @@
+// 按已選申請人及服務整理合併訊息。相同問題共用一個編號，仍保留 services 供貼回答案時核對歸屬。
 import { trackingError } from '@/core/admin/tracking'
 import { services } from '@/modules/services'
 import { englishNames } from './questions'

@@ -1,3 +1,4 @@
+// Android 返回鍵依次關閉彈窗、返回上一層或最小化。系統分享前再檢查草稿是否可分享。
 import { Capacitor } from '@capacitor/core'
 import { App } from '@capacitor/app'
 import { Share } from '@capacitor/share'

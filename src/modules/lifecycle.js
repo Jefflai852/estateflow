@@ -1,3 +1,4 @@
+// 沿用供應商資料，為港燈新供電及各項遷出結戶建立獨立清單。遷出時要核對原登記人。
 import { official } from './hke/transfer/index.js'
 import { messagesFor } from './shared/index.js'
 

@@ -1,4 +1,5 @@
 <script setup>
+// 按香港時間整理釐印、辦理跟進及電郵驗證提示。定時更新只在頁面開啟期間運作。
 import { computed, onUnmounted, ref } from 'vue'
 import { followUps } from '@/core/admin/tracking'
 import { services } from '@/modules/services'

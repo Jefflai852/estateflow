@@ -1,4 +1,5 @@
 <script setup>
+// 提供 Safari 加入主畫面的步驟。複製的是網站入口，現有工作資料不會隨網址帶走。
 import { ref } from 'vue'
 import { Share, SquarePlus } from '@lucide/vue'
 

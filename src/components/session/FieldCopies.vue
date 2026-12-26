@@ -1,4 +1,5 @@
 <script setup>
+// 展示單項服務已收集的欄位，方便逐項複製。要求修改時把欄位交回上層預覽。
 import { computed, ref } from 'vue'
 import { Copy } from '@lucide/vue'
 import { fields } from '@/core/admin/intake'

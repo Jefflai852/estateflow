@@ -1,4 +1,5 @@
 <script setup>
+// 處理跨服務追問。當同一角色有多位申請人時先選定一人，經業主轉達還要選取獲同意的項目。
 import { useTransfer } from '@/stores/transfer'
 import { services } from '@/modules/services'
 import DraftEditor from './DraftEditor.vue'

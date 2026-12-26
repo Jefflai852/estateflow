@@ -1,3 +1,4 @@
+// 按曆月推算租期、通知期和免租安排。日期計算用 UTC，顯示今日及提醒時用香港時間。
 import { validLeaseDate } from '../stamp/lease'
 const day = 86400000
 const iso = (time) => new Date(time).toISOString().slice(0, 10)

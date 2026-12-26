@@ -1,4 +1,5 @@
 <script setup>
+// 工作台可指定收集資料的服務。以 service 作為元件鍵，切換服務後重新建立預覽，避免沿用上一項的輸入。
 import { services as allServices } from '@/modules/services'
 import IntakePanel from '@/components/session/IntakePanel.vue'
 

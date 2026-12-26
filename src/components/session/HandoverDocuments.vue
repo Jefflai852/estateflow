@@ -1,4 +1,5 @@
 <script setup>
+// 按入住或遷出切換文件清單。Android 使用原生列印插件，網頁使用瀏覽器列印。
 import { computed, ref } from 'vue'
 import { Capacitor, registerPlugin } from '@capacitor/core'
 import { Printer } from '@lucide/vue'

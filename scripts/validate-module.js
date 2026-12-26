@@ -6,6 +6,7 @@ import schema from '../src/schemas/module.json' with { type: 'json' }
 const ajv = new Ajv({ allErrors: true })
 const validate = ajv.compile(schema)
 
+// 建置時先驗證資料格式，再檢查跨欄位關係，例如每個辦理途徑都要有相應清單項目。
 export function validateModule(registry = services) {
   for (const [service, { checklist, messages, paths }] of Object.entries(registry)) {
     if (!validate({ parties, checklist, messages }))

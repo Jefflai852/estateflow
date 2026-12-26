@@ -1,4 +1,5 @@
 <script setup>
+// 交接總覽把共用資料、個別服務和待辦放在一起。批量套用前先檢查是否會覆蓋已填內容。
 import HandoverDocuments from './HandoverDocuments.vue'
 import { computed, ref } from 'vue'
 import ProfileEditor from './ProfileEditor.vue'

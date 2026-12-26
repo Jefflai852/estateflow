@@ -1,3 +1,4 @@
+// 單項和合併訊息共用這個工廠。每次呼叫都建立獨立的語言、用途、收件人、轉達範圍和草稿。
 import { computed, ref, watch } from 'vue'
 import { createMessageDraft } from './messageDraft'
 

@@ -1,4 +1,5 @@
 <script setup>
+// 列印摘要逐項列出文件、進度及尚欠資料。使用角色顯示當事人，避免直接輸出整份客戶記錄。
 import { progressLines, trackingError } from '@/core/admin/tracking'
 import { useTransfer } from '@/stores/transfer'
 import { services } from '@/modules/services'

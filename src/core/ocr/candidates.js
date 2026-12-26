@@ -1,3 +1,4 @@
+// 整行信心較高的結果作起點。兩個中文結果字數相同才逐字比對，無法對齊則交由使用者選整行。
 import { isName, normalizeName } from '../rules/name'
 
 export function reading(data) {

@@ -1,3 +1,4 @@
+// 一個服務一份工作資料。work 保存輸入，result 從核對規則推算，兩者由同一個服務的訊息草稿引用。
 import { computed, ref, shallowRef, toRaw, watch } from 'vue'
 import { newTracking } from '@/core/admin/tracking'
 import { services } from '@/modules/services'
@@ -54,6 +55,7 @@ export function createSession(service) {
     { deep: true, flush: 'sync' },
   )
 
+  // 只保留上一次操作前的快照。先完成變更再存入快照，否則同步監聽器會立即清除它。
   function record(change) {
     const snapshot = structuredClone(toRaw(work.value))
     change()
@@ -70,6 +72,7 @@ export function createSession(service) {
   function changeApplicant(id, person = '') {
     const data = work.value
     if (id === data.applicant && data.person === person) return
+    // 兩位租客都屬 p1，仍要比較 person 才能識別換人，重設上一人的核對及驗證資料。
     const newPerson = person !== data.person
     data.person = person
     const previous = data.applicant
@@ -104,6 +107,7 @@ export function createSession(service) {
     work.value.verifyAt = ''
   }
 
+  // 原有驗證安排只對原收信人有效，改由另一人查收時要重新確認。
   function changeController(id) {
     work.value.controller = id
     resetVerification()
@@ -131,6 +135,7 @@ export function createSession(service) {
   function receive(values) {
     record(() => {
       const data = work.value
+      // 多個輸入欄位可以對應同一核對項。收到新值只標記為待核對，仍須由人確認。
       const groups = {
         zh: 'name',
         en: 'name',
@@ -147,6 +152,7 @@ export function createSession(service) {
         email: 'contact',
         billing: 'billing',
       }
+      // 讀錶日期跟隨該次讀數。換讀數時先移除上次日期，再接收本批資料中的新日期。
       if (values.reading && values.reading !== data.reading) delete data.records.readOn
       for (const [key, value] of Object.entries(values)) {
         if (key === 'readOn' && !(values.reading || data.reading)) continue
@@ -195,6 +201,7 @@ export function createSession(service) {
             else if (!t.issue) t.followOn = ''
           }
         }
+        // 從已確認改回待安排時清走實際時段，避免行政摘要沿用已取消的預約。
         if (key === 'visit') {
           t.visit = value
           if (value !== 'booked') {

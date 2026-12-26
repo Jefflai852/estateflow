@@ -1,3 +1,4 @@
+// 把手填及貼上的文字整理成可核對的欄位。回覆配對只產生預覽，真正寫入服務要經 IntakePanel 確認。
 import { telephone, contactError } from './contact'
 import { validDate } from '../rules/evaluate'
 import { isName } from '../rules/name'
@@ -31,6 +32,7 @@ export const fields = {
   visitPreference: '客戶可入屋時間（未預約）',
   note: '其他回覆',
 }
+// 跨服務只複製清單內的欄位。申請專用電話、賬戶及錶讀數要逐項處理。
 export const shared = [
   'zh',
   'en',
@@ -138,6 +140,7 @@ export function parseReplies(input, items = [], service) {
       const n = m ? Number(m[1].normalize('NFKC')) : 0
       if (n) counts.set(n, (counts.get(n) || 0) + 1)
       const text = (m?.[2] ?? line).trim()
+      // 客戶看見的編號由 1 開始。按題號查原問題，不能用貼上順序，因為客戶可能跳題。
       const item = items[n - 1]
       const expected = item?.question || ''
       const sep = text.search(/[｜|]/)
@@ -162,6 +165,7 @@ export function parseReplies(input, items = [], service) {
       return { n: n || '', question, value: normalize(key, value), key, issue }
     })
   for (const row of rows) {
+    // 讀完整批回覆後才判斷重複，確保第一個同號答案也不會被預選。
     if (counts.get(row.n) > 1) row.issue = ['重複編號', row.issue].filter(Boolean).join(' · ')
     row.selected = !row.issue
   }
@@ -170,6 +174,7 @@ export function parseReplies(input, items = [], service) {
 
 // Keep entered values visible while resolving conflicts.
 export function rowErrors(rows, work) {
+  // 先合併既有與本次選取的值，令代理和客戶聯絡方式的衝突檢查不受輸入次序影響。
   const records = { ...work?.records }
   for (const row of rows) if (row.selected) records[row.key] = row.value.trim()
   const keys = new Set(),

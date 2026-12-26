@@ -1,4 +1,5 @@
 <script setup>
+// 彈窗內的操作指引。安裝及 Apple 說明按鈕透過事件交由首頁處理。
 defineProps({ installed: Boolean, canInstall: Boolean })
 defineEmits(['install', 'apple'])
 </script>

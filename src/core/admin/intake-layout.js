@@ -1,3 +1,4 @@
+// 從服務與申請情況推算填表分組、顯示名稱和配對選項。例如首次供水未裝錶時隱藏讀數。
 import { fields } from './intake'
 
 export function intakeLayout({ service, path = '', noMeter = false, hasReading = false } = {}) {

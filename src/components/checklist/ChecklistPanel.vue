@@ -1,4 +1,5 @@
 <script setup>
+// 單項核對清單。搜尋、展開和批量選取留在畫面，正式核對結果由服務狀態保存。
 import { contactGuide } from '@/core/admin/contact'
 import NameCheck from './NameCheck.vue'
 import { computed, nextTick, ref, watch } from 'vue'

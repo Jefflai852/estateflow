@@ -1,4 +1,5 @@
 <script setup>
+// 依目前服務及辦理途徑顯示官方資源。網址及適用情況由 modules 內的機構設定提供。
 import { useTransfer } from '@/stores/transfer'
 const store = useTransfer()
 import { ArrowUpRight, FileText, BookOpen, Phone, SquarePen } from '@lucide/vue'

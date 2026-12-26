@@ -1,4 +1,5 @@
 <script setup>
+// 收集租期及租金基準，顯示稅款、複本費與分攤。實際稅率及取整規則見 core/stamp/lease.js。
 import { computed, onUnmounted } from 'vue'
 import { ExternalLink } from '@lucide/vue'
 import { useStamp } from '@/stores/stamp'

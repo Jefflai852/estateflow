@@ -1,3 +1,4 @@
+// 按 linked 決定是否跟隨釐印費表單。自行輸入稅款時，另一張表的改動不應令費用草稿失效。
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { useStamp } from './stamp'

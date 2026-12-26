@@ -1,4 +1,5 @@
 <script setup>
+// 同一角色可新增多個代稱。選用時把資料複製到個別服務，後續修改只影響該服務。
 import { ref, computed } from 'vue'
 import { useTransfer } from '@/stores/transfer'
 import { fields, valid } from '@/core/admin/intake'

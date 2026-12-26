@@ -1,3 +1,4 @@
+// 由網站或 App 內的 /ocr/ 載入辨識引擎及語言資料。對應的建置步驟見 scripts/ocr-assets.js。
 export function localWorker(createWorker, language) {
   const path = new URL('/ocr/', location.href).href
   // Language-load failures are reported via errorHandler even when

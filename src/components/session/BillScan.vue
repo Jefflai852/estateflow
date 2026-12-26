@@ -1,4 +1,5 @@
 <script setup>
+// 按所選欄位載入語言模型，辨識裁剪後的單行資料，再送到收集預覽供人工確認。
 import { ref, shallowRef, onBeforeUnmount } from 'vue'
 import NameCrop from '../checklist/NameCrop.vue'
 import { useTransfer } from '@/stores/transfer'

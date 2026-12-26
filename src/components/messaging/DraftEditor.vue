@@ -1,4 +1,5 @@
 <script setup>
+// 共用草稿編輯器。切換語言或重建前保護手改內容，覆核後才提供複製或分享。
 import ReplyTable from './ReplyTable.vue'
 import { ref, watch } from 'vue'
 import { native, shareDraft } from '@/composables/useNative'

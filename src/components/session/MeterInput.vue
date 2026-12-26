@@ -1,4 +1,5 @@
 <script setup>
+// 選填讀數以字串保留前置零。輸入期間可暫留未完成的小數，交接時才採用格式完整的數值。
 import { useTransfer } from '@/stores/transfer'
 import { services } from '@/modules/services'
 const props = defineProps({ service: { type: String, required: true } })

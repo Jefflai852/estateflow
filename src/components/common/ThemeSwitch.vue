@@ -1,4 +1,5 @@
 <script setup>
+// 跟隨系統或套用使用者選擇，將模式寫到根元素的 data-theme，供全站樣式使用。
 import { ref, watchEffect, onUnmounted } from 'vue'
 import { Monitor, Sun, Moon } from '@lucide/vue'
 const settings = [

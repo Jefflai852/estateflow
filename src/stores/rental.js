@@ -1,3 +1,4 @@
+// 租期、文件勾選和已處理釐印的簽立日只在本次工作保留。更改簽立日的監聽在 transfer.js。
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { termDates } from '@/core/admin/tenancy'

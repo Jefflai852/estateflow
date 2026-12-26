@@ -1,3 +1,4 @@
+// 裁剪框座標以旋轉後的圖片寬高比例表示，範圍為 0 至 1。輸出到畫布時才換算像素。
 export function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value))
 }

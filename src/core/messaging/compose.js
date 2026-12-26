@@ -1,3 +1,4 @@
+// 單項訊息先按用途和收件人篩選可問的項目，再交給 questions.js 生成問題。行政交接另組成純文字。
 import { progressLines, trackingError } from '@/core/admin/tracking'
 import { englishNames, questions, progressQuestions } from './questions'
 import { messageText, replyForm } from './reply'
@@ -9,6 +10,7 @@ export function canRelay(row) {
   return row.required && row.subject === 'p1' && !row.complete
 }
 
+// 一般追問略過驗證時段。誰能查收電郵由獨立的 verification 用途判斷。
 export function direct(row, recipient) {
   if (!row.required || row.complete || row.provider !== recipient || row.id === 'verification')
     return false
@@ -43,6 +45,7 @@ export function composeContent(
       : work.service === 'water' && mode !== 'relay' && paths[work.path]
         ? messages[mode].intro + '\n辦理方式：' + paths[work.path].label
         : messages[mode].intro
+  // 清單核對與辦理進度分開判斷。例如已提交卻欠提交日期，仍要暫停產生交接內容。
   if (mode === 'handoff') {
     if (!ready || recipient !== 'p4' || trackingError(work)) return ''
     return [
@@ -95,6 +98,7 @@ export function composeContent(
 
 export function questionItems(work, rows, mode, recipient, combined, language) {
   const pending = rows.flatMap((row) => questions(work, row, combined, language))
+  // 申請進度只向本人追問。同一欄位已出現在清單問題時，不再重複加入。
   if (mode === 'request' && recipient === work.applicant) {
     for (const item of progressQuestions(work, language)) {
       if (

@@ -1,4 +1,5 @@
 <script setup>
+// 在同一交接方向選取需要辦理的服務。電力選項互斥的規則由 bundle.toggle 執行。
 import { useTransfer } from '@/stores/transfer'
 import { Check, Zap, Droplets, Flame } from '@lucide/vue'
 const store = useTransfer()

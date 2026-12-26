@@ -1,4 +1,5 @@
 <script setup>
+// 申請人與電郵控制者可由不同人擔任。例如租客申請，業主協助查收驗證電郵。
 import { parties } from '@/modules/shared'
 import { useTransfer } from '@/stores/transfer'
 const store = useTransfer()

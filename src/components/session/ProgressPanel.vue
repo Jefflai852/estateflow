@@ -1,4 +1,5 @@
 <script setup>
+// 記錄機構回覆及上門時段。客戶首選只供參考，要填妥機構確認的日期和起止時間才算已預約。
 import { computed, ref } from 'vue'
 import { CalendarClock, ChevronDown } from '@lucide/vue'
 import { useTransfer } from '@/stores/transfer'

@@ -1,3 +1,4 @@
+// 集中處理工作步驟、服務切換、返回及開啟訊息。guided 區分引導流程與直接核對，overview 控制總覽與單項清單。
 import { computed, nextTick, ref } from 'vue'
 
 export function useWorkNavigation({ store, show, close }) {
@@ -65,6 +66,7 @@ export function useWorkNavigation({ store, show, close }) {
     }
     show('combined')
   }
+  // 等待服務切換完成才展開目標，否則元件參照可能仍指向上一張清單。
   async function openItem(id, row) {
     switchService(id)
     if (row) {
@@ -100,6 +102,7 @@ export function useWorkNavigation({ store, show, close }) {
     store.select(id)
     panel.value?.reset()
   }
+  // 返回首頁可以繼續工作。只有確認結束才經這條路徑清空各服務、費用及租務資料。
   function end() {
     close()
     panel.value?.reset()

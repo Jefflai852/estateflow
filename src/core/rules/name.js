@@ -1,3 +1,4 @@
+// 只統一 Unicode、空格及英文大小寫。保留繁簡字形差異，讓使用者對照姓名原件。
 export function normalizeName(value) {
   return value
     .normalize('NFC')

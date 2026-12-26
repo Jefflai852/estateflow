@@ -1,4 +1,5 @@
 <script setup>
+// 列出交接前要處理的原因。每個 target 由首頁導航轉成對應的欄位或清單列。
 import { ArrowRight, ChevronRight } from '@lucide/vue'
 
 defineProps({

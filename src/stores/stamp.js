@@ -1,3 +1,4 @@
+// 保留釐印費表單原值。計算結果和可分享摘要都從同一份輸入推算。
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { calculateLease, summary } from '@/core/stamp/lease'

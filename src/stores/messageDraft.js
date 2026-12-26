@@ -1,3 +1,4 @@
+// proposed 隨資料更新，draft 保存上次產生或手改的版本。更改來源只撤銷覆核，避免直接洗掉手改內容。
 import { computed, ref } from 'vue'
 import { messageText, newDraft, updateAnswer } from '@/core/messaging/reply'
 
@@ -7,6 +8,7 @@ export function createMessageDraft(content, onGenerate) {
   const reviewed = ref(false)
   const stale = ref(false)
   const proposed = computed(() => messageText(content.value))
+  // 舊草稿即使仍有文字，也要有符合當前條件的建議內容，並通過最新一次覆核才可分享。
   const canShare = computed(() =>
     Boolean(reviewed.value && !stale.value && proposed.value && draft.value?.text.trim()),
   )
@@ -28,6 +30,7 @@ export function createMessageDraft(content, onGenerate) {
     onGenerate?.()
   }
 
+  // 直接修改全文後不再保留表格結構，避免下次填表時用舊答案覆蓋手改文字。
   function edit(text) {
     draft.value = { text, edited: true }
     reviewed.value = false

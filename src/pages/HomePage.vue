@@ -1,4 +1,5 @@
 <script setup>
+// 首頁把工作台、核對畫面和彈窗組裝在一起。畫面切換由 useWorkNavigation 處理，業務資料由 useTransfer 提供。
 import AdminWorkbench from '@/components/session/AdminWorkbench.vue'
 import ServicePicker from '@/components/session/ServicePicker.vue'
 import ProgressPanel from '@/components/session/ProgressPanel.vue'

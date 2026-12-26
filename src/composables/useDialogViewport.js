@@ -1,3 +1,4 @@
+// 手機鍵盤彈出時按實際可見高度調整對話框，避免輸入區被鍵盤或標題遮住。
 import { watch } from 'vue'
 
 // Safari can pan and shrink the visual viewport without resizing the layout viewport.

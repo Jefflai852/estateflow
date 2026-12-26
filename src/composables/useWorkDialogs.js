@@ -1,3 +1,4 @@
+// 多個工具共用一個原生 dialog。先更新 sheet 並等待 Vue 渲染，再開啟彈窗及捲回頂部。
 import { nextTick, ref } from 'vue'
 import { money } from '@/core/stamp/lease'
 import { useStamp } from '@/stores/stamp'
