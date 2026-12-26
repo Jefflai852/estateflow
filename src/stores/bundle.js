@@ -1,7 +1,7 @@
-import { reactive, computed, watch, ref } from 'vue'
+import { reactive, computed, ref } from 'vue'
 import { trackingError } from '@/core/admin/tracking'
 import { services } from '@/modules/services'
-import { createMessageDraft } from './messageDraft'
+import { createMessageChannel } from './messageChannel'
 import { combineContent } from '@/core/messaging/bundle'
 import { canRelay } from '@/core/messaging/compose'
 import { validDate } from '@/core/rules/evaluate'
@@ -27,10 +27,6 @@ export function createBundle(sessions, options) {
   function aliasFor(id) {
     return people.value.find((p) => p.id === id)?.alias || '未指定代稱'
   }
-  const language = ref('zh')
-  const mode = ref('request'),
-    recipient = ref('p2'),
-    scope = ref([])
   const entries = computed(() =>
     ids.value.map((id) => ({ work: sessions[id].work, result: sessions[id].result })),
   )
@@ -62,10 +58,10 @@ export function createBundle(sessions, options) {
       ({ work }) => ((work.applicant === role && work.person) || 'default') === person.value,
     )
   })
-  const content = computed(() =>
-    combineContent(addressed.value, mode.value, recipient.value, scope.value, language.value),
+  const channel = createMessageChannel(({ language, mode, recipient, scope }) =>
+    combineContent(addressed.value, mode, recipient, scope, language),
   )
-  const message = createMessageDraft(content)
+  const { language, mode, recipient, scope, fields } = channel
   const tasks = computed(() =>
     entries.value.flatMap(({ work, result }) =>
       result.rows
@@ -91,35 +87,21 @@ export function createBundle(sessions, options) {
       if (date && date !== s.work.date) s.changeDate(date)
     }
   }
-  watch(
-    [() => entries.value.map((e) => e.work), mode, recipient],
-    () => {
-      person.value = ''
-      scope.value = []
-      message.invalidate()
-    },
-    { deep: true, flush: 'sync' },
-  )
-  watch(
-    person,
-    () => {
-      scope.value = []
-      message.invalidate()
-    },
-    { flush: 'sync' },
-  )
-  watch([scope, language], message.invalidate, { deep: true, flush: 'sync' })
+  channel.invalidateOn([() => entries.value.map((e) => e.work), mode, recipient], () => {
+    person.value = ''
+    scope.value = []
+  })
+  channel.invalidateOn(person, () => {
+    scope.value = []
+  })
+  channel.invalidateOn([scope, language])
   function reset() {
     documents.value = {}
     person.value = ''
     address.value = ''
     people.value = []
     ids.value = []
-    language.value = 'zh'
-    mode.value = 'request'
-    recipient.value = 'p2'
-    scope.value = []
-    message.reset()
+    channel.reset()
   }
   return reactive({
     ids,
@@ -141,7 +123,7 @@ export function createBundle(sessions, options) {
     mode,
     recipient,
     scope,
-    ...message.fields,
+    ...fields,
     relayRows: computed(() =>
       tasks.value.filter(
         (row) => canRelay(row) && addressed.value.some((e) => e.work.service === row.service),

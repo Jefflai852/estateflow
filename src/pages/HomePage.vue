@@ -1,18 +1,11 @@
 <script setup>
-import { services as allServices } from '@/modules/services'
 import AdminWorkbench from '@/components/session/AdminWorkbench.vue'
 import ServicePicker from '@/components/session/ServicePicker.vue'
-import { useRental, documents } from '@/stores/rental'
 import ProgressPanel from '@/components/session/ProgressPanel.vue'
 import AdminReminders from '@/components/session/AdminReminders.vue'
-import RentalPanel from '@/components/session/RentalPanel.vue'
-import IntakePanel from '@/components/session/IntakePanel.vue'
-import SigningFees from '@/components/session/SigningFees.vue'
-import { computed, nextTick, ref, watch } from 'vue'
+import { ref, watch } from 'vue'
 import {
   Calculator,
-  Share,
-  SquarePlus,
   BookOpen,
   LogOut,
   Zap,
@@ -27,148 +20,72 @@ import {
   CircleCheck,
   ExternalLink,
   X,
+  SquarePlus,
 } from '@lucide/vue'
-import { useStamp } from '@/stores/stamp'
-import { money } from '@/core/stamp/lease'
 import { useTransfer } from '@/stores/transfer'
-
 import { parties } from '@/modules/shared'
 import ChecklistPanel from '@/components/checklist/ChecklistPanel.vue'
-import MessagePanel from '@/components/messaging/MessagePanel.vue'
-import StampCalculator from '@/components/session/StampCalculator.vue'
 import OverviewPanel from '@/components/session/OverviewPanel.vue'
-import CombinedMessage from '@/components/messaging/CombinedMessage.vue'
-import PeopleFields from '@/components/session/PeopleFields.vue'
-import ResourcesPanel from '@/components/resources/ResourcesPanel.vue'
 import ThemeSwitch from '@/components/common/ThemeSwitch.vue'
-import UserGuide from '@/components/resources/UserGuide.vue'
 import UpdatePrompt from '@/components/feedback/UpdatePrompt.vue'
-
 import { native, useAndroidBack } from '@/composables/useNative'
 import { useInstall } from '@/composables/useInstall'
-import { useDialogViewport } from '@/composables/useDialogViewport'
+import { useWorkDialogs } from '@/composables/useWorkDialogs'
+import { useWorkNavigation } from '@/composables/useWorkNavigation'
+import { useWorkSheets } from '@/composables/useWorkSheets'
 
 const theme = ref()
-const rental = useRental()
-const page = ref('home')
-const guided = ref(false)
-function navigate(name) {
-  page.value = name
-  window.scrollTo(0, 0)
-}
-function start(out) {
-  store.direction(out)
-  guided.value = true
-  navigate('picker')
-}
-function step(i) {
-  const b = store.bundle
-  if (i === 0) return navigate('picker')
-  if (!b.ids.length) return
-  if (i === 3) return combined()
-  const id = i === 2 ? b.entries.find((e) => !e.result.ready)?.work.service : b.ids[0]
-  switchService(id || b.ids[0])
-  overview.value = i === 1
-}
-function back() {
-  if (page.value === 'home') return false
-  if (page.value === 'work' && guided.value && !overview.value) step(1)
-  else navigate('home')
-  return true
-}
-function changeTarget(input) {
-  if (window.confirm('切換服務將清除未套用的內容和相片，已套用資料會保留。繼續？'))
-    store.select(input.value)
-  else input.value = store.work.service
-}
-function fromDesk(id, row) {
-  guided.value = false
-  openItem(id, row)
-}
-
+const store = useTransfer()
 const { prompt, installed, install } = useInstall()
 const appleMobile =
   /iPhone|iPad|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
 const homeUrl = window.location.origin + '/'
-const copyStatus = ref('')
-function showApple() {
-  copyStatus.value = ''
-  show('apple')
-}
-async function copyHome() {
-  try {
-    await navigator.clipboard.writeText(homeUrl)
-    copyStatus.value = '已複製，請貼到 Safari 網址列。'
-  } catch {
-    copyStatus.value = '請長按下方網址，手動複製。'
-  }
-}
-const store = useTransfer()
-const stamp = useStamp()
-const result = computed(() => store.result)
 const icons = { hke: Zap, clp: PlugZap, water: Droplets, gas: Flame }
-const situation = ref()
-const overview = ref(false)
-const tabs = computed(() =>
-  Object.fromEntries(
-    Object.entries(store.available).filter(([id]) =>
-      guided.value ? store.bundle.ids.includes(id) : id !== 'hkeNew',
-    ),
-  ),
-)
-function changeDirection(out) {
-  guided.value = false
-  store.direction(out)
-  overview.value = true
-}
-function combined() {
-  const b = store.bundle
-  b.reviewed = false
-  if (!b.draft || (b.ready && b.stale && !b.draft.edited)) {
-    if (b.ready) {
-      b.mode = 'handoff'
-      b.recipient = 'p4'
-    } else if (b.mode === 'request' && !b.proposed) b.recipient = 'p1'
-    b.generate()
-  }
-  show('combined')
-}
-async function openItem(id, row) {
-  switchService(id)
-  if (row) {
-    await nextTick()
-    if (row === 'progress') tracker.value.expand()
-    else panel.value.expand(row)
-  }
-}
-function choosePath(id, input) {
-  const work = store.work
-  if (
-    ((work.path &&
-      (work.tracking.stage !== 'draft' ||
-        work.tracking.issue ||
-        work.tracking.followOn ||
-        work.tracking.visit ||
-        work.reading ||
-        Object.keys(work.records).length ||
-        Object.keys(work.bill).length)) ||
-      (store.config.paths[id]?.noMeter && work.reading)) &&
-    !window.confirm('轉換辦理方式會重設相關核對、申請電話、進度、預約、讀數及賬單。繼續？')
-  ) {
-    if (input) input.value = work.path
-    return
-  }
-  store.choose(id)
-}
-function switchService(id) {
-  page.value = 'work'
-  overview.value = false
-  window.scrollTo(0, 0)
-  if (id === store.work.service) return
-  store.select(id)
-  panel.value?.reset()
-}
+const { sheet, dialog, titles, show, close } = useWorkDialogs(store)
+const {
+  page,
+  guided,
+  overview,
+  situation,
+  tracker,
+  panel,
+  result,
+  tabs,
+  navigate,
+  start,
+  step,
+  back,
+  changeTarget,
+  fromDesk,
+  changeDirection,
+  combined,
+  openItem,
+  choosePath,
+  switchService,
+  next,
+  message,
+  end,
+  jump,
+  closeAndNext,
+} = useWorkNavigation({ store, show, close })
+const currentSheet = useWorkSheets({
+  sheet,
+  store,
+  page,
+  result,
+  installed,
+  prompt,
+  native,
+  install,
+  homeUrl,
+  show,
+  close,
+  changeTarget,
+  end,
+  jump,
+  closeAndNext,
+})
 watch(
   () => store.config.title,
   (title) => {
@@ -176,82 +93,6 @@ watch(
   },
   { immediate: true },
 )
-const sheet = ref('')
-const dialog = ref()
-const tracker = ref()
-const panel = ref()
-const titles = {
-  docs: '租約文件核對',
-  scan: '相片辨識',
-  rental: '租務行政',
-  intake: '資料收集',
-  fees: '租務簽約費用',
-  get stamp() {
-    return stamp.result.error ? '租約釐印費計算機' : '釐印費估算 · ' + money(stamp.result.total)
-  },
-  combined: '合併訊息',
-  people: '相關人士',
-  guide: '使用指南',
-  apple: '將 EstateFlow 加入主畫面',
-  message: 'WhatsApp 訊息',
-  get resources() {
-    return store.config.company + '官方資源'
-  },
-  end: '結束工作',
-  blockers: '交接前須處理',
-}
-async function show(name) {
-  sheet.value = name
-  await nextTick()
-  dialog.value.showModal()
-  dialog.value.scrollTop = 0
-}
-function close() {
-  dialog.value.close()
-  sheet.value = ''
-}
-function end() {
-  close()
-  panel.value?.reset()
-  overview.value = false
-  store.reset()
-  guided.value = false
-  navigate('home')
-  window.scrollTo(0, 0)
-}
-function jump(target) {
-  close()
-  if (target === 'path') situation.value.focus()
-  else if (target === 'people') show('people')
-  else panel.value.expand(target)
-}
-function closeAndNext() {
-  close()
-  next()
-}
-function next() {
-  if (store.config.paths && !store.pathInfo) return situation.value.focus()
-  if (!store.work.applicant) return show('people')
-  if (result.value.ready) return message()
-  panel.value.expand(result.value.rows.find((row) => row.required && !row.complete).id)
-}
-function message(mode) {
-  if (mode) {
-    store.mode = mode
-    store.recipient = store.work.controller || store.work.applicant || 'p1'
-  } else if (result.value.ready && (!store.draft || store.stale)) {
-    store.mode = 'handoff'
-    store.recipient = 'p4'
-  }
-  if (store.mode === 'verification' && store.work.controller)
-    store.recipient = store.work.controller
-  if (!store.draft && store.mode === 'request' && !store.proposed) {
-    store.recipient = store.recipient === 'p2' ? 'p1' : 'p2'
-  }
-  if (!store.draft && store.proposed) store.generate()
-  show('message')
-}
-useDialogViewport(dialog, sheet)
 useAndroidBack(sheet, close, back)
 </script>
 
@@ -270,7 +111,7 @@ useAndroidBack(sheet, close, back)
     <button
       v-if="appleMobile && !native && !installed"
       class="btn secondary mt-3 w-full"
-      @click="showApple"
+      @click="show('apple')"
     >
       <SquarePlus :size="19" /> 加入 iPhone／iPad 主畫面
     </button>
@@ -500,89 +341,12 @@ useAndroidBack(sheet, close, back)
       <button class="icon-btn" aria-label="關閉" @click="close"><X :size="21" /></button>
     </div>
     <div class="sheet-body">
-      <section v-if="sheet === 'apple'" class="stack">
-        <p class="notice">請先完成手上的工作。從主畫面啟動會開啟新工作，現有草稿不會轉移。</p>
-        <ol class="list-decimal pl-6 space-y-4">
-          <li>用 Safari 開啟 EstateFlow。如在其他 App 內瀏覽，可複製下方網址再貼到 Safari。</li>
-          <li>
-            點工具列的「分享」<Share
-              class="inline"
-              :size="19"
-            />。若只見「⋯」，請先點它，再選「分享」。
-          </li>
-          <li>
-            向下捲動並選「加入主畫面」<SquarePlus
-              class="inline"
-              :size="19"
-            />。找不到時，請到「編輯動作」加入此選項。
-          </li>
-          <li>如有「以網頁 App 開啟」，請開啟它。點「加入」，再從主畫面點 EstateFlow 圖示。</li>
-        </ol>
-        <button class="btn" @click="copyHome">複製網站網址</button>
-        <p role="status">{{ copyStatus }}</p>
-        <p class="select-all break-all muted">{{ homeUrl }}</p>
-      </section>
-      <section v-if="sheet === 'docs'" class="stack">
-        <strong>租約文件準備 · {{ rental.checked.length }} / {{ documents.length }}</strong>
-        <progress
-          aria-label="租約文件進度"
-          class="w-full"
-          :value="rental.checked.length"
-          :max="documents.length"
-        />
-        <label v-for="doc in documents" :key="doc" class="check"
-          ><input type="checkbox" v-model="rental.checked" :value="doc" />{{ doc }}</label
-        >
-      </section>
-      <RentalPanel v-if="sheet === 'rental'" />
-      <template v-if="sheet === 'intake' || sheet === 'scan'">
-        <label v-if="page !== 'work'" class="admin-form block mb-3"
-          >辦理服務<select :value="store.work.service" @change="changeTarget($event.target)">
-            <option v-for="(service, id) in allServices" :key="id" :value="id">
-              {{ service.title }}
-            </option>
-          </select></label
-        >
-        <IntakePanel :key="store.work.service" :scan="sheet === 'scan'" />
-      </template>
-      <SigningFees v-if="sheet === 'fees'" @stamp="show('stamp')" />
-      <StampCalculator v-if="sheet === 'stamp'" />
-      <PeopleFields v-if="sheet === 'people'" @close="close" />
-      <ResourcesPanel v-if="sheet === 'resources'" />
-      <UserGuide
-        v-if="sheet === 'guide'"
-        :installed="installed || native"
-        :can-install="!!prompt"
-        @apple="showApple"
-        @install="install"
+      <component
+        :is="currentSheet.component"
+        v-if="currentSheet"
+        v-bind="currentSheet.props"
+        v-on="currentSheet.on"
       />
-      <CombinedMessage v-if="sheet === 'combined'" /><MessagePanel v-if="sheet === 'message'" />
-      <template v-if="sheet === 'end'">
-        <p>
-          收集資料、租務行政及提醒、簽約費用、交接文件狀態、釐印費資料、所有服務的核對狀態、相關人士和訊息草稿將全部清除，無法復原。已分享至
-          WhatsApp 的內容不受影響。
-        </p>
-        <div class="actions">
-          <button class="btn secondary" @click="close">取消</button
-          ><button class="btn danger" @click="end">確認結束工作</button>
-        </div>
-      </template>
-      <template v-if="sheet === 'blockers'">
-        <button
-          class="jump"
-          v-for="blocker in result.blockers"
-          :key="blocker.target"
-          @click="jump(blocker.target)"
-        >
-          {{ blocker.text }}<ChevronRight :size="18" />
-        </button>
-        <p class="muted my-3">
-          還有 {{ result.total - result.count }} 項未完成。所有適用項目已核對且沒有阻擋，才可交接。
-        </p>
-        <button class="btn w-full" @click="closeAndNext">
-          處理下一步<ArrowRight :size="18" />
-        </button>
-      </template>
     </div>
   </dialog>
 </template>

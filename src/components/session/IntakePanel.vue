@@ -1,15 +1,9 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useTransfer } from '@/stores/transfer'
-import {
-  fields,
-  shared,
-  normalize,
-  rowErrors,
-  parseReplies,
-  splitAddress,
-} from '@/core/admin/intake'
+import { shared, normalize, rowErrors, parseReplies, splitAddress } from '@/core/admin/intake'
 import { contactGuide } from '@/core/admin/contact'
+import { intakeLayout } from '@/core/admin/intake-layout'
 import FieldCopies from './FieldCopies.vue'
 import BillScan from './BillScan.vue'
 const store = useTransfer()
@@ -19,67 +13,18 @@ const manual = ref({})
 const session = store.sessionFor(store.work.service)
 const work = computed(() => session.work)
 const water = work.value.service === 'water'
-const agent = work.value.service === 'clp' && work.value.path === 'agent'
-const hke = work.value.service === 'hke'
-const gas = work.value.service === 'gas'
-const groups = computed(() => [
-  ['申請人', water ? ['title', 'surname', 'given', 'zh'] : [...(hke ? ['title'] : []), 'zh', 'en']],
-  ['聯絡資料', ['phone', 'applicationPhone', ...(hke ? ['homePhone'] : []), 'email', 'postal']],
-  ...(agent || hke || gas
-    ? [['授權代辦時另填', agent ? ['agentEmail', 'agentPhone'] : ['agentPhone']]]
-    : []),
-  ['物業及生效日', ['address', 'date']],
-  [
-    '服務資料',
-    [
-      'account',
-      ...(store.pathInfo?.noMeter
-        ? []
-        : water
-          ? [
-              'meter',
-              'reading',
-              ...(manual.value.reading || work.value.reading || manual.value.readOn
-                ? ['readOn']
-                : []),
-            ]
-          : ['reading']),
-      'billing',
-      ...(water ? ['billEmail'] : []),
-    ],
-  ],
-])
-const labels = {
-  ...fields,
-  ...(water
-    ? {
-        address: '用水樓宇地址',
-        date: '承接用水帳戶的生效日期',
-        reading: '自行報讀水錶度數',
-        billing: '接收帳單方式',
-        applicationPhone: '聯絡電話號碼',
-      }
-    : {}),
-  ...(gas || work.value.service === 'gasOut' ? { applicationPhone: '登記人電話號碼' } : {}),
-  ...(hke || agent
-    ? { applicationPhone: '客戶手提電話', agentPhone: hke ? '授權代表手提電話' : '代理手提電話' }
-    : {}),
-}
-const choices = computed(() => {
-  const keys = new Set([
-    ...groups.value.flatMap(([, items]) => items),
-    ...(water && !store.pathInfo?.noMeter ? ['readOn'] : []),
-    'en',
-    'note',
-    'time',
-    'visitPreference',
-    'block',
-    'estate',
-    'floor',
-    'unit',
-  ])
-  return Object.fromEntries([...keys].map((key) => [key, labels[key]]))
-})
+const layout = computed(() =>
+  intakeLayout({
+    service: work.value.service,
+    path: work.value.path,
+    noMeter: Boolean(store.pathInfo?.noMeter),
+    // 保留原規則：已輸入的讀錶日期本身也讓 water 的讀錶日期欄保持顯示。
+    hasReading: Boolean(manual.value.reading || work.value.reading || manual.value.readOn),
+  }),
+)
+const groups = computed(() => layout.value.groups)
+const labels = computed(() => layout.value.labels)
+const choices = computed(() => layout.value.choices)
 function previewManual() {
   for (const [key, value] of Object.entries(manual.value)) if (value.trim()) add(key, value.trim())
   manual.value = {}

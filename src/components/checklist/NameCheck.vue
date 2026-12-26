@@ -153,6 +153,7 @@ async function read(crop) {
       >
       <label
         >待核對姓名<input
+          class="field-input"
           type="text"
           autocomplete="off"
           autocapitalize="off"
@@ -169,6 +170,7 @@ async function read(crop) {
       </button>
       <label
         >選擇相片（最多 15 MB）<input
+          class="field-input"
           type="file"
           accept="image/png,image/jpeg,image/webp"
           :disabled="busy"
@@ -185,7 +187,12 @@ async function read(crop) {
       />
       <p role="status">{{ busy ? '正在本機辨識…' : error }}</p>
       <label v-if="manual"
-        >人手修正姓名<input v-model="text" maxlength="100" autocomplete="off" spellcheck="false"
+        >人手修正姓名<input
+          v-model="text"
+          class="field-input"
+          maxlength="100"
+          autocomplete="off"
+          spellcheck="false"
       /></label>
       <p v-else-if="text">
         {{ revised ? '選字結果' : '辨識結果' }} <strong>{{ text }}</strong>
@@ -221,15 +228,6 @@ async function read(crop) {
   .private {
     display: none !important;
   }
-}
-input {
-  display: block;
-  width: 100%;
-  min-height: 44px;
-  padding: 8px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  font-size: 16px;
 }
 button[aria-pressed='true'] {
   outline: 3px solid var(--teal);

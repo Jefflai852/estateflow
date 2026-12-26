@@ -29,6 +29,7 @@ onUnmounted(() => {
       <label v-for="(label, key) in fields" :key="key"
         >{{ label
         }}<input
+          class="field-input"
           type="text"
           inputmode="decimal"
           autocomplete="off"
@@ -37,6 +38,7 @@ onUnmounted(() => {
       /></label>
       <label v-if="!fees.form.linked"
         >釐印費總額<input
+          class="field-input"
           type="text"
           inputmode="decimal"
           v-model="fees.form.duty"
@@ -72,14 +74,3 @@ onUnmounted(() => {
     <button class="text-link" @click="clear">清除簽約費用</button>
   </div>
 </template>
-<style scoped>
-input[type='text'] {
-  display: block;
-  width: 100%;
-  min-height: 44px;
-  font-size: 16px;
-  padding: 9px 12px;
-  border: 1px solid #91a6b5;
-  border-radius: 9px;
-}
-</style>

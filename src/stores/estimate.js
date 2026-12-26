@@ -1,53 +1,21 @@
 import { computed, ref, watch } from 'vue'
+import { createMessageDraft } from './messageDraft'
+
+// 釐印費、簽約費用的草稿是純文字，直接重用訊息草稿的覆核／過時規則。
 export function estimate(form, initial, compose, dependencies = []) {
-  const recipient = ref('p1'),
-    draft = ref(null),
-    reviewed = ref(false),
-    stale = ref(false)
+  const recipient = ref('p1')
   const proposed = computed(() => compose(recipient.value))
+  const message = createMessageDraft(proposed)
   const started = computed(() =>
-    Boolean(draft.value || Object.entries(initial()).some(([k, v]) => form.value[k] !== v)),
+    Boolean(
+      message.fields.draft.value || Object.entries(initial()).some(([k, v]) => form.value[k] !== v),
+    ),
   )
-  watch(
-    [form, recipient, ...dependencies],
-    () => {
-      reviewed.value = false
-      if (draft.value) stale.value = true
-    },
-    { deep: true, flush: 'sync' },
-  )
-  function generate(overwrite = false) {
-    if (!proposed.value || (!overwrite && draft.value?.edited)) return
-    draft.value = { text: proposed.value, edited: false }
-    stale.value = false
-    reviewed.value = false
-  }
-  function edit(text) {
-    draft.value = { text, edited: true }
-    reviewed.value = false
-  }
+  watch([form, recipient, ...dependencies], message.invalidate, { deep: true, flush: 'sync' })
   function reset() {
     form.value = initial()
     recipient.value = 'p1'
-    draft.value = null
-    stale.value = false
-    reviewed.value = false
+    message.reset()
   }
-  const canShare = computed(() =>
-    Boolean(proposed.value && draft.value?.text.trim() && reviewed.value && !stale.value),
-  )
-  return {
-    form,
-
-    proposed,
-    started,
-    recipient,
-    draft,
-    reviewed,
-    stale,
-    generate,
-    edit,
-    reset,
-    canShare,
-  }
+  return { form, recipient, started, reset, ...message.fields }
 }

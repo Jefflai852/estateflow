@@ -19,6 +19,7 @@ defineEmits(['answer'])
           <th scope="row">{{ index + 1 }}. {{ item.question }}</th>
           <td>
             <input
+              class="field-input"
               type="text"
               autocomplete="off"
               spellcheck="false"
@@ -65,14 +66,5 @@ th:first-child {
 }
 tbody th {
   font-weight: 500;
-}
-input {
-  width: 100%;
-  min-width: 0;
-  min-height: 44px;
-  font-size: 16px;
-  padding: 6px;
-  border: 1px solid #91a6b5;
-  border-radius: 8px;
 }
 </style>

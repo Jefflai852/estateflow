@@ -51,7 +51,7 @@ onUnmounted(() => {
         <button
           v-for="n in [1, 2, 3]"
           :key="n"
-          class="year"
+          class="year field-input"
           :disabled="!validLeaseDate(lastDay(f.start, n))"
           @click="f.end = lastDay(f.start, n)"
         >
@@ -74,6 +74,7 @@ onUnmounted(() => {
     <label
       >{{ rentLabel }}（港元）<input
         v-model="f.amount"
+        class="field-input"
         type="text"
         inputmode="decimal"
         autocomplete="off"
@@ -82,6 +83,7 @@ onUnmounted(() => {
     <div class="dates">
       <label
         >複本及對應本份數<input
+          class="field-input"
           type="text"
           inputmode="numeric"
           v-model="f.copies"
@@ -167,20 +169,10 @@ onUnmounted(() => {
 label {
   min-width: 0;
 }
-input[type='text'],
-.year {
-  display: block;
-  width: 100%;
-  border: 1px solid #91a6b5;
-  border-radius: 9px;
-  min-height: 44px;
-  font-size: 16px;
-  padding: 8px 10px;
-  font-weight: 400;
-}
 .year {
   width: auto;
   min-width: 48px;
+  background: transparent;
   color: var(--teal);
 }
 .estimate {

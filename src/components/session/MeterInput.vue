@@ -15,6 +15,7 @@ function update(input) {
   >
   <label v-else
     >{{ label }}讀數（選填）<input
+      class="field-input"
       type="text"
       inputmode="decimal"
       placeholder="可留空"
@@ -40,14 +41,3 @@ function update(input) {
     />
   </label>
 </template>
-<style scoped>
-input {
-  width: 100%;
-  display: block;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  min-height: 44px;
-  padding: 0.5rem;
-  font-size: 1rem;
-}
-</style>
